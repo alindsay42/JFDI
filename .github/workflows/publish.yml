@@ -1,4 +1,5 @@
-# Merging to main publishes the live app to GitHub Pages. Test versions in pr-preview/ are left alone.
+# Merging to main publishes the live app to GitHub Pages, and the same app at /test/ as a test copy with its own data.
+# Test versions in pr-preview/ are left alone.
 name: Publish
 on:
   push:
@@ -20,6 +21,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # The test copy: the same app at /test/, with its own data and its own name when added to a home screen
+      - run: |
+          cp -r dist /tmp/test-copy
+          sed -i 's/"name":"J.F.D.I."/"name":"J.F.D.I. test"/; s/"short_name":"J.F.D.I."/"short_name":"JFDI test"/' /tmp/test-copy/manifest.webmanifest
+          grep -q '"JFDI test"' /tmp/test-copy/manifest.webmanifest
+          mv /tmp/test-copy dist/test
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: dist

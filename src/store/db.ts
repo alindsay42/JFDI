@@ -63,7 +63,13 @@ export class JfdiDatabase extends Dexie {
  */
 export function databaseName(pathname: string): string {
   const preview = /\/pr-preview\/pr-(\d+)\//.exec(pathname);
-  return preview ? `jfdi-test-pr-${preview[1]}` : "jfdi";
+  if (preview) return `jfdi-test-pr-${preview[1]}`;
+  return isTestCopy(pathname) ? "jfdi-test-copy" : "jfdi";
+}
+
+/** Whether this is the standing test copy at /test/, a copy of the live app with its own data to try things in. */
+export function isTestCopy(pathname: string): boolean {
+  return /\/test\//.test(pathname) && !/\/pr-preview\//.test(pathname);
 }
 
 /** The pull request number when this is a test version, otherwise null. */

@@ -38,10 +38,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,svg,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,png,svg,webp,webmanifest}"],
         navigateFallback: "index.html",
-        // The live app's service worker must not answer for the test versions published beneath it.
-        navigateFallbackDenylist: [/\/pr-preview\//],
+        // The live app's service worker must not answer for the test versions or the test copy published beneath it.
+        navigateFallbackDenylist: [/\/pr-preview\//, /\/test\//],
       },
     }),
   ],

@@ -9,7 +9,7 @@ import { OwnExercises } from "./shared/OwnExercises.tsx";
 import { useRoute, useRouteParams } from "./shared/route.ts";
 import { UpdateBanner } from "./shared/UpdateBanner.tsx";
 import { WhoIsTraining } from "./shared/WhoIsTraining.tsx";
-import { db, testVersion } from "./store/db.ts";
+import { db, testVersion, isTestCopy } from "./store/db.ts";
 import { loadOwnExercises } from "./store/exercises.ts";
 import { getCurrentProfileId } from "./store/profiles.ts";
 import { Progress } from "./train/Progress.tsx";
@@ -50,6 +50,11 @@ export function App() {
       {pr !== null && (
         <div className="test-version" role="note">
           Test version of change #{pr}. Anything entered here is kept apart from the real app.
+        </div>
+      )}
+      {isTestCopy(location.pathname) && (
+        <div className="test-version" role="note">
+          Test copy. Anything entered here is kept apart from the real app.
         </div>
       )}
       <UpdateBanner />
