@@ -177,6 +177,10 @@ Everything is kept on this device only, so back up now and then. The app reminds
 - **Restore a backup:** replaces everything on this device with a backup. Use it to move to a new tablet.
 - **Import from Rebuild Log:** brings in history from a Rebuild Log backup for the current person. Importing the same file again doesn't double anything up.
 
+## Light or dark
+
+At the bottom of every screen, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.
+
 ## Updates and working offline
 
 The app works without a connection once it's been opened. When a new version is ready, a banner offers **Update**; tap it when you're not mid-workout. Afterwards, Today says what's changed until you tap **Got it**. **What's new**, at the bottom of every screen next to the version number, lists every update.

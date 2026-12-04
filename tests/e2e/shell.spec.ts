@@ -111,3 +111,30 @@ test("what's new: from the bottom of any screen, and Today says what changed aft
   await expect(page.getByRole("heading", { name: "No programme yet" })).toBeVisible();
   await expect(note).toHaveCount(0);
 });
+
+test("light or dark: chosen at the foot of any screen, kept on this device, or matching the device", async ({ page }) => {
+  await page.goto("./");
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const bar = () => page.locator('meta[name="theme-color"]').getAttribute("content");
+  const looks = page.getByRole("group", { name: "Appearance" });
+  await expect(looks.getByRole("button", { name: "Match device" })).toHaveAttribute("aria-pressed", "true");
+
+  await looks.getByRole("button", { name: "Dark" }).click();
+  await expect(looks.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  expect(await bg()).toBe("rgb(17, 18, 20)");
+  expect(await bar()).toBe("#111214");
+  await page.reload();
+  expect(await bg()).toBe("rgb(17, 18, 20)");
+  await expect(page.getByRole("group", { name: "Appearance" }).getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+
+  await looks.getByRole("button", { name: "Light" }).click();
+  expect(await bg()).toBe("rgb(244, 244, 242)");
+  expect(await bar()).toBe("#f4f4f2");
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("light");
+
+  // Back to matching the device, whatever that is
+  await looks.getByRole("button", { name: "Match device" }).click();
+  const deviceDark = await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
+  expect(await bg()).toBe(deviceDark ? "rgb(17, 18, 20)" : "rgb(244, 244, 242)");
+  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
+});

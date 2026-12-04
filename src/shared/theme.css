@@ -27,7 +27,9 @@
     --focus: #6aa8ff;
   }
 }
+:root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #111214;
   --surface: #1b1d21;
   --text: #f1f1ee;
@@ -717,3 +719,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .brand-logo { display: block; width: clamp(140px, 30vw, 220px); height: auto; margin: 0; filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.25)); }
 .brand-small { display: inline-flex; align-items: center; gap: 8px; }
 .brand-mark { width: 32px; height: 32px; }
+
+/* Light, dark or match the device, at the foot of every screen */
+.appearance { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.appearance .btn { font-size: 0.85rem; }
+.version p { margin: 0; }
