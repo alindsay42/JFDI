@@ -21,11 +21,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # The test copy: the same app at /test/, with its own data and its own name when added to a home screen
+      # The test copy: the same app at /test/, with its own data and its own name when added to a home screen,
+      # starting with the Sam demo (test-copy/demo.json)
       - run: |
           cp -r dist /tmp/test-copy
           sed -i 's/"name":"J.F.D.I."/"name":"J.F.D.I. test"/; s/"short_name":"J.F.D.I."/"short_name":"JFDI test"/' /tmp/test-copy/manifest.webmanifest
           grep -q '"JFDI test"' /tmp/test-copy/manifest.webmanifest
+          cp test-copy/demo.json /tmp/test-copy/demo.json
           mv /tmp/test-copy dist/test
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
