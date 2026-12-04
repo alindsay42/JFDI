@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.20.0 · 4 December 2026
+
+- **Light or dark:** choose **Light**, **Dark** or **Match device** at the bottom of any screen. It's kept on this tablet.
+
 ## 0.19.0 · 14 November 2026
 
 - **A new logo and app icon,** and the name is now written **J.F.D.I.** to match. If the old icon stays on your home screen, remove it and add the app again.
