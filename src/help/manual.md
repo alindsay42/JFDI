@@ -177,6 +177,16 @@ Everything is kept on this device only, so back up now and then. The app reminds
 - **Restore a backup:** replaces everything on this device with a backup. Use it to move to a new tablet.
 - **Import from Rebuild Log:** brings in history from a Rebuild Log backup for the current person. Importing the same file again doesn't double anything up.
 
+### Sync with the home PC
+
+Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. Each device carries on working without it; whatever's changed goes across the next time the app is open on the home Wi-Fi while the PC is on. The footer shows when this device last synced.
+
+- **Setting up the PC (once):** download the sync program from this card, unzip it, and follow its README. It starts whenever you sign in to Windows, and shows a PC address and a pairing code.
+- **Connecting a device:** type the address and pairing code here, then **Connect**. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.
+- If the same thing is changed on two devices before they sync, the later change wins.
+- The first time, Chrome may ask to let the app reach devices on your local network. Choose **Allow**.
+- A workout in progress stays on its own device until it's finished.
+
 ## Light or dark
 
 At the bottom of every screen, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.

@@ -41,7 +41,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,webp,webmanifest}"],
         navigateFallback: "index.html",
         // The live app's service worker must not answer for the test versions or the test copy published beneath it.
-        navigateFallbackDenylist: [/\/pr-preview\//, /\/test\//],
+        navigateFallbackDenylist: [/\/pr-preview\//, /\/test\//, /\.zip$/],
       },
     }),
   ],

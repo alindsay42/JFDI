@@ -724,3 +724,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .appearance { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
 .appearance .btn { font-size: 0.85rem; }
 .version p { margin: 0; }
+
+/* Syncing with the home PC */
+.sync-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: 0 16px; }
+.sync-line { margin: 0 0 8px; color: var(--muted); }
+.sync-trouble { color: var(--text); }
+.sync-trouble::before { content: "⚠ "; }
