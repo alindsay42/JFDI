@@ -120,9 +120,10 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="ABCD-2345" autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
             </label>
           </div>
-          <p className="hint">Both are shown when the sync program is set up on the PC, and again by its show-pairing file. On the PC itself, use 127.0.0.1:8765. To set up the PC, <a href="./jfdi-sync.zip" download>download the sync program</a> and follow its README.</p>
+          <p className="hint">Both are shown when the sync program is set up on the PC, and again by its show-pairing file. On the PC itself, use 127.0.0.1:8765. To set up the PC, download the sync program there and follow its README.</p>
           <div className="actions actions-start">
             <button type="submit" className="btn btn-you" disabled={busy || !address.trim() || !code.trim()}>{busy ? "Connecting…" : "Connect"}</button>
+            <a className="btn btn-quiet" href="./jfdi-sync.zip" download>Download the sync program</a>
           </div>
         </form>
       )}
