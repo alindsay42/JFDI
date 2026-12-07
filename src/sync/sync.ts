@@ -103,14 +103,14 @@ export function urlOf(address: string): string {
 
 export type Fetch = typeof fetch;
 
-async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch, body?: unknown): Promise<T> {
+async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch, body?: unknown, wait = 15000): Promise<T> {
   let res: Response;
   try {
     res = await f(`${urlOf(config.address)}${path}?space=${encodeURIComponent(space)}`, {
       method: body ? "POST" : "GET",
       headers: { authorization: `Bearer ${config.code.trim().toUpperCase()}`, ...(body ? { "content-type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(wait),
     });
   } catch {
     throw new SyncError("Can't reach the home PC");
@@ -124,7 +124,8 @@ export class SyncError extends Error {}
 
 /** Asks the PC whether it's there and how much it already holds for this app. */
 export async function hello(config: SyncConfig, space: string, f: Fetch = fetch): Promise<{ records: number }> {
-  return call(config, "/api/hello", space, f);
+  // Long enough to answer Chrome's "reach devices on your network" question, which holds the request meanwhile
+  return call(config, "/api/hello", space, f, undefined, 120_000);
 }
 
 const get = async (db: JfdiDatabase, key: string) => (await db.syncState.get(key))?.value;

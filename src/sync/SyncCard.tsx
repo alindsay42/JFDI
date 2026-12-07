@@ -139,6 +139,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
             <button type="submit" className="btn btn-you" disabled={busy || !address.trim() || !code.trim()}>{busy ? "Connecting…" : "Connect"}</button>
             <a className="btn btn-quiet" href="./jfdi-sync.zip" download>Download the sync program</a>
           </div>
+          {busy && <p className="hint" role="status">If Chrome asks to reach devices on your network, or apps on this device, choose <strong>Allow</strong>.</p>}
         </form>
       )}
       {error && <p className="problems" role="alert">{error}</p>}
