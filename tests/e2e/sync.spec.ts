@@ -56,6 +56,7 @@ test("two devices in step through the home PC: first connection, then changes bo
 
   await go(tablet, "#/data");
   await tablet.getByRole("button", { name: "Sync now" }).click();
+  await expect(tablet.getByText(/^(Sent \d+ changes?, received \d+ changes?\.|Already up to date: nothing new on either side\.)$/)).toBeVisible();
   await go(tablet, "#/progress");
   await expect(tablet.locator(".card", { has: tablet.getByRole("heading", { name: "Bodyweight" }) })).toContainText("80.4");
 

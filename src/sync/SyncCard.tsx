@@ -58,6 +58,19 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [choice, setChoice] = useState<{ records: number } | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [outcome, setOutcome] = useState("");
+
+  async function syncByHand() {
+    setSyncing(true);
+    setOutcome("");
+    const r = await syncNow(db);
+    setSyncing(false);
+    if (!r) return; // the status line says what went wrong
+    setOutcome(r.sent || r.received
+      ? `Sent ${plural(r.sent, "change")}, received ${plural(r.received, "change")}.`
+      : "Already up to date: nothing new on either side.");
+  }
   const [leaving, setLeaving] = useState(false);
   const config: SyncConfig = { address, code };
 
@@ -100,8 +113,9 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
         <>
           <p>This device syncs with the home PC at <strong>{s.config.address}</strong> whenever the app is open and the PC can be reached.</p>
           <SyncLine />
+          {outcome && <p className="hint" role="status">{outcome}</p>}
           <div className="actions actions-start">
-            <button type="button" className="btn btn-you" onClick={() => void syncNow(db)}>Sync now</button>
+            <button type="button" className="btn btn-you" disabled={syncing} onClick={() => void syncByHand()}>{syncing ? "Syncing…" : "Sync now"}</button>
             <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>Stop syncing</button>
           </div>
           <Confirm open={leaving} title="Stop syncing this device?" confirmLabel="Stop syncing" onCancel={() => setLeaving(false)}
