@@ -429,6 +429,9 @@ export interface JFDIProgrammeFile {
 export interface Equipment {
   id: string;
   name: string;
+  /**
+   * A weighed bar can be any value, such as a 19.2kg bar
+   */
   kg: number;
   /**
    * Matched against the household's bars when the file is imported
