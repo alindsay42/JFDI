@@ -34,6 +34,7 @@
     "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
     "text": { "type": "string", "minLength": 1, "maxLength": 200 },
     "kg": { "type": "number", "minimum": 0, "maximum": 1000, "multipleOf": 0.25 },
+    "measuredKg": { "type": "number", "minimum": 0, "maximum": 1000, "description": "A weighed bar can be any value, such as a 19.2kg bar" },
     "seconds": { "type": "integer", "minimum": 0, "maximum": 3600 },
     "percent": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
     "tierName": { "enum": ["primary", "secondary", "tertiary"] },
@@ -50,7 +51,7 @@
       "additionalProperties": false,
       "required": ["id", "name", "barType", "kg"],
       "properties": {
-        "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/text" }, "kg": { "$ref": "#/$defs/kg" },
+        "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/text" }, "kg": { "$ref": "#/$defs/measuredKg" },
         "barType": { "enum": ["standard", "junior", "ez", "ssb", "trap", "log", "swiss"], "description": "Matched against the household's bars when the file is imported" }
       }
     },

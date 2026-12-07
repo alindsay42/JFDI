@@ -2,7 +2,10 @@
 
 export type Id = string;
 export type Text = string;
-export type Kg = number;
+/**
+ * A weighed bar can be any value, such as a 19.2kg bar
+ */
+export type MeasuredKg = number;
 export type Flag = "spineLoading" | "rotation" | "overhead" | "impact";
 export type Seconds = number;
 export type Progression =
@@ -25,6 +28,7 @@ export type Progression =
       id?: Id;
       type?: "none";
     };
+export type Kg = number;
 export type Percent = number;
 /**
  * One item in a workout: a single exercise, or a group that runs in rounds
@@ -220,7 +224,7 @@ export interface JFDIProgrammeFile {
 export interface Equipment {
   id: Id;
   name: Text;
-  kg: Kg;
+  kg: MeasuredKg;
   /**
    * Matched against the household's bars when the file is imported
    */
