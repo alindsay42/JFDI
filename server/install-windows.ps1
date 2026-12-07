@@ -1,6 +1,6 @@
 # Sets up J.F.D.I. sync on this PC: lets the tablet and phone reach it, starts it whenever you sign in,
 # starts it now, and shows the address and pairing code to type into the app.
-# Run it by right-clicking install-windows.ps1 and choosing "Run with PowerShell".
+# Run it by double-clicking install.cmd.
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
