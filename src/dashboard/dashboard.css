@@ -265,6 +265,12 @@
   border-left: 1px solid var(--line);
 }
 .dash-panel .day-log { border: 0; padding: 4px; background: transparent; }
+.dash-panel { overflow-x: hidden; }
+/* Its left edge: a handle to drag it wider or narrower */
+.dash-panel-edge { position: sticky; top: -16px; float: left; width: 12px; height: 100dvh; margin: -16px 0 -100dvh -16px; cursor: col-resize; z-index: 2; touch-action: none; }
+.dash-panel-edge::after { content: ""; position: absolute; top: 50%; left: 3px; width: 4px; height: 48px; margin-top: -24px; border-radius: 2px; background: var(--line); }
+.dash-panel-edge:hover::after, .dash-panel-edge:focus-visible::after, .dash-resizing .dash-panel-edge::after { background: var(--you-text); }
+.dash-resizing { cursor: col-resize; user-select: none; }
 
 @media (max-width: 1279px) {
   .dash { grid-template-columns: 200px minmax(0, 1fr) auto; }

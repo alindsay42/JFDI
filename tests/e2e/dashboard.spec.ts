@@ -29,6 +29,16 @@ test("on a PC the app opens on the dashboard: headline numbers, strength, and a 
   const panel = page.getByRole("complementary", { name: "Details" });
   await expect(panel.getByRole("heading", { name: "Wednesday, 2 December 2026" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Edit" })).toBeVisible();
+  // Its left edge drags it wider, and it stays that width next time
+  const before = (await panel.boundingBox())!.width;
+  const edge = (await page.getByRole("separator", { name: /Side panel width/ }).boundingBox())!;
+  await page.mouse.move(edge.x + 5, edge.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(edge.x - 195, edge.y + 200, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(Math.round(before + 200));
+  await page.reload();
+  await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(Math.round(before + 200));
   await expect(page).toHaveURL(/day=2026-12-02/);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);

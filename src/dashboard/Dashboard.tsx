@@ -2,7 +2,7 @@
 // or session clicked. What's shown lives in the address (#/dashboard/sessions?who=andrew&when=12w), so any
 // view can be bookmarked or reopened as it was.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { periodRange, PERIODS, PERIOD_NAMES, type PeriodKey, type Range } from "../engine/dashboard.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { asProgramme } from "../formats/programme.ts";
@@ -15,6 +15,7 @@ import { db } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { DayLog, type ProgressData } from "../train/ProgressParts.tsx";
+import { remember } from "./chart.ts";
 import { Lifts } from "./Lifts.tsx";
 import { Overview } from "./Overview.tsx";
 import { Sessions } from "./Sessions.tsx";
@@ -132,6 +133,12 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
   }, []);
 
   const open = (date: string) => update({ day: date });
+  // The side panel's width, dragged wider or narrower by its left edge, and kept for next time
+  const [panelWidth, setPanelWidthState] = useState<number | null>(() => Number(remember.get("jfdi-dash-panel")) || null);
+  const setPanelWidth = (w: number | null) => {
+    setPanelWidthState(w);
+    remember.set("jfdi-dash-panel", w ? String(w) : "");
+  };
 
   return (
     <div className="dash you" style={youStyle(profile.colour)} ref={root}>
@@ -207,10 +214,50 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
       </div>
 
       {state.day && data && (
-        <aside className="dash-panel" aria-label="Details">
+        <aside className="dash-panel" aria-label="Details" style={panelWidth ? { width: panelWidth } : undefined}>
+          <PanelEdge width={panelWidth} setWidth={setPanelWidth} />
           <DayLog key={state.day} profile={profile} date={state.day} data={data} close={() => update({ day: "" })} />
         </aside>
       )}
     </div>
+  );
+}
+
+const PANEL_MIN = 340;
+const panelMax = () => Math.max(PANEL_MIN, Math.round(innerWidth * 0.6));
+
+/** The side panel's left edge: drag it, or use the arrow keys, to make the panel wider or narrower */
+function PanelEdge({ width, setWidth }: { width: number | null; setWidth: (w: number | null) => void }) {
+  const edge = useRef<HTMLDivElement>(null);
+  const current = () => width ?? edge.current?.parentElement?.offsetWidth ?? 420;
+  const clamp = (w: number) => Math.min(panelMax(), Math.max(PANEL_MIN, Math.round(w)));
+  const start = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const from = e.clientX, was = current();
+    const move = (m: PointerEvent) => setWidth(clamp(was + (from - m.clientX)));
+    const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); document.body.classList.remove("dash-resizing"); };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    document.body.classList.add("dash-resizing");
+  };
+  return (
+    <div
+      ref={edge}
+      className="dash-panel-edge"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Side panel width: drag, or use the left and right arrow keys"
+      aria-valuemin={PANEL_MIN}
+      aria-valuemax={panelMax()}
+      aria-valuenow={Math.round(current())}
+      tabIndex={0}
+      title="Drag to make the panel wider or narrower. Double-click to put it back."
+      onPointerDown={start}
+      onDoubleClick={() => setWidth(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); setWidth(clamp(current() + 40)); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); setWidth(clamp(current() - 40)); }
+      }}
+    />
   );
 }
