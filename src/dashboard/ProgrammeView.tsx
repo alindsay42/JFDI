@@ -3,7 +3,7 @@
 // planned week by week (microcycles), and a row per block with how the main lifts moved in it.
 import { useMemo, useState } from "react";
 import { blockBands, type Range } from "../engine/dashboard.ts";
-import { liftsLogged } from "../engine/progress.ts";
+import { rankLifts } from "../engine/lifts.ts";
 import { blockRows, weekRows, type WeekRow } from "../engine/weeks.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import type { Programme } from "../formats/programme.ts";
@@ -30,7 +30,7 @@ export function ProgrammeView({ profile, data, range, today, open }: {
     () => weekRows(data.sessions, data.days, range, programme && active ? { plan: programme.plan, startDate: active.startDate } : null),
     [data, range, programme, active],
   );
-  const mainLifts = useMemo(() => liftsLogged(inPeriod).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)).slice(0, 4), [inPeriod]);
+  const mainLifts = useMemo(() => rankLifts(inPeriod).filter((l) => l.estimated).slice(0, 4), [inPeriod]);
   const blocks = useMemo(() => blockRows(data.sessions, range, mainLifts.map((l) => l.exercise)), [data.sessions, range, mainLifts]);
   const [hover, setHover] = useState("");
   const done = rows.reduce((t, r) => t + r.done, 0);

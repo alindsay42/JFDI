@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.26.0 · 8 December 2026
+
+- **Balance and Compare finish the PC dashboard.** Balance shows how your training splits between squat, hinge, push, pull and the rest, week by week and over the period, with pull against push and how long sessions take. Compare sets you beside another person, or this period beside another (the one before, a year before, or any block), on the same scales.
+- **The bodyweight chart on the dashboard** now fits the whole goal cone, as the tablet's does, and is taller on a wide screen.
+- **The main lifts first:** where lifts are done equally often, the dashboard now puts the heaviest first, so deadlift and squat lead rather than curls.
+
 ## 0.25.0 · 8 December 2026
 
 - **Body and wellbeing, and Programme, on the PC dashboard.** Body and wellbeing has your bodyweight with its weekly average and goals, then week by week your check-ins (click a colour to see those days and your notes), how workouts felt 48 hours later, and walking. Programme puts your phases and blocks on one timeline with deloads marked, shows workouts week by week, and goes block by block with how far each main lift moved in each.

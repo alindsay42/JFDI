@@ -3,7 +3,8 @@
 // lift below with its scale, the programme's blocks shaded behind, and a crown on the best session.
 import { useMemo, useState } from "react";
 import { blockBands, percentChange, thinOut, type Range } from "../engine/dashboard.ts";
-import { liftSeries, liftsLogged, type LiftPoint } from "../engine/progress.ts";
+import { rankLifts } from "../engine/lifts.ts";
+import { liftSeries, type LiftPoint } from "../engine/progress.ts";
 import { crownPath, monthTicks, remember as store, t, useLiftLook, useWidth } from "./chart.ts";
 import type { Programme } from "../formats/programme.ts";
 import { formatKg, formatShortDate } from "../shared/format.ts";
@@ -24,7 +25,7 @@ export function Strength({ profileId, data, sessions, range, open, showLift }: {
   showLift: (exercise: string) => void;
 }) {
   const [metric, setMetric] = useState<Metric>(() => (store.get("jfdi-dash-metric") === "heaviest" ? "heaviest" : "e1rm"));
-  const lifts = useMemo(() => liftsLogged(sessions).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)), [sessions]);
+  const lifts = useMemo(() => rankLifts(sessions), [sessions]);
   const look = useLiftLook(data.sessions);
 
   const key = `jfdi-dash-lifts-${profileId}`;

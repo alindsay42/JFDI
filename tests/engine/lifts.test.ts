@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { impliedMax, liftHistory, newBests, repBests, volumeSeries, type LiftSessionIn } from "../../src/engine/lifts.ts";
+import { impliedMax, liftHistory, newBests, rankLifts, repBests, volumeSeries, type LiftSessionIn } from "../../src/engine/lifts.ts";
 
 const s = (id: string, date: string, exercises: LiftSessionIn["exercises"], over: Partial<LiftSessionIn> = {}): LiftSessionIn =>
   ({ id, date, status: "done", session: { name: "Session A" }, exercises, ...over });
@@ -54,5 +54,18 @@ describe("one lift's history", () => {
   it("marks each new best, not the first", () => {
     expect(newBests([{ value: 50 }, { value: 55 }, { value: 55 }, { value: 52 }, { value: 60 }])).toEqual([false, true, false, false, true]);
     expect(newBests([])).toEqual([]);
+  });
+});
+
+describe("the main lifts", () => {
+  it("ranks by sessions, then lifts with an estimated max, then the heaviest, then name", () => {
+    const one = (id: string, sets: Array<{ kg?: number; reps?: number }>) => ({ exercise: id, name: id, sets: sets.map((x) => ({ ...x, done: true })) });
+    const ranked = rankLifts([
+      s("1", "2027-01-01", [one("curl", [{ kg: 10, reps: 10 }]), one("squat", [{ kg: 100, reps: 5 }]), one("carry", [{ kg: 40 }]), one("bench", [{ kg: 60, reps: 5 }]), one("press", [{ kg: 60, reps: 5 }])]),
+      s("2", "2027-01-02", [one("curl", [{ kg: 10, reps: 10 }])]),
+    ]);
+    expect(ranked.map((l) => l.exercise)).toEqual(["curl", "squat", "bench", "press", "carry"]);
+    expect(ranked[1]).toMatchObject({ heaviest: 100, estimated: true });
+    expect(ranked[4]).toMatchObject({ heaviest: 0, estimated: false });
   });
 });

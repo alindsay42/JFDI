@@ -3,7 +3,7 @@
 // compare, its best weight for each number of reps, and every set logged.
 import { useMemo, useState } from "react";
 import { blockBands, inRange, thinOut, type Range } from "../engine/dashboard.ts";
-import { impliedMax, liftHistory, newBests, repBests, volumeSeries, type LiftSession } from "../engine/lifts.ts";
+import { impliedMax, liftHistory, newBests, rankLifts, repBests, volumeSeries, type LiftSession } from "../engine/lifts.ts";
 import { liftSeries, liftsLogged, setsText } from "../engine/progress.ts";
 import type { Programme } from "../formats/programme.ts";
 import { formatKg, formatShortDate, plural } from "../shared/format.ts";
@@ -58,7 +58,7 @@ export function Lifts({ data, range, open, selected, chosen, choose }: {
   // Every lift ever logged, those done most in the period first
   const lifts = useMemo(() => {
     const now = new Map(liftsLogged(inPeriod).map((l) => [l.exercise, l.sessions]));
-    return liftsLogged(data.sessions).sort((a, b) => (now.get(b.exercise) ?? 0) - (now.get(a.exercise) ?? 0) || b.sessions - a.sessions || a.name.localeCompare(b.name));
+    return rankLifts(data.sessions).sort((a, b) => (now.get(b.exercise) ?? 0) - (now.get(a.exercise) ?? 0));
   }, [data.sessions, inPeriod]);
   const families = useMemo(() => {
     const m = new Map<string, typeof lifts>();
