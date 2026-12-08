@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { BuildHome } from "./build/BuildHome.tsx";
 import { BuildProgramme } from "./build/BuildProgramme.tsx";
+import { Dashboard } from "./dashboard/Dashboard.tsx";
 import { Data } from "./shared/Data.tsx";
 import { Help } from "./help/Help.tsx";
 import { WhatsNew } from "./help/WhatsNew.tsx";
@@ -41,6 +42,7 @@ export function App() {
       : <BuildHome profile={current} profiles={profiles} />;
   }
   else if (route === "who" || !current) screen = <WhoIsTraining profiles={profiles} currentId={current?.id ?? null} />;
+  else if (route === "dashboard") screen = <Dashboard profiles={profiles} current={current} />;
   else if (route === "progress") screen = <Progress profile={current} />;
   else if (route === "session") screen = <Session profile={current} />;
   else screen = <Today profile={current} />;

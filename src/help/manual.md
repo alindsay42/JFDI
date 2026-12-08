@@ -169,6 +169,20 @@ Add a weigh-in with its date, and whether it was fasted. The chart shows your we
 
 Every workout, newest first. Tap one to open its day.
 
+## Dashboard (PC)
+
+On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide screen, for one person at a time. It reads the same data as the tablet, so with sync on, a workout finished on the tablet shows within a second or two. On the other screens, the **Dashboard** tab brings you back; on a tablet it isn't offered.
+
+- **Down the left:** the views, and links to the rest of the app. More views (Lifts, Balance, Body and wellbeing, Programme, Compare) come in later updates.
+- **Across the top:** **Who**, and **When**: this programme (the default), this phase, this block, the last 4 weeks, 12 weeks, 6 months or year, all time, or any two dates. Everything on the screen follows them. The address keeps them too, so a bookmark opens the dashboard just as it was.
+- **Overview:** workouts done (against those planned, when the programme has set days), weight lifted (kilos times reps, against the same length of time before), bodyweight and the next goal, and Green, Amber and Red days. Then:
+    - **Calendar:** a month, 3 months, 6 months or a year. A month or 3 months show a row for each week, labelled with the Monday it begins, and the workout done each day. 6 months or a year show a compact grid, a column a week with Monday at the top; hover a day to see its week summed up. A square's colour is the day's check-in, a dot a workout, and a ring a walk.
+    - **Strength:** switch between **Estimated max** (worked out from weight and reps) and **Heaviest set** (the heaviest weight lifted) for every chart at once. Tick the lifts to show; the dashboard remembers them for each person. The first chart puts every ticked lift on one chart as its change since the start of the period. Below, a chart for each: its lowest and highest values, the latest at the end of the line, a crown on the best session, and the programme's blocks shaded behind. A block's band runs as long as sessions were logged in it.
+    - **Latest sessions.**
+- **Sessions:** every session in the period in one table. Click a column to sort by it (again to reverse), pick **Amber days**, **Ended early** and the like to show only those, and search notes, exercises and workouts with the box at the top. **Save for Excel (CSV)** saves what the table shows as a file Excel opens.
+- **The side panel:** clicking a session, a day in the calendar or a point on a chart opens that day beside the view, with **Edit** and **Delete** as on the Progress tab. **Close** or Esc closes it.
+- **Keys:** **1** and **2** switch views, **/** jumps to the search box, **j** and **k** move up and down the sessions table, **Enter** opens a row, and **Esc** closes the side panel.
+
 ## Backup
 
 Everything is kept on this device only, so back up now and then. The app reminds you if it's been a while.

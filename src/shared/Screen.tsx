@@ -35,6 +35,7 @@ export function Screen({ profile, route, children }: { profile: JFDIProfile; rou
               {t.label}
             </a>
           ))}
+          <a href="#/dashboard" className="tab tab-wide">Dashboard</a>
         </nav>
         <SyncDot />
       </header>

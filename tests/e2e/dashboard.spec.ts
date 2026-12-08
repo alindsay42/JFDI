@@ -1,0 +1,126 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+// A PC: a wide screen and a mouse
+test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 });
+
+async function samDemo(page: Page) {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Restore a backup instead" }).click();
+  await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "demo.json", mimeType: "application/json", buffer: readFileSync("test-copy/demo.json") });
+  await page.getByRole("dialog").getByRole("button", { name: "Replace everything" }).click();
+  await expect(page.getByRole("status")).toContainText("Restored");
+  await page.getByRole("link", { name: "Back" }).click();
+  await page.getByRole("button", { name: /Sam/ }).click();
+  await expect(page.locator(".you-bar")).toContainText("Sam");
+}
+
+test("on a PC the app opens on the dashboard: headline numbers, strength, and a session opened beside them", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./");
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
+  await expect(page.locator(".dash-where")).toHaveText(/Demo: two-session strength/);
+  const workouts = page.locator(".dash-tile", { has: page.getByRole("heading", { name: "Workouts" }) });
+  await expect(workouts.locator(".dash-big")).toHaveText("138");
+  await expect(page.locator(".dash-lift")).toHaveCount(4);
+
+  await page.locator(".dash-latest button").first().click();
+  const panel = page.getByRole("complementary", { name: "Details" });
+  await expect(panel.getByRole("heading", { name: "Wednesday, 2 December 2026" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Edit" })).toBeVisible();
+  await expect(page).toHaveURL(/day=2026-12-02/);
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+
+  // Back to the tablet screens and back again
+  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
+});
+
+test("sessions: every one in a table, searched, sorted, filtered, saved for Excel, and kept in the address", async ({ page }) => {
+  await samDemo(page);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
+  await page.keyboard.press("2");
+  const table = page.locator(".dash-table tbody tr");
+  await expect(table).toHaveCount(138);
+
+  // Search from anywhere with /
+  await page.keyboard.press("/");
+  await page.keyboard.type("bar speed");
+  await expect(table).toHaveCount(1);
+  await expect(table.first()).toContainText("Bar speed good on the top set.");
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("searchbox").blur();
+
+  // Sort by weight lifted, heaviest first
+  await page.getByRole("button", { name: /^Weight lifted/ }).click();
+  await expect(page.getByRole("columnheader", { name: /Weight lifted/ })).toHaveAttribute("aria-sort", "descending");
+  await expect(table.first()).toContainText("7,429 kg");
+
+  // Only the Amber days, then j and Enter open the first
+  await page.getByRole("radio", { name: "Amber days" }).click();
+  await expect(table).toHaveCount(26);
+  await page.keyboard.press("j");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("complementary", { name: "Details" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save for Excel (CSV)" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^jfdi-sessions-sam-demo-2025-12-08-to-\d{4}-\d\d-\d\d\.csv$/);
+  const csv = readFileSync((await file.path())!, "utf8");
+  expect(csv.split("\r\n")[0]).toBe("Date,Workout,Programme week,Check-in,Sets done,Weight lifted (kg),Minutes,Swaps,Ended early,48-hour check,Notes");
+  expect(csv.trim().split("\r\n")).toHaveLength(27);
+
+  // The period is kept in the address, through a reload
+  await page.getByLabel("When").selectOption("all");
+  await expect(page).toHaveURL(/#\/dashboard\/sessions\?when=all/);
+  await page.reload();
+  await expect(page.getByLabel("When")).toHaveValue("all");
+  await expect(table).toHaveCount(138);
+});
+
+test("strength: one switch for every chart, the lifts chosen remembered, and a calendar from a month to a year", async ({ page }) => {
+  await samDemo(page);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  const lifts = page.locator(".dash-lift");
+  await expect(lifts).toHaveCount(4);
+  await expect(lifts.first()).toContainText("Estimated max");
+  await page.getByRole("radio", { name: "Heaviest set" }).click();
+  await expect(lifts.first()).toContainText("Heaviest set");
+  // Hovering a point describes only the measure shown
+  await lifts.first().locator(".dash-hit").last().hover();
+  await expect(page.locator(".dash-readout").first()).toContainText(/heaviest set \d/);
+  await expect(page.locator(".dash-readout").first()).not.toContainText("estimated max");
+  await expect(lifts.first().locator(".dash-crown")).toHaveCount(1);
+  await expect(lifts.first()).toContainText("Block 1");
+
+  await page.getByRole("checkbox", { name: "Goblet squat" }).uncheck();
+  await expect(lifts).toHaveCount(3);
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Heaviest set" })).toHaveAttribute("aria-checked", "true");
+  await expect(lifts).toHaveCount(3);
+
+  // The calendar: a month as weeks labelled by their Monday; a year as a grid, a week summed up on hover
+  await page.getByRole("radio", { name: "Month", exact: true }).click();
+  await expect(page.locator(".dash-week")).toHaveCount(5);
+  await expect(page.locator(".dash-wc").first()).toHaveText(/^w\/c \d+ \w+$/);
+  await page.getByRole("radio", { name: "Year" }).click();
+  await page.locator(".dash-col").nth(30).hover();
+  await expect(page.locator(".dash-card", { has: page.getByRole("heading", { name: "Calendar" }) }).locator(".dash-readout")).toContainText(/^Week beginning Monday, .*: \d+ workouts?/);
+});
+
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
+  test("the app opens on Today, with no dashboard tab", async ({ page }) => {
+    await samDemo(page);
+    await page.goto("./");
+    await expect(page.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+    await expect(page).not.toHaveURL(/dashboard/);
+    await expect(page.getByRole("link", { name: "Dashboard" })).toBeHidden();
+  });
+});

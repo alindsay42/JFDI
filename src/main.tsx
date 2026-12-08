@@ -9,6 +9,10 @@ import { startSyncing } from "./sync/runner.ts";
 import "./shared/theme.css";
 
 startAppearance();
+// On a PC (a wide screen with a mouse), J.F.D.I. opens on the dashboard
+if (!location.hash.replace(/^#\/?/, "") && matchMedia("(min-width: 1280px) and (hover: hover) and (pointer: fine)").matches) {
+  history.replaceState(history.state, "", "#/dashboard");
+}
 void requestPersistentStorage();
 void syncBundledProgrammes(db)
   .then(() => (isTestCopy(location.pathname) ? loadTestCopyDemo(db) : undefined))

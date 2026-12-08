@@ -255,6 +255,9 @@ a { color: inherit; }
   font-weight: 700;
 }
 .tab:hover { color: var(--text); }
+/* The dashboard is for a PC's wide screen */
+.tab-wide { display: none; }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) { .tab-wide { display: inline-flex; } }
 .tab[aria-current="page"] { background: color-mix(in srgb, var(--you-text) 16%, transparent); color: var(--you-text); }
 .plain-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
