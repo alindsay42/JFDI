@@ -242,3 +242,53 @@ export function headline(
     levels,
   };
 }
+
+// ----- Strength charts -----
+
+/** A stretch of the period spent in one block of a programme: shaded behind the strength charts */
+export interface Band { from: string; to: string; programme: string; phase: string | null; block: string }
+
+/**
+ * The blocks trained in over a period, from what each session recorded. A band runs from its first session
+ * until the next band starts (or the period ends), however long that is; a block returned to later is a new
+ * band. Sessions with no programme or no block leave a gap.
+ */
+export function blockBands(sessions: DashSession[], r: Range): Band[] {
+  const done = sessions.filter((s) => s.status === "done" && inRange(s.date, r)).sort((a, b) => a.date.localeCompare(b.date));
+  const bands: Band[] = [];
+  let last: Band | null = null;
+  for (const s of done) {
+    const p = s.programme;
+    const key = p?.block ? `${p.id}/${p.block}` : null;
+    const open = last && `${last.programme}/${last.block}` === key;
+    if (open) { last!.to = s.date; continue; }
+    if (last) last.to = addDays(s.date, -1);
+    last = key ? { from: s.date, to: s.date, programme: p!.id, phase: p!.phase ?? null, block: p!.block! } : null;
+    if (last) bands.push(last);
+  }
+  if (last) last.to = r.to;
+  return bands;
+}
+
+/** Each value as its change in per cent from the first */
+export function percentChange<T extends { value: number }>(points: T[]): Array<T & { change: number }> {
+  const first = points[0]?.value;
+  return points.map((p) => ({ ...p, change: first ? Math.round(((p.value - first) / first) * 1000) / 10 : 0 }));
+}
+
+/**
+ * Over a long period, one point a week (the week's best), so a year's chart stays readable; over 6 months or
+ * less, every point. Weeks start on Monday.
+ */
+export function thinOut<T extends { date: string; value: number }>(points: T[], r: Range): T[] {
+  const first = r.from ?? points[0]?.date;
+  if (!first || (Date.parse(r.to) - Date.parse(first)) / 864e5 <= 190) return points;
+  const weeks = new Map<number, T>();
+  for (const p of points) {
+    const t = Date.parse(`${p.date}T12:00:00Z`);
+    const monday = Math.floor((t / 864e5 + 3) / 7); // weeks since the Monday before 1 January 1970
+    const best = weeks.get(monday);
+    if (!best || p.value > best.value) weeks.set(monday, p);
+  }
+  return [...weeks.values()].sort((a, b) => a.date.localeCompare(b.date));
+}

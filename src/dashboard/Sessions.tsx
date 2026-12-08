@@ -96,7 +96,7 @@ export function Sessions({ profile, data, range, query, open, selected }: {
           <thead>
             <tr>
               {COLUMNS.map((c) => (
-                <th key={c.key} scope="col" className={c.numeric ? "num" : undefined} aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
+                <th key={c.key} scope="col" className={`col-${c.key}${c.numeric ? " num" : ""}`} aria-sort={sort.key === c.key ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}>
                   <button type="button" onClick={() => by(c.key)}>
                     {c.name}<span aria-hidden="true" className="dash-sort">{sort.key === c.key ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}</span>
                   </button>
@@ -119,13 +119,13 @@ export function Sessions({ profile, data, range, query, open, selected }: {
                   {r.endedEarly && <span className="tag">Ended early</span>}
                   {r.notes && <span className="dash-note" title={r.notes}>{r.notes}</span>}
                 </td>
-                <td className="num">{r.week ?? ""}</td>
+                <td className="num col-week">{r.week ?? ""}</td>
                 <td>{r.readiness && <><span className={`dot dot-${r.readiness}`} aria-hidden="true" /> {LEVEL[r.readiness]}</>}</td>
-                <td className="num">{r.setsDone}</td>
+                <td className="num col-setsDone">{r.setsDone}</td>
                 <td className="num">{number.format(r.volumeKg)} kg</td>
-                <td className="num">{r.minutes !== null ? `${r.minutes} min` : ""}</td>
-                <td className="num">{r.swaps || ""}</td>
-                <td>{r.after ? AFTER[r.after] : ""}</td>
+                <td className="num col-minutes">{r.minutes !== null ? `${r.minutes} min` : ""}</td>
+                <td className="num col-swaps">{r.swaps || ""}</td>
+                <td className="col-after">{r.after ? AFTER[r.after] : ""}</td>
               </tr>
             ))}
           </tbody>

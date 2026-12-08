@@ -19,6 +19,8 @@ export interface LiftPoint {
   e1rm: number | null;
   /** Heaviest weight lifted for at least one rep */
   heaviest: number;
+  /** Most reps done at the heaviest weight */
+  heaviestReps: number;
   /** The set behind the estimate (or the heaviest set when nothing could be estimated) */
   best: { kg: number; reps: number };
   sets: number;
@@ -44,6 +46,7 @@ export function liftSeries(sessions: SessionForProgress[], exercise: string): Li
     const heaviest = Math.max(...sets.map((x) => x.kg));
     points.push({
       date: s.date, session: s.id, e1rm: e1rm === null ? null : Math.round(e1rm * 10) / 10, heaviest,
+      heaviestReps: Math.max(...sets.filter((x) => x.kg === heaviest).map((x) => x.reps)),
       best: best ?? sets.find((x) => x.kg === heaviest)!, sets: sets.length,
     });
   }

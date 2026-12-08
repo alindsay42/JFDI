@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  headline, inRange, matches, periodRange, PERIODS, PERIOD_NAMES, previousRange, sessionRow, sessionRows, sortRows, toCsv,
+  blockBands, headline, inRange, matches, percentChange, thinOut, periodRange, PERIODS, PERIOD_NAMES, previousRange, sessionRow, sessionRows, sortRows, toCsv,
   type DashSession, type SessionRow,
 } from "../../src/engine/dashboard.ts";
 import type { Plan } from "../../src/formats/programme.ts";
@@ -167,5 +167,48 @@ describe("headline numbers", () => {
     expect(h.perWeek).toBe(0.9);
     expect(headline([session(TODAY)], [], { from: TODAY, to: TODAY }, null).perWeek).toBe(1);
     expect(headline([], [], { from: null, to: TODAY }, null).perWeek).toBe(0);
+  });
+});
+
+describe("strength charts", () => {
+  it("shades each block trained in, from its first session until the next block starts", () => {
+    const r = { from: "2027-01-01", to: "2027-03-31" };
+    const bands = blockBands([
+      session("2027-03-20", { programme: { id: "p", phase: "build", block: "b3" } }),
+      session("2027-01-05", { programme: { id: "p", phase: "base", block: "b1" } }),
+      session("2027-01-19", { programme: { id: "p", phase: "base", block: "b1" } }),
+      session("2027-02-02", { programme: { id: "p", block: "b2" } }),
+      session("2027-02-10", { programme: null }),
+      session("2027-02-16", { programme: { id: "p", phase: "base", block: "b1" } }),
+      session("2027-03-01", { programme: { id: "p", phase: "base", block: "b1" }, status: "active" }),
+      session("2026-12-01", { programme: { id: "p", phase: "base", block: "b0" } }),
+    ], r);
+    expect(bands).toEqual([
+      { from: "2027-01-05", to: "2027-02-01", programme: "p", phase: "base", block: "b1" },
+      { from: "2027-02-02", to: "2027-02-09", programme: "p", phase: null, block: "b2" },
+      // No programme on 10 Feb: a gap; then block 1 again is a new band
+      { from: "2027-02-16", to: "2027-03-19", programme: "p", phase: "base", block: "b1" },
+      { from: "2027-03-20", to: "2027-03-31", programme: "p", phase: "build", block: "b3" },
+    ]);
+    expect(blockBands([], r)).toEqual([]);
+    expect(blockBands([session("2027-01-05", { programme: null })], r)).toEqual([]);
+  });
+
+  it("puts each value as its change since the first", () => {
+    expect(percentChange([{ value: 80 }, { value: 88 }, { value: 76 }]).map((p) => p.change)).toEqual([0, 10, -5]);
+    expect(percentChange([{ value: 0 }, { value: 5 }]).map((p) => p.change)).toEqual([0, 0]);
+    expect(percentChange([])).toEqual([]);
+  });
+
+  it("keeps every point over 6 months, and the best of each week over longer", () => {
+    const pts = [
+      { date: "2026-01-05", value: 80 }, { date: "2026-01-07", value: 85 }, { date: "2026-01-08", value: 70 }, // Mon to Thu of one week
+      { date: "2026-01-11", value: 90 }, // its Sunday
+      { date: "2026-01-12", value: 82 }, // the next Monday
+    ];
+    expect(thinOut(pts, { from: "2025-12-01", to: "2026-03-01" })).toEqual(pts);
+    expect(thinOut(pts, { from: "2025-06-01", to: "2026-03-01" }).map((p) => p.date)).toEqual(["2026-01-11", "2026-01-12"]);
+    expect(thinOut(pts, { from: null, to: "2027-03-01" }).map((p) => p.date)).toEqual(["2026-01-11", "2026-01-12"]);
+    expect(thinOut([], { from: null, to: "2027-03-01" })).toEqual([]);
   });
 });

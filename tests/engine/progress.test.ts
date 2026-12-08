@@ -17,9 +17,9 @@ const sessions = [
 describe("lift progress", () => {
   it("takes each finished session's best estimated one-rep max, oldest first", () => {
     expect(liftSeries(sessions, "back-squat")).toEqual([
-      { date: "2027-01-01", session: "a", e1rm: 35.3, heaviest: 30, best: { kg: 30, reps: 5 }, sets: 2 },
-      { date: "2027-01-04", session: "b", e1rm: null, heaviest: 60, best: { kg: 60, reps: 20 }, sets: 1 },
-      { date: "2027-01-08", session: "c", e1rm: 44.4, heaviest: 40, best: { kg: 40, reps: 3 }, sets: 2 },
+      { date: "2027-01-01", session: "a", e1rm: 35.3, heaviest: 30, heaviestReps: 5, best: { kg: 30, reps: 5 }, sets: 2 },
+      { date: "2027-01-04", session: "b", e1rm: null, heaviest: 60, heaviestReps: 20, best: { kg: 60, reps: 20 }, sets: 1 },
+      { date: "2027-01-08", session: "c", e1rm: 44.4, heaviest: 40, heaviestReps: 3, best: { kg: 40, reps: 3 }, sets: 2 },
     ]);
   });
 
