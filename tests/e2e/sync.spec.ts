@@ -60,8 +60,19 @@ test("two devices in step through the home PC: first connection, then changes bo
   await go(tablet, "#/progress");
   await expect(tablet.locator(".card", { has: tablet.getByRole("heading", { name: "Bodyweight" }) })).toContainText("80.4");
 
-  // Can't reach the PC: the change waits, and the status says so
+  // Both show the green dot, and a change on one reaches the other without anyone pressing Sync now
+  await expect(tablet.getByRole("link", { name: "Connected to the home PC" })).toBeVisible();
+  await expect(pc.getByRole("link", { name: "Connected to the home PC" })).toBeVisible();
+  await go(pc, "#/progress");
+  await pc.locator(".card", { has: pc.getByRole("heading", { name: "Bodyweight" }) }).getByRole("textbox", { name: "Bodyweight" }).fill("80.9");
+  await pc.locator(".card", { has: pc.getByRole("heading", { name: "Bodyweight" }) }).getByRole("button", { name: "Save weigh-in" }).click();
+  await go(tablet, "#/progress");
+  await expect(tablet.locator(".card", { has: tablet.getByRole("heading", { name: "Bodyweight" }) })).toContainText("80.9", { timeout: 8000 });
+
+  // Can't reach the PC: the dot turns orange at once, the change waits, and the status says so
   server.close();
+  server.closeAllConnections();
+  await expect(tablet.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
   await go(tablet, "#/data");
   await tablet.getByRole("button", { name: "Sync now" }).click();
   await expect(tablet.locator(".sync-line").first()).toContainText("Can't reach the home PC");

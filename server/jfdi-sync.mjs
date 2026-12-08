@@ -11,7 +11,9 @@ import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const VERSION = "1";
+export const VERSION = "2";
+/** How long a device's "tell me when something changes" request is held open */
+export const WAIT_MS = 25_000;
 const SPACE = /^[a-z0-9-]{1,60}$/;
 const ORIGINS = [/^https:\/\/alindsay42\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const KEEP_BACKUPS = 30;
@@ -48,6 +50,11 @@ export function createSyncServer({ dir, token, origins = ORIGINS, log = () => {}
     if (!spaces.has(name)) spaces.set(name, existsSync(file(name)) ? JSON.parse(readFileSync(file(name), "utf8")) : { seq: 0, records: {} });
     return spaces.get(name);
   };
+  // Devices waiting to hear of a change, by space
+  const waiters = new Map();
+  const wake = (name) => {
+    for (const w of [...(waiters.get(name) ?? [])]) w();
+  };
   const save = (name) => {
     const tmp = `${file(name)}.tmp`;
     writeFileSync(tmp, JSON.stringify(spaces.get(name)));
@@ -81,6 +88,24 @@ export function createSyncServer({ dir, token, origins = ORIGINS, log = () => {}
       const space = load(name);
       return send(200, { app: "jfdi-sync", version: VERSION, records: Object.values(space.records).filter((r) => !r.deleted).length });
     }
+    // Held open until this space changes (or WAIT_MS passes), so devices hear of a change at once. A device
+    // keeping one of these open is also how it knows the PC is there.
+    if (req.method === "GET" && url.pathname === "/api/wait") {
+      const since = Number(url.searchParams.get("since") ?? 0);
+      const space = load(name);
+      if (space.seq > since) return send(200, { seq: space.seq });
+      if (!waiters.has(name)) waiters.set(name, new Set());
+      const set = waiters.get(name);
+      const done = () => {
+        clearTimeout(timer);
+        set.delete(done);
+        if (!res.writableEnded) send(200, { seq: load(name).seq });
+      };
+      const timer = setTimeout(done, WAIT_MS);
+      set.add(done);
+      res.on("close", () => { clearTimeout(timer); set.delete(done); });
+      return;
+    }
     if (req.method === "POST" && url.pathname === "/api/sync") {
       let body = "";
       req.on("data", (chunk) => { body += chunk; if (body.length > 50e6) req.destroy(); });
@@ -91,6 +116,7 @@ export function createSyncServer({ dir, token, origins = ORIGINS, log = () => {}
         const space = load(name);
         const rejected = applyChanges(space, input.changes);
         if (input.changes.length) save(name);
+        if (input.changes.length > rejected.length) wake(name);
         log(`${name}: ${input.changes.length - rejected.length} in, ${rejected.length} turned down`);
         send(200, { seq: space.seq, changes: changesSince(space, input.since), rejected });
       });

@@ -1,19 +1,46 @@
-// Keeps this device in step with the home PC while the app is open: on opening, every 30 seconds, a few
-// seconds after any change, and on coming back online or back on screen. Going off screen notes what's
-// changed, so each change keeps the time it was made.
+// Keeps this device in step with the home PC while the app is open. The device keeps a request open with the
+// PC that comes back the moment another device sends a change, so changes arrive within a second or two; and
+// a change made here goes a second later. While that request is held, the PC is known to be there (the green
+// dot); if it fails, the PC can't be reached (the orange dot), and the device tries again every few seconds.
+// Going off screen notes what's changed, so each change keeps the time it was made.
 import Dexie from "dexie";
+import { useSyncExternalStore } from "react";
 import type { JfdiDatabase } from "../store/db.ts";
-import { getConfig, scan, syncOnce, type SyncResult } from "./sync.ts";
+import { getConfig, heardUpTo, scan, syncOnce, waitForChange, type SyncResult } from "./sync.ts";
+
+/** Whether this device can reach the home PC: "none" when it doesn't sync, "checking" until it knows. */
+export type Link = "none" | "checking" | "on" | "off";
+
+let link: Link = "checking";
+/** Read through a function, since it changes while the loop below awaits */
+const linkNow = (): Link => link;
+const listeners = new Set<() => void>();
+function setLink(next: Link) {
+  if (next === link) return;
+  link = next;
+  for (const l of listeners) l();
+}
+
+/** The link to the home PC, kept live. */
+export function useLink(): Link {
+  return useSyncExternalStore(
+    (l) => { listeners.add(l); return () => { listeners.delete(l); }; },
+    linkNow,
+  );
+}
 
 let running: Promise<SyncResult | null> | null = null;
 
 /** One sync now, unless one's already under way. Failures are kept for the status line, not thrown. */
 export function syncNow(db: JfdiDatabase): Promise<SyncResult | null> {
   running ??= (async () => {
-    if (!(await getConfig(db))) return null;
+    if (!(await getConfig(db))) { setLink("none"); return null; }
     try {
-      return await syncOnce(db, db.name);
+      const r = await syncOnce(db, db.name);
+      setLink("on");
+      return r;
     } catch (err) {
+      setLink("off");
       await db.syncState.bulkPut([
         { key: "lastError", value: err instanceof Error ? err.message : String(err) },
         { key: "lastAttemptAt", value: Date.now() },
@@ -24,22 +51,55 @@ export function syncNow(db: JfdiDatabase): Promise<SyncResult | null> {
   return running;
 }
 
+// The watch loop sleeps between tries; anything that should make it look again at once wakes it
+let wakeWatch = () => {};
+const nap = (ms: number) => new Promise<void>((resolve) => {
+  const timer = setTimeout(resolve, ms);
+  wakeWatch = () => { clearTimeout(timer); resolve(); };
+});
+
+/** Look again now: just connected or disconnected, back on screen, or back online. */
+export function nudgeSync(): void {
+  wakeWatch();
+}
+
+async function watch(db: JfdiDatabase): Promise<never> {
+  for (;;) {
+    if (document.visibilityState !== "visible") { await nap(60_000); continue; }
+    const config = await getConfig(db).catch(() => null);
+    if (!config) { setLink("none"); await nap(60_000); continue; }
+    if (linkNow() === "checking" || linkNow() === "none") { await syncNow(db); if (linkNow() === "off") { await nap(5000); continue; } }
+    try {
+      const since = await heardUpTo(db);
+      const news = await waitForChange(config, db.name, since);
+      setLink("on");
+      if (news === null) await nap(30_000); // an older sync program: check every 30 seconds instead
+      if (news && news.seq < since) await db.syncState.put({ key: "seq", value: 0 }); // the PC started afresh
+      if (news === null || news.seq !== since) await syncNow(db);
+      if (linkNow() === "off") await nap(5000);
+    } catch {
+      // Stopped syncing meanwhile, or the PC went away
+      if (!(await getConfig(db).catch(() => null))) continue;
+      setLink("off");
+      await nap(5000);
+      await syncNow(db);
+    }
+  }
+}
+
 export function startSyncing(db: JfdiDatabase): void {
-  const visible = () => document.visibilityState === "visible";
-  const tick = () => { if (visible()) void syncNow(db); };
-  tick();
-  setInterval(tick, 30_000);
-  addEventListener("online", tick);
+  void watch(db);
+  addEventListener("online", nudgeSync);
   document.addEventListener("visibilitychange", () => {
-    if (visible()) tick();
+    if (document.visibilityState === "visible") nudgeSync();
     else void getConfig(db).then((c) => (c ? scan(db) : undefined)).catch(() => undefined);
   });
-  // A change made here goes a few seconds later; the sync's own notes don't count as changes
+  // A change made here goes a second later; the sync's own notes don't count as changes
   let timer: ReturnType<typeof setTimeout> | undefined;
   Dexie.on("storagemutated", (parts: Record<string, unknown>) => {
     const changed = Object.keys(parts).filter((p) => p.startsWith(`idb://${db.name}/`) && !/\/sync(Meta|State)\//.test(p));
     if (!changed.length) return;
     clearTimeout(timer);
-    timer = setTimeout(tick, 3000);
+    timer = setTimeout(() => { if (document.visibilityState === "visible") void syncNow(db); }, 1000);
   });
 }

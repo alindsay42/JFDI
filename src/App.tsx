@@ -8,6 +8,7 @@ import { Equipment } from "./shared/Equipment.tsx";
 import { OwnExercises } from "./shared/OwnExercises.tsx";
 import { useRoute, useRouteParams } from "./shared/route.ts";
 import { UpdateBanner } from "./shared/UpdateBanner.tsx";
+import { SyncDot } from "./sync/SyncCard.tsx";
 import { WhoIsTraining } from "./shared/WhoIsTraining.tsx";
 import { db, testVersion, isTestCopy } from "./store/db.ts";
 import { loadOwnExercises } from "./store/exercises.ts";
@@ -58,6 +59,7 @@ export function App() {
         </div>
       )}
       <UpdateBanner />
+      <SyncDot />
       {screen}
     </>
   );

@@ -19,6 +19,8 @@ always find it.
 
 - `show-pairing.cmd` shows the address and pairing code again.
 - If you move this folder, run `install.cmd` again so it still starts at sign-in.
+- To update it, download the sync program again, unzip it over this folder (replacing the files), and run
+  `install.cmd`. It stops the old one and starts the new. Your data stays.
 - `data\` holds each app's data (`jfdi.json` is the real app; the test copy and test versions have their own
   files), `data\backups\` a copy a day for the last 30 days, and `data\sync.log` what the program has done.
 - To stop it starting at sign-in, delete `J.F.D.I. sync` from the Startup folder (Win+R, `shell:startup`).

@@ -179,13 +179,14 @@ Everything is kept on this device only, so back up now and then. The app reminds
 
 ### Sync with the home PC
 
-Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. Each device carries on working without it; whatever's changed goes across the next time the app is open on the home Wi-Fi while the PC is on. The footer shows when this device last synced.
+Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. While the app is open on the home Wi-Fi and the PC is on, a change on one device shows on the others within a second or two. Each device carries on working without the PC; whatever's changed goes across the next time it can reach it. A dot in the top left corner shows how it stands: **green** while the PC is there, **orange** when it can't be reached. Tap it for more. The footer shows when this device last synced.
 
 - **Setting up the PC (once):** download the sync program from this card, unzip it, and follow its README. It starts whenever you sign in to Windows, and shows a PC address and a pairing code.
 - **Connecting a device:** type the address and pairing code here, then **Connect**. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.
 - If the same thing is changed on two devices before they sync, the later change wins.
 - The first time, Chrome may ask to let the app reach devices on your local network. Choose **Allow**.
 - A workout in progress stays on its own device until it's finished.
+- **Updating the sync program:** download it again, unzip it over the old folder, and run `install.cmd`.
 
 ## Light or dark
 

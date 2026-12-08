@@ -29,6 +29,12 @@ $shortcut.Arguments = "`"$(Join-Path $here 'start-hidden.vbs')`""
 $shortcut.WorkingDirectory = $here
 $shortcut.Save()
 
+# Stop the copy that's running, if any, so an updated one takes over
+Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" |
+  Where-Object { $_.CommandLine -like '*jfdi-sync.mjs*' -and $_.CommandLine -notlike '*--info*' } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+Start-Sleep -Seconds 1
+
 # Start it now
 Start-Process wscript.exe -ArgumentList "`"$(Join-Path $here 'start-hidden.vbs')`""
 Start-Sleep -Seconds 2

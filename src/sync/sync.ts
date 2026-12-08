@@ -103,10 +103,10 @@ export function urlOf(address: string): string {
 
 export type Fetch = typeof fetch;
 
-async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch, body?: unknown, wait = 15000): Promise<T> {
+async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch, body?: unknown, wait = 15000, query = ""): Promise<T> {
   let res: Response;
   try {
-    res = await f(`${urlOf(config.address)}${path}?space=${encodeURIComponent(space)}`, {
+    res = await f(`${urlOf(config.address)}${path}?space=${encodeURIComponent(space)}${query}`, {
       method: body ? "POST" : "GET",
       headers: { authorization: `Bearer ${config.code.trim().toUpperCase()}`, ...(body ? { "content-type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -121,6 +121,24 @@ async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch
 }
 
 export class SyncError extends Error {}
+
+/**
+ * Waits until the PC has something newer than `since` (up to about 25 seconds), and says how far it's got.
+ * Null from an older sync program that can't wait: the device then checks now and then instead.
+ */
+export async function waitForChange(config: SyncConfig, space: string, since: number, f: Fetch = fetch): Promise<{ seq: number } | null> {
+  try {
+    return await call<{ seq: number }>(config, "/api/wait", space, f, undefined, 40_000, `&since=${since}`);
+  } catch (err) {
+    if (err instanceof SyncError && err.message === "Not found") return null;
+    throw err;
+  }
+}
+
+/** How far this device has heard from the PC */
+export async function heardUpTo(db: JfdiDatabase): Promise<number> {
+  return ((await get(db, "seq")) as number | undefined) ?? 0;
+}
 
 /** Asks the PC whether it's there and how much it already holds for this app. */
 export async function hello(config: SyncConfig, space: string, f: Fetch = fetch): Promise<{ records: number }> {

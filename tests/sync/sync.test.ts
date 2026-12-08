@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createSyncServer, pairingCode } from "../../server/jfdi-sync.mjs";
 import { parseBackup, restoreBackup } from "../../src/store/backup.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
-import { connect, disconnect, getConfig, hashOf, hello, isSynced, scan, stableJson, syncOnce, urlOf } from "../../src/sync/sync.ts";
+import { connect, disconnect, getConfig, hashOf, heardUpTo, hello, isSynced, scan, stableJson, syncOnce, urlOf, waitForChange } from "../../src/sync/sync.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "jfdi-sync-"));
 const code = "ABCD-2345";
@@ -29,11 +29,34 @@ const counts = async (db: JfdiDatabase) => ({
 });
 
 describe("syncing with the home PC", () => {
+  it("a device waiting to hear of a change hears at once, and an older sync program is told apart", async () => {
+    const a = fresh(), b = fresh();
+    await connect(a, config(), "combine", "wait");
+    await connect(b, config(), "combine", "wait");
+    const since = await heardUpTo(b);
+    // Already behind: answered at once
+    expect(await waitForChange(config(), "wait", since - 1)).toEqual({ seq: since });
+    // Up to date: held until a has something to send
+    const started = Date.now();
+    const heard = waitForChange(config(), "wait", since);
+    await new Promise((r) => setTimeout(r, 300));
+    await a.weighIns.put({ profile: "x", date: "2026-12-08", kg: 80 } as never);
+    await syncOnce(a, "wait");
+    expect((await heard)!.seq).toBeGreaterThan(since);
+    expect(Date.now() - started).toBeLessThan(5000);
+    // A sync program without /api/wait
+    const old: typeof fetch = async () => new Response(JSON.stringify({ error: "Not found" }), { status: 404 });
+    expect(await waitForChange(config(), "wait", 0, old)).toBeNull();
+    // Anything else is a failure
+    const wrong = { address, code: "WXYZ-2345" };
+    await expect(waitForChange(wrong, "wait", 0)).rejects.toThrow("The pairing code doesn't match this PC's");
+  });
+
   it("the tablet uploads; the PC's browser takes its copy; changes then go both ways", async () => {
     const tablet = fresh(), pc = fresh();
     await restoreBackup(tablet, parseBackup(demo));
     await tablet.settings.put({ key: "currentProfile", value: "sam-demo" });
-    expect(await hello(config(), "jfdi")).toEqual({ app: "jfdi-sync", version: "1", records: 0 });
+    expect(await hello(config(), "jfdi")).toEqual({ app: "jfdi-sync", version: "2", records: 0 });
 
     const up = await connect(tablet, config(), "combine", "jfdi");
     expect(up.sent).toBeGreaterThan(50);
@@ -114,7 +137,7 @@ describe("syncing with the home PC", () => {
     server.backUp("2026-12-07");
     server.backUp("2026-12-07");
     expect(readdirSync(join(dir, "backups")).filter((f) => f.endsWith("2026-12-07.json")).sort()).toEqual(
-      ["conflict-2026-12-07.json", "jfdi-2026-12-07.json", "jfdi-test-copy-2026-12-07.json"]);
+      ["conflict-2026-12-07.json", "jfdi-2026-12-07.json", "jfdi-test-copy-2026-12-07.json", "wait-2026-12-07.json"]);
     expect(pairingCode()).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   });
 

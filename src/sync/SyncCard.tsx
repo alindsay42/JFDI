@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Confirm } from "../shared/Confirm.tsx";
 import { formatDateTime, plural } from "../shared/format.ts";
 import { db } from "../store/db.ts";
-import { syncNow } from "./runner.ts";
+import { nudgeSync, syncNow, useLink } from "./runner.ts";
 import { connect, disconnect, hello, SyncError, type FirstSync, type SyncConfig } from "./sync.ts";
 
 export interface SyncStatus {
@@ -51,6 +51,15 @@ export function SyncLine() {
   );
 }
 
+/** A dot in the top corner of every screen while this device syncs: green while the home PC is there, orange
+ * when it can't be reached. Tapping it opens Backup, which says more. */
+export function SyncDot() {
+  const link = useLink();
+  if (link !== "on" && link !== "off") return null;
+  const label = link === "on" ? "Connected to the home PC" : "Can't reach the home PC";
+  return <a href="#/data" className={`sync-dot sync-dot-${link}`} aria-label={label} title={label} />;
+}
+
 export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
   const s = useSyncStatus();
   const [address, setAddress] = useState("");
@@ -85,6 +94,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
       setError(err instanceof SyncError ? err.message : String(err));
     } finally {
       setBusy(false);
+      nudgeSync();
     }
   }
 
@@ -119,7 +129,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
             <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>Stop syncing</button>
           </div>
           <Confirm open={leaving} title="Stop syncing this device?" confirmLabel="Stop syncing" onCancel={() => setLeaving(false)}
-            onConfirm={() => { setLeaving(false); void disconnect(db); }}>
+            onConfirm={() => { setLeaving(false); void disconnect(db).then(nudgeSync); }}>
             <p>Everything stays on this device, and on the PC. Changes here won't reach the other devices until it's connected again.</p>
           </Confirm>
         </>
