@@ -1,0 +1,57 @@
+// Pieces the dashboard's charts share: each lift's colour and line, month labels along a time axis, the width a
+// chart is drawn at, and what this PC remembers between visits.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { liftsLogged } from "../engine/progress.ts";
+import type { ProgressData } from "../train/ProgressParts.tsx";
+
+/** Line patterns, so lifts are told apart without relying on colour */
+const DASHES = ["", "7 4", "2 3", "10 3 2 3", "1 4", "6 2", "4 2 1 2", "12 4"];
+
+/**
+ * Each lift keeps its colour and line whatever the period or view: by its place among everything this person
+ * has lifted, most done first, so the main lifts get the 8 distinct colours.
+ */
+export function useLiftLook(sessions: ProgressData["sessions"]): Map<string, { colour: string; dash: string }> {
+  return useMemo(() => {
+    const all = liftsLogged(sessions).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
+    return new Map(all.map((l, i) => [l.exercise, { colour: `var(--series-${(i % 8) + 1})`, dash: DASHES[i % 8]! }]));
+  }, [sessions]);
+}
+
+/** Midday on a date, as a time */
+export const t = (d: string) => Date.parse(`${d}T12:00:00Z`);
+const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+/** A label at the 1st of each month between two times (every other month over 200 days, every third over 400) */
+export function monthTicks(t0: number, t1: number): Array<{ at: number; label: string }> {
+  const ticks: Array<{ at: number; label: string }> = [];
+  const d = new Date(t0);
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  const step = t1 - t0 > 400 * 864e5 ? 3 : t1 - t0 > 200 * 864e5 ? 2 : 1;
+  for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + step)) ticks.push({ at: d.getTime(), label: month.format(d) });
+  return ticks;
+}
+
+/** The width an element is drawn at, kept up to date, so a chart's words stay their size */
+export function useWidth(fallback: number) {
+  const ref = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(fallback);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setWidth(Math.max(280, Math.round(el.clientWidth))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, width] as const;
+}
+
+/** This PC's memory, which may be unavailable (a private window, say) */
+export const remember = {
+  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* not kept */ } },
+};
+
+/** The crown on a best: its outline, sitting just above a point */
+export const crownPath = (x: number, y: number) => `M${x} ${y - 9}m-7 4v-8l3.5 4 3.5-6 3.5 6 3.5-4v8z`;

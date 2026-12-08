@@ -29,6 +29,16 @@ test("on a PC the app opens on the dashboard: headline numbers, strength, and a 
   const panel = page.getByRole("complementary", { name: "Details" });
   await expect(panel.getByRole("heading", { name: "Wednesday, 2 December 2026" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Edit" })).toBeVisible();
+  // Its left edge drags it wider, and it stays that width next time
+  const before = (await panel.boundingBox())!.width;
+  const edge = (await page.getByRole("separator", { name: /Side panel width/ }).boundingBox())!;
+  await page.mouse.move(edge.x + 5, edge.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(edge.x - 195, edge.y + 200, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(Math.round(before + 200));
+  await page.reload();
+  await expect.poll(async () => Math.round((await panel.boundingBox())!.width)).toBe(Math.round(before + 200));
   await expect(page).toHaveURL(/day=2026-12-02/);
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
@@ -43,7 +53,7 @@ test("sessions: every one in a table, searched, sorted, filtered, saved for Exce
   await samDemo(page);
   await page.getByRole("link", { name: "Dashboard" }).click();
   await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
-  await page.keyboard.press("2");
+  await page.keyboard.press("3");
   const table = page.locator(".dash-table tbody tr");
   await expect(table).toHaveCount(138);
 
@@ -112,6 +122,40 @@ test("strength: one switch for every chart, the lifts chosen remembered, and a c
   await page.getByRole("radio", { name: "Year" }).click();
   await page.locator(".dash-col").nth(30).hover();
   await expect(page.locator(".dash-card", { has: page.getByRole("heading", { name: "Calendar" }) }).locator(".dash-readout")).toContainText(/^Week beginning Monday, .*: \d+ workouts?/);
+});
+
+test("lifts: one in depth from the Overview, its bests for each number of reps, every set, and others compared", async ({ page }) => {
+  await samDemo(page);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.getByRole("button", { name: "Deadlift", exact: true }).click();
+  await expect(page).toHaveURL(/#\/dashboard\/lifts\?lift=deadlift/);
+  await expect(page.getByRole("heading", { name: "Deadlift", level: 2, exact: true })).toBeVisible();
+  await expect(page.getByLabel("Lift", { exact: true })).toHaveValue("deadlift");
+  // New bests ringed in gold, the best of the period crowned
+  await expect(page.locator(".dash-big-chart .dash-pb").first()).toBeVisible();
+  await expect(page.locator(".dash-big-chart .dash-crown")).toHaveCount(1);
+
+  const reps = page.locator(".dash-reps tbody tr");
+  await expect(reps.first().locator("td").first()).toHaveText("1");
+  await expect(reps.first()).toContainText(/\d+(\.\d)?kg/);
+  const sets = page.locator(".dash-sets li");
+  await expect(sets).toHaveCount(25);
+  await page.getByRole("button", { name: /^Show all \d+$/ }).click();
+  await expect(sets).toHaveCount(69);
+  await sets.first().getByRole("button").click();
+  await expect(page.getByRole("complementary", { name: "Details" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Compare two more, and weight lifted
+  await page.getByLabel("Compare with").selectOption({ label: "Back squat" });
+  await page.getByLabel("Compare with").selectOption({ label: "Romanian deadlift" });
+  await expect(page.getByRole("heading", { name: "Lifts compared" })).toBeVisible();
+  await expect(page.locator(".dash-big-chart polyline")).toHaveCount(3);
+  await page.getByRole("radio", { name: "Weight lifted" }).click();
+  await expect(page.locator(".dash-big-chart .dash-end").first()).toContainText(/\d kg$/);
+  await page.getByRole("button", { name: "Stop comparing Back squat" }).click();
+  await expect(page.locator(".dash-big-chart polyline")).toHaveCount(2);
+  await expect(page).toHaveURL(/lift=deadlift%2Cromanian-deadlift/);
 });
 
 test.describe("on a tablet", () => {

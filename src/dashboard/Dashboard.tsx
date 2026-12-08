@@ -2,7 +2,7 @@
 // or session clicked. What's shown lives in the address (#/dashboard/sessions?who=andrew&when=12w), so any
 // view can be bookmarked or reopened as it was.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { periodRange, PERIODS, PERIOD_NAMES, type PeriodKey, type Range } from "../engine/dashboard.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { asProgramme } from "../formats/programme.ts";
@@ -15,12 +15,15 @@ import { db } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { DayLog, type ProgressData } from "../train/ProgressParts.tsx";
+import { remember } from "./chart.ts";
+import { Lifts } from "./Lifts.tsx";
 import { Overview } from "./Overview.tsx";
 import { Sessions } from "./Sessions.tsx";
 import "./dashboard.css";
 
 const VIEWS = [
   { id: "overview", name: "Overview" },
+  { id: "lifts", name: "Lifts" },
   { id: "sessions", name: "Sessions" },
 ] as const;
 export type View = (typeof VIEWS)[number]["id"];
@@ -34,6 +37,8 @@ export interface DashState {
   q: string;
   /** The day open in the side panel */
   day: string;
+  /** The lifts on the Lifts view, the first the one looked at in depth */
+  lift: string[];
 }
 
 /** The dashboard's address for a state, leaving out what's at its default */
@@ -43,6 +48,7 @@ export function dashHash(s: DashState, defaultWho: string): string {
   if (s.when !== "programme") q.set("when", s.when);
   if (s.when === "custom") { if (s.from) q.set("from", s.from); if (s.to) q.set("to", s.to); }
   if (s.q) q.set("q", s.q);
+  if (s.lift.length) q.set("lift", s.lift.join(","));
   if (s.day) q.set("day", s.day);
   const query = q.toString();
   return `#/dashboard/${s.view}${query ? `?${query}` : ""}`;
@@ -61,6 +67,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     to: query.get("to") ?? "",
     q: query.get("q") ?? "",
     day: query.get("day") ?? "",
+    lift: (query.get("lift") ?? "").split(",").filter(Boolean),
   };
   const profile = profiles.find((p) => p.id === state.who)!;
   // Each change starts from the last one asked for, even before the screen has caught up (keys pressed quickly)
@@ -107,7 +114,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     [data, state.when, state.from, state.to, today, active],
   );
 
-  // Keys: 1 and 2 for the views, / to search, Esc to close the side panel
+  // Keys: 1 to 3 for the views, / to search, Esc to close the side panel
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -126,6 +133,12 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
   }, []);
 
   const open = (date: string) => update({ day: date });
+  // The side panel's width, dragged wider or narrower by its left edge, and kept for next time
+  const [panelWidth, setPanelWidthState] = useState<number | null>(() => Number(remember.get("jfdi-dash-panel")) || null);
+  const setPanelWidth = (w: number | null) => {
+    setPanelWidthState(w);
+    remember.set("jfdi-dash-panel", w ? String(w) : "");
+  };
 
   return (
     <div className="dash you" style={youStyle(profile.colour)} ref={root}>
@@ -143,7 +156,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
             </li>
           ))}
         </ul>
-        <p className="dash-soon">Lifts, Balance, Body and wellbeing, Programme and Compare come in later updates.</p>
+        <p className="dash-soon">Balance, Body and wellbeing, Programme and Compare come in later updates.</p>
         <ul className="dash-apps" aria-label="The rest of J.F.D.I.">
           <li><a href="#/today">Today</a></li>
           <li><a href="#/programme">Programmes</a></li>
@@ -188,7 +201,10 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
         <main className="dash-content">
           <h1 className="visually-hidden">{profile.name}'s dashboard: {VIEWS.find((v) => v.id === state.view)!.name}</h1>
           {data && range && state.view === "overview" && (
-            <Overview profile={profile} data={data} range={range} today={today} open={open} selected={state.day} showSessions={() => update({ view: "sessions" })} />
+            <Overview profile={profile} data={data} range={range} today={today} open={open} selected={state.day} showSessions={() => update({ view: "sessions" })} showLift={(id) => update({ view: "lifts", lift: [id] })} />
+          )}
+          {data && range && state.view === "lifts" && (
+            <Lifts data={data} range={range} open={open} selected={state.day} chosen={state.lift} choose={(lift) => update({ lift })} />
           )}
           {data && range && state.view === "sessions" && (
             <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} />
@@ -198,10 +214,50 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
       </div>
 
       {state.day && data && (
-        <aside className="dash-panel" aria-label="Details">
+        <aside className="dash-panel" aria-label="Details" style={panelWidth ? { width: panelWidth } : undefined}>
+          <PanelEdge width={panelWidth} setWidth={setPanelWidth} />
           <DayLog key={state.day} profile={profile} date={state.day} data={data} close={() => update({ day: "" })} />
         </aside>
       )}
     </div>
+  );
+}
+
+const PANEL_MIN = 340;
+const panelMax = () => Math.max(PANEL_MIN, Math.round(innerWidth * 0.6));
+
+/** The side panel's left edge: drag it, or use the arrow keys, to make the panel wider or narrower */
+function PanelEdge({ width, setWidth }: { width: number | null; setWidth: (w: number | null) => void }) {
+  const edge = useRef<HTMLDivElement>(null);
+  const current = () => width ?? edge.current?.parentElement?.offsetWidth ?? 420;
+  const clamp = (w: number) => Math.min(panelMax(), Math.max(PANEL_MIN, Math.round(w)));
+  const start = (e: React.PointerEvent) => {
+    e.preventDefault();
+    const from = e.clientX, was = current();
+    const move = (m: PointerEvent) => setWidth(clamp(was + (from - m.clientX)));
+    const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); document.body.classList.remove("dash-resizing"); };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    document.body.classList.add("dash-resizing");
+  };
+  return (
+    <div
+      ref={edge}
+      className="dash-panel-edge"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Side panel width: drag, or use the left and right arrow keys"
+      aria-valuemin={PANEL_MIN}
+      aria-valuemax={panelMax()}
+      aria-valuenow={Math.round(current())}
+      tabIndex={0}
+      title="Drag to make the panel wider or narrower. Double-click to put it back."
+      onPointerDown={start}
+      onDoubleClick={() => setWidth(null)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); setWidth(clamp(current() + 40)); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); setWidth(clamp(current() - 40)); }
+      }}
+    />
   );
 }

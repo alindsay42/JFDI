@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.24.0 · 8 December 2026
+
+- **Lifts on the PC dashboard:** one exercise in depth. Its chart (estimated max, heaviest set or weight lifted) marks every new best and shows your blocks behind; compare up to 3 more lifts on it. Below, its best weight for each number of reps, and every set you've logged for it. Click a lift's name on the Overview to go straight there.
+
 ## 0.23.0 · 8 December 2026
 
 - **The PC dashboard, part one:** on a PC, J.F.D.I. now opens on a full-screen dashboard. Pick who and when (this programme, phase or block, or any period) across the top. The **Overview** has the headline numbers, a calendar from a month to a year, strength charts (estimated max or heaviest set, for the lifts you tick, with your blocks shaded and a crown on your best), and the latest sessions. **Sessions** has every session in one table to sort, filter, search and save for Excel. Click anything to open that day beside it. More views follow.

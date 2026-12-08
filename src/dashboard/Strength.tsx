@@ -1,24 +1,16 @@
 // Strength on the dashboard: one switch for every chart (estimated max or heaviest set), tick boxes for the
 // lifts to show, every chosen lift on one chart as its change since the start of the period, and a chart per
 // lift below with its scale, the programme's blocks shaded behind, and a crown on the best session.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { blockBands, percentChange, thinOut, type Range } from "../engine/dashboard.ts";
 import { liftSeries, liftsLogged, type LiftPoint } from "../engine/progress.ts";
+import { crownPath, monthTicks, remember as store, t, useLiftLook, useWidth } from "./chart.ts";
 import type { Programme } from "../formats/programme.ts";
 import { formatKg, formatShortDate } from "../shared/format.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
 
 type Metric = "e1rm" | "heaviest";
 const METRIC_NAME: Record<Metric, string> = { e1rm: "Estimated max", heaviest: "Heaviest set" };
-/** Line patterns, so lifts are told apart without relying on colour */
-const DASHES = ["", "7 4", "2 3", "10 3 2 3", "1 4", "6 2", "4 2 1 2", "12 4"];
-
-// What this PC remembers between visits: the measure, and each person's lifts
-const store = {
-  get: (key: string) => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* private window: not kept */ } },
-};
-
 interface Point { date: string; value: number; p: LiftPoint }
 const pointsFor = (series: LiftPoint[], metric: Metric): Point[] =>
   series.flatMap((p) => { const value = metric === "e1rm" ? p.e1rm : p.heaviest; return value === null ? [] : [{ date: p.date, value, p }]; });
@@ -27,31 +19,13 @@ const describe = (metric: Metric, p: LiftPoint) => metric === "e1rm"
   ? `estimated max ${formatKg(p.e1rm!)}, from ${formatKg(p.best.kg)} × ${p.best.reps}`
   : `heaviest set ${formatKg(p.heaviest)} × ${p.heaviestReps}`;
 
-const t = (d: string) => Date.parse(`${d}T12:00:00Z`);
-const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
-
-/** A label at the 1st of each month in the period (every other month over a year) */
-function monthTicks(t0: number, t1: number): Array<{ at: number; label: string }> {
-  const ticks: Array<{ at: number; label: string }> = [];
-  const d = new Date(t0);
-  d.setUTCDate(1);
-  d.setUTCMonth(d.getUTCMonth() + 1);
-  const step = t1 - t0 > 400 * 864e5 ? 3 : t1 - t0 > 200 * 864e5 ? 2 : 1;
-  for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + step)) ticks.push({ at: d.getTime(), label: month.format(d) });
-  return ticks;
-}
-
-export function Strength({ profileId, data, sessions, range, open }: {
+export function Strength({ profileId, data, sessions, range, open, showLift }: {
   profileId: string; data: ProgressData; sessions: ProgressData["sessions"]; range: Range; open: (date: string) => void;
+  showLift: (exercise: string) => void;
 }) {
   const [metric, setMetric] = useState<Metric>(() => (store.get("jfdi-dash-metric") === "heaviest" ? "heaviest" : "e1rm"));
   const lifts = useMemo(() => liftsLogged(sessions).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name)), [sessions]);
-  // Each lift keeps its colour and line whatever the period: by its place among everything this person has
-  // lifted, most done first, so the main lifts get the 8 distinct colours
-  const look = useMemo(() => {
-    const all = liftsLogged(data.sessions).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
-    return new Map(all.map((l, i) => [l.exercise, { colour: `var(--series-${(i % 8) + 1})`, dash: DASHES[i % 8]! }]));
-  }, [data.sessions]);
+  const look = useLiftLook(data.sessions);
 
   const key = `jfdi-dash-lifts-${profileId}`;
   const [saved, setSaved] = useState<string[] | null>(() => { try { return JSON.parse(store.get(key) ?? "null"); } catch { return null; } });
@@ -106,7 +80,7 @@ export function Strength({ profileId, data, sessions, range, open }: {
               <AllLifts lifts={shown} metric={metric} t0={t0} t1={t1} hover={setHover} open={open} />
               <div className="dash-lifts">
                 {shown.map((l) => (
-                  <LiftChart key={l.exercise} lift={l} metric={metric} bands={bands} programme={data.programme} t0={t0} t1={t1} hover={setHover} open={open} />
+                  <LiftChart key={l.exercise} lift={l} metric={metric} bands={bands} programme={data.programme} t0={t0} t1={t1} hover={setHover} open={open} showLift={showLift} />
                 ))}
               </div>
             </>
@@ -115,20 +89,6 @@ export function Strength({ profileId, data, sessions, range, open }: {
       )}
     </section>
   );
-}
-
-/** The width an element is drawn at, kept up to date */
-function useWidth(fallback: number) {
-  const ref = useRef<HTMLElement>(null);
-  const [width, setWidth] = useState(fallback);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setWidth(Math.max(280, Math.round(el.clientWidth))));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, width] as const;
 }
 
 interface Shown { exercise: string; name: string; points: Point[]; colour: string; dash: string }
@@ -187,9 +147,9 @@ function AllLifts({ lifts, metric, t0, t1, hover, open }: {
 
 // ----- One lift: its scale, its blocks, its best -----
 
-function LiftChart({ lift, metric, bands, programme, t0, t1, hover, open }: {
+function LiftChart({ lift, metric, bands, programme, t0, t1, hover, open, showLift }: {
   lift: Shown; metric: Metric; bands: ReturnType<typeof blockBands>; programme: Programme | null;
-  t0: number; t1: number; hover: (s: string) => void; open: (d: string) => void;
+  t0: number; t1: number; hover: (s: string) => void; open: (d: string) => void; showLift: (exercise: string) => void;
 }) {
   const [ref, W] = useWidth(460);
   const H = 176, L = 44, R = 60, T = 12, B = 24;
@@ -207,7 +167,7 @@ function LiftChart({ lift, metric, bands, programme, t0, t1, hover, open }: {
   return (
     <figure className="dash-lift" ref={ref}>
       <figcaption>
-        <strong>{lift.name}</strong>
+        <button type="button" className="dash-link dash-lift-name" onClick={() => showLift(lift.exercise)} title={`Open ${lift.name} in Lifts`}>{lift.name}</button>
         <span className="muted">
           {METRIC_NAME[metric]} {formatKg(last.value)}
           {pts.length > 1 && ` · ${gain > 0 ? "+" : gain < 0 ? "−" : ""}${formatKg(Math.abs(gain))} over the period`}
@@ -237,7 +197,7 @@ function LiftChart({ lift, metric, bands, programme, t0, t1, hover, open }: {
             <circle cx={x(p.date)} cy={y(p.value)} r="3" fill={lift.colour} className="dash-dot" />
           </g>
         ))}
-        <path d={`M${x(best.date)} ${y(best.value) - 9}m-7 4v-8l3.5 4 3.5-6 3.5 6 3.5-4v8z`} className="dash-crown">
+        <path d={crownPath(x(best.date), y(best.value))} className="dash-crown">
           <title>Best in this period: {formatKg(best.value)} on {formatShortDate(best.date)}</title>
         </path>
         <text x={W - R + 8} y={y(last.value) + 4} className="dash-end">{formatKg(last.value)}</text>
