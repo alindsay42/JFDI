@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.21.0 · 7 December 2026
+
+- **Sync with the home PC:** the tablet, phone and the PC's browser can now share one set of data through a small program on the home PC, which also keeps a dated backup each day. Set it up under **Backup**. Changes show on the other devices within a second or two, and a dot in the top left corner shows green while the PC is there, orange when it isn't. Devices carry on working when the PC is off, and catch up the next time it's on.
+
 ## 0.20.0 · 4 December 2026
 
 - **Light or dark:** choose **Light**, **Dark** or **Match device** at the bottom of any screen. It's kept on this tablet.

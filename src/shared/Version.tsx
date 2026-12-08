@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getAppearance, setAppearance, type Appearance } from "./appearance.ts";
+import { SyncLine } from "../sync/SyncCard.tsx";
 
 declare const __APP_VERSION__: string;
 declare const __APP_COMMIT__: string;
@@ -24,6 +25,7 @@ function AppearancePicker() {
 export function Version() {
   return (
     <footer className="version">
+      <SyncLine />
       <AppearancePicker />
       <p><a href="#/help">Help</a> · <a href="#/whats-new">What's new</a> · Version {APP.version} ({APP.commit})</p>
     </footer>

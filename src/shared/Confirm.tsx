@@ -1,8 +1,8 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** An in-app confirmation, used instead of the browser's own dialogs. */
 export function Confirm({
-  open, title, children, confirmLabel, danger = false, onConfirm, onCancel,
+  open, title, children, confirmLabel, danger = false, onConfirm, onCancel, other,
 }: {
   open: boolean;
   title: string;
@@ -11,8 +11,11 @@ export function Confirm({
   danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  /** A third choice, between Cancel and the main one */
+  other?: { label: string; onClick: () => void };
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -20,11 +23,12 @@ export function Confirm({
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="confirm" onCancel={(e) => { e.preventDefault(); onCancel(); }} aria-labelledby="confirm-title">
-      <h2 id="confirm-title">{title}</h2>
+    <dialog ref={ref} className="confirm" onCancel={(e) => { e.preventDefault(); onCancel(); }} aria-labelledby={titleId}>
+      <h2 id={titleId}>{title}</h2>
       <div className="confirm-body">{children}</div>
       <div className="actions">
         <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>
+        {other && <button type="button" className="btn" onClick={other.onClick}>{other.label}</button>}
         <button type="button" className={danger ? "btn btn-danger" : "btn"} onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </dialog>

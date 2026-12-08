@@ -10,6 +10,7 @@ import { Confirm } from "./Confirm.tsx";
 import { formatDateTime, plural } from "./format.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
 import { APP } from "./Version.tsx";
+import { SyncCard, useSyncStatus } from "../sync/SyncCard.tsx";
 
 type Outcome = { kind: "ok"; text: ReactNode } | { kind: "error"; text: string; problems?: string[] };
 
@@ -33,6 +34,7 @@ function failure(err: unknown): Outcome {
 export function Data({ profile, profiles }: { profile: JFDIProfile | undefined; profiles: JFDIProfile[] }) {
   const body = (
     <>
+      <SyncCard saveBackup={saveBackupFile} />
       <BackupSection />
       <RestoreSection />
       <ImportSection profiles={profiles} defaultProfile={profile?.id} />
@@ -86,15 +88,20 @@ function FileButton({ label, onFile, disabled }: { label: string; onFile: (text:
   );
 }
 
+/** Saves a backup file of everything on this device. */
+async function saveBackupFile(now = new Date()): Promise<void> {
+  const backup = await buildBackup(db, APP, now);
+  download(backupFileName(now), JSON.stringify(backup, null, 1));
+  await recordBackup(db, now);
+}
+
 function BackupSection() {
   const last = useLiveQuery(async () => (await db.settings.get("lastBackupAt"))?.value as string | undefined);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   async function save() {
     try {
       const now = new Date();
-      const backup = await buildBackup(db, APP, now);
-      download(backupFileName(now), JSON.stringify(backup, null, 1));
-      await recordBackup(db, now);
+      await saveBackupFile(now);
       setOutcome({ kind: "ok", text: <>Saved <strong>{backupFileName(now)}</strong> to Downloads. Keep a copy somewhere other than this tablet.</> });
     } catch (err) {
       setOutcome(failure(err));
@@ -114,6 +121,7 @@ function BackupSection() {
 }
 
 function RestoreSection() {
+  const syncing = !!useSyncStatus()?.config;
   const [pending, setPending] = useState<JFDIBackup | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const sessions = pending?.logs.reduce((n, l) => n + l.sessions.length, 0) ?? 0;
@@ -145,6 +153,7 @@ function RestoreSection() {
             .catch((err) => setOutcome(failure(err)));
         }}
       >
+        {pending && syncing && <p><strong>This device syncs with the home PC, so the backup replaces everything on every synced device.</strong></p>}
         {pending && (
           <p>
             The backup from <strong>{formatDateTime(pending.exportedAt)}</strong> has {plural(pending.profiles.length, "person", "people")}
