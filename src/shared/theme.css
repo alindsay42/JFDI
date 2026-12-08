@@ -782,24 +782,3 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .you-bar .sync-status { order: 1; margin-left: auto; }
   .you-bar .tabs { order: 2; }
 }
-
-/* The logo, large and faint, cropped off the bottom right corner behind everything on a person's screens.
-   Cards cover it, so it only shows in the gaps and margins. */
-.screen { isolation: isolate; }
-.screen::after {
-  content: "";
-  position: fixed;
-  right: -16vmin;
-  bottom: -16vmin;
-  width: 70vmin;
-  height: 70vmin;
-  background: url("/icons/logo.webp") center / contain no-repeat;
-  opacity: 0.06;
-  filter: grayscale(1);
-  transform: rotate(-12deg);
-  pointer-events: none;
-  z-index: -1;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .screen::after { opacity: 0.08; } }
-:root[data-theme="dark"] .screen::after { opacity: 0.08; }
-@media print { .screen::after { display: none; } }

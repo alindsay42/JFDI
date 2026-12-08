@@ -4,7 +4,7 @@ The newest version is first. The version you're running is at the bottom of ever
 
 ## 0.22.0 · 8 December 2026
 
-- **A calmer look, after Rebuild Log:** your colour now frames the screen at the top and bottom, the bar with your name and the tabs is dark (or white in light mode) with the current tab picked out in your colour, and buttons have squarer corners. The J.F.D.I. logo sits large and faint in the bottom corner, behind everything. In dark mode your colour is a shade lighter, with dark words on its buttons.
+- **A calmer look, after Rebuild Log:** your colour now frames the screen at the top and bottom, the bar with your name and the tabs is dark (or white in light mode) with the current tab picked out in your colour, and buttons have squarer corners. In dark mode your colour is a shade lighter, with dark words on its buttons.
 
 ## 0.21.0 · 7 December 2026
 
