@@ -1,0 +1,209 @@
+/* The PC dashboard: a full-width frame, built for a screen at least 1280 pixels wide and a mouse. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.dash {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100dvh;
+  font-size: 16px;
+}
+
+/* The views down the left */
+.dash-rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 12px;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+.dash-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; min-height: 40px; }
+.dash-brand .brand-small { font-size: 1.15rem; opacity: 1; }
+.dash-views, .dash-apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dash-views a, .dash-apps a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--corner);
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+.dash-views a:hover, .dash-apps a:hover { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.dash-views a[aria-current="page"] { color: var(--you-text); background: color-mix(in srgb, var(--you-text) 16%, transparent); }
+.dash-views kbd { font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.dash-soon { margin: 0; padding: 0 12px; font-size: 0.8rem; color: var(--muted); }
+.dash-apps { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.dash-apps a { font-weight: 600; }
+
+/* Who and when, across the top */
+.dash-main { display: flex; flex-direction: column; min-width: 0; }
+.dash-filters {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.dash-field { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }
+.dash-field select, .dash-field input {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+}
+.dash-range { color: var(--muted); font-size: 0.9rem; }
+.dash-search { margin-left: auto; flex: 1 1 240px; max-width: 380px; }
+.dash-search input { width: 100%; font-weight: 400; }
+
+.dash-content { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 24px; }
+.dash-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; }
+.dash-card h2 { font-size: 1.1rem; }
+.dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+
+/* Overview */
+.dash-overview { display: flex; flex-direction: column; gap: 20px; }
+.dash-where { color: var(--muted); font-weight: 600; }
+.dash-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.dash-tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+.dash-tile h2 { font-size: 0.85rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.dash-tile p { font-size: 0.9rem; }
+.dash-big { font-size: 2.2rem !important; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dash-unit { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.dash-levels { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; font-size: 1rem; }
+.dash-levels strong { font-variant-numeric: tabular-nums; display: inline-block; min-width: 2ch; text-align: right; }
+
+.dash-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.dash-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+/* The year, a square a day */
+.dash-year { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 4px 8px; overflow-x: auto; }
+.dash-months { grid-column: 2; display: grid; grid-template-columns: repeat(53, 15px); gap: 3px; font-size: 0.75rem; color: var(--muted); }
+.dash-months span { white-space: nowrap; overflow: visible; }
+.dash-days { grid-row: 2; display: grid; grid-template-rows: repeat(7, 15px); gap: 3px; font-size: 0.7rem; color: var(--muted); line-height: 15px; }
+.dash-grid { grid-row: 2; grid-column: 2; display: grid; grid-template-rows: repeat(7, 15px); grid-auto-flow: column; grid-auto-columns: 15px; gap: 3px; }
+.dash-cell {
+  position: relative;
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  cursor: pointer;
+}
+.dash-cell.lv-green { background: #16a34a; }
+.dash-cell.lv-amber { background: #f59e0b; }
+.dash-cell.lv-red { background: #dc2626; }
+.dash-cell.has-workout::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--text); }
+.dash-cell[class*="lv-"].has-workout::after { background: #0f1115; }
+.dash-cell.has-walk::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid var(--text); }
+.dash-cell[class*="lv-"].has-walk::after { border-color: #0f1115; }
+.dash-cell.is-out { opacity: 0.3; }
+.dash-cell.is-future { visibility: hidden; }
+.dash-cell.is-today { outline: 2px solid var(--you-text); outline-offset: 1px; }
+.dash-cell[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+.dash-cell:hover:not(:disabled) { outline: 2px solid var(--muted); outline-offset: 1px; }
+
+/* Strength, a small chart per lift on one shared time axis */
+.dash-lifts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; }
+@media (min-width: 1700px) { .dash-lifts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.dash-lift { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.dash-lift figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; }
+.dash-lift svg { width: 100%; height: auto; overflow: visible; border-bottom: 1px solid var(--line); }
+.dash-est { fill: none; stroke: var(--you-text); stroke-width: 2; stroke-linejoin: round; }
+.dash-heaviest { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.dash-dot { fill: var(--you-text); stroke: var(--surface); stroke-width: 2; }
+.dash-hit { fill: transparent; }
+.dash-point { cursor: pointer; }
+.dash-point:hover .dash-dot { r: 5.5; }
+.dash-key-line { display: inline-block; width: 22px; border-top: 2px solid var(--you-text); }
+.dash-key-line.is-dashed { border-top: 2px dashed var(--muted); }
+
+.dash-latest { list-style: none; margin: 0; padding: 0; display: grid; }
+.dash-latest button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 16px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.dash-latest li:last-child button { border-bottom: 0; }
+.dash-latest button:hover, .dash-latest button[aria-pressed="true"] { background: color-mix(in srgb, var(--you-text) 10%, transparent); }
+.dash-latest-date { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+
+/* Sessions */
+.dash-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.dash-chips button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dash-chips button[aria-checked="true"] { background: var(--you); border-color: var(--you); color: var(--on-you); }
+.dash-count { font-size: 0.9rem; margin-bottom: 8px; }
+.dash-table-wrap { min-width: 0; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.dash-table th { position: sticky; top: var(--dash-bar, 65px); z-index: 1; background: var(--surface); text-align: left; border-bottom: 2px solid var(--line); padding: 0; white-space: nowrap; }
+.dash-table th button { width: 100%; min-height: 40px; padding: 0 8px; border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 700; text-align: inherit; cursor: pointer; }
+.dash-table th[aria-sort] button { color: var(--text); }
+.dash-table .num { text-align: right; }
+.dash-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dash-table td:first-child, .dash-table td.num, .dash-table td:last-child { white-space: nowrap; }
+.dash-table tbody tr { cursor: pointer; }
+.dash-table tbody tr:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.dash-table tbody tr.is-open { background: color-mix(in srgb, var(--you-text) 12%, transparent); }
+.dash-table tbody tr.is-cursor { outline: 2px solid var(--you-text); outline-offset: -2px; }
+.dash-table .tag { margin-left: 8px; }
+.dash-note { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; color: var(--muted); font-size: 0.85rem; }
+
+/* The day or session clicked, over the right-hand side, so the view behind keeps its place */
+.dash-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 20;
+  width: min(460px, 100vw);
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.25);
+}
+.dash-panel .day-log { border: 0; padding: 4px; background: transparent; }
+
+@media (max-width: 1279px) {
+  .dash { grid-template-columns: 200px minmax(0, 1fr); }
+  .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

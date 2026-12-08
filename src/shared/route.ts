@@ -2,12 +2,14 @@
 // including pull request test versions.
 import { useSyncExternalStore } from "react";
 
-export const ROUTES = ["today", "who", "progress", "data", "programme", "session", "help", "whats-new", "equipment", "exercises"] as const;
+export const ROUTES = ["today", "who", "progress", "data", "programme", "session", "help", "whats-new", "equipment", "exercises", "dashboard"] as const;
 /** Older addresses, still understood */
 const ALIASES: Record<string, Route> = { person: "progress", history: "progress", build: "programme" };
 export type Route = (typeof ROUTES)[number];
 
-const path = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+/** The address after the #, without any ?query (the dashboard keeps its filters there) */
+const bare = (hash: string) => hash.replace(/^#\/?/, "").split("?")[0]!;
+const path = () => bare(location.hash).split("/").filter(Boolean).map(decodeURIComponent);
 
 function read(): Route {
   const [first = ""] = path();
@@ -27,7 +29,7 @@ export function useRoute(): Route {
 /** The parts of the address after the route, such as the programme and workout ids in #/programme/p/w. */
 export function useRouteParams(): string[] {
   const hash = useSyncExternalStore(subscribe, () => location.hash);
-  return hash.replace(/^#\/?/, "").split("/").filter(Boolean).slice(1).map(decodeURIComponent);
+  return bare(hash).split("/").filter(Boolean).slice(1).map(decodeURIComponent);
 }
 
 export function go(route: Route, ...params: string[]) {
@@ -35,3 +37,20 @@ export function go(route: Route, ...params: string[]) {
 }
 
 export const href = (route: Route, ...params: string[]) => `#/${[route, ...params.map(encodeURIComponent)].join("/")}`;
+
+/** The ?query after the route, kept live */
+export function useRouteQuery(): URLSearchParams {
+  const hash = useSyncExternalStore(subscribe, () => location.hash);
+  return new URLSearchParams(hash.split("?")[1] ?? "");
+}
+
+/**
+ * Changes the address. `replace` keeps it out of the back button's history (typing in a search box, say);
+ * either way the screens hear of it.
+ */
+export function setHash(next: string, replace = false) {
+  if (location.hash === next) return;
+  if (!replace) { location.hash = next; return; }
+  history.replaceState(history.state, "", next);
+  dispatchEvent(new HashChangeEvent("hashchange"));
+}

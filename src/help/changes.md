@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.23.0 · 8 December 2026
+
+- **The PC dashboard, part one:** on a PC, J.F.D.I. now opens on a full-screen dashboard. Pick who and when (this programme, phase or block, or any period) across the top. The **Overview** has the headline numbers, the last year a square a day, a strength chart for each main lift, and the latest sessions. **Sessions** has every session in one table to sort, filter, search and save for Excel. Click anything to open that day beside it. More views follow.
+
 ## 0.22.0 · 8 December 2026
 
 - **A calmer look, after Rebuild Log:** your colour now frames the screen at the top and bottom, the bar with your name and the tabs is dark (or white in light mode) with the current tab picked out in your colour, and buttons have squarer corners. In dark mode your colour is a shade lighter, with dark words on its buttons.
