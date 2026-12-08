@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.25.0 · 8 December 2026
+
+- **Body and wellbeing, and Programme, on the PC dashboard.** Body and wellbeing has your bodyweight with its weekly average and goals, then week by week your check-ins, how workouts felt 48 hours later, and walking. Programme puts your phases and blocks on one timeline with deloads marked, shows workouts week by week, and goes block by block with how far each main lift moved in each.
+
 ## 0.24.0 · 8 December 2026
 
 - **Lifts on the PC dashboard:** one exercise in depth. Its chart (estimated max, heaviest set or weight lifted) marks every new best and shows your blocks behind; compare up to 3 more lifts on it. Below, its best weight for each number of reps, and every set you've logged for it. Click a lift's name on the Overview to go straight there.

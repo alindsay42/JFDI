@@ -9,7 +9,7 @@ import type { Programme } from "../formats/programme.ts";
 import { formatKg, formatShortDate, plural } from "../shared/format.ts";
 import { library } from "../store/household.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
-import { crownPath, monthTicks, remember, t, useLiftLook, useWidth } from "./chart.ts";
+import { crownPath, monthTicks, niceTicks, remember, t, useLiftLook, useWidth } from "./chart.ts";
 
 type Metric = "e1rm" | "heaviest" | "volume";
 const METRIC_NAME: Record<Metric, string> = { e1rm: "Estimated max", heaviest: "Heaviest set", volume: "Weight lifted" };
@@ -129,14 +129,6 @@ export function Lifts({ data, range, open, selected, chosen, choose }: {
 }
 
 // ----- The chart -----
-
-/** Up to 5 round steps covering lo to hi */
-function niceTicks(lo: number, hi: number): number[] {
-  const steps = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
-  const step = steps.find((s) => (hi - lo) / s <= 4) ?? 20000;
-  const first = Math.floor(lo / step) * step;
-  return Array.from({ length: Math.round((Math.ceil(hi / step) * step - first) / step) + 1 }, (_, i) => first + i * step);
-}
 
 function BigChart({ lines, metric, bands, programme, range, hover, open }: {
   lines: Line[]; metric: Metric; bands: ReturnType<typeof blockBands>; programme: Programme | null; range: Range;

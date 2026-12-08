@@ -16,8 +16,10 @@ import { localDate } from "../store/programmes.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { DayLog, type ProgressData } from "../train/ProgressParts.tsx";
 import { remember } from "./chart.ts";
+import { Body } from "./Body.tsx";
 import { Lifts } from "./Lifts.tsx";
 import { Overview } from "./Overview.tsx";
+import { ProgrammeView } from "./ProgrammeView.tsx";
 import { Sessions } from "./Sessions.tsx";
 import "./dashboard.css";
 
@@ -25,6 +27,8 @@ const VIEWS = [
   { id: "overview", name: "Overview" },
   { id: "lifts", name: "Lifts" },
   { id: "sessions", name: "Sessions" },
+  { id: "body", name: "Body and wellbeing" },
+  { id: "programme", name: "Programme" },
 ] as const;
 export type View = (typeof VIEWS)[number]["id"];
 
@@ -114,7 +118,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     [data, state.when, state.from, state.to, today, active],
   );
 
-  // Keys: 1 to 3 for the views, / to search, Esc to close the side panel
+  // Keys: 1 to 5 for the views, / to search, Esc to close the side panel
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -156,7 +160,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
             </li>
           ))}
         </ul>
-        <p className="dash-soon">Balance, Body and wellbeing, Programme and Compare come in later updates.</p>
+        <p className="dash-soon">Balance and Compare come in a later update.</p>
         <ul className="dash-apps" aria-label="The rest of J.F.D.I.">
           <li><a href="#/today">Today</a></li>
           <li><a href="#/programme">Programmes</a></li>
@@ -206,6 +210,8 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
           {data && range && state.view === "lifts" && (
             <Lifts data={data} range={range} open={open} selected={state.day} chosen={state.lift} choose={(lift) => update({ lift })} />
           )}
+          {data && range && state.view === "body" && <Body profile={profile} data={data} range={range} today={today} open={open} />}
+          {data && range && state.view === "programme" && <ProgrammeView profile={profile} data={data} range={range} today={today} open={open} />}
           {data && range && state.view === "sessions" && (
             <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} />
           )}

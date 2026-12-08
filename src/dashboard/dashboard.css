@@ -300,3 +300,41 @@
 .dash-sets button:hover, .dash-sets button[aria-pressed="true"] { background: color-mix(in srgb, var(--you-text) 10%, transparent); }
 .dash-sets-text { display: block; font-variant-numeric: tabular-nums; }
 .dash-sets-meta { display: block; font-size: 0.85rem; }
+
+/* Week by week bars */
+.dash-weeks-chart { margin: 0; }
+.dash-weeks-chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.dash-target { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; pointer-events: none; }
+.dash-cell.dash-same { background: var(--muted); }
+.dash-cell.dash-done { background: var(--you); }
+.dash-cell.dash-planned { background: transparent; outline: 1.5px dashed var(--muted); outline-offset: -2px; }
+
+/* Body and wellbeing */
+.dash-cone { fill: color-mix(in srgb, var(--you-text) 12%, transparent); stroke: none; }
+.dash-weigh { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; pointer-events: none; }
+.dash-goal { fill: #f2a600; stroke: var(--surface); stroke-width: 1.5; }
+.dash-today { stroke: var(--you-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.dash-key-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--text); }
+.dash-key-line { display: inline-block; width: 22px; border-top: 2px solid var(--you-text); }
+.dash-key-cone { display: inline-block; width: 18px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--you-text) 18%, transparent); }
+.dash-key-goal { display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); background: #f2a600; }
+
+/* Programme */
+.dash-sub-head { font-size: 1rem; margin-top: 18px; }
+.dash-timeline { margin-bottom: 4px; }
+.dash-tl-phase { fill: color-mix(in srgb, var(--you-text) 26%, transparent); }
+.dash-tl-block { fill: color-mix(in srgb, var(--you-text) 14%, transparent); }
+.dash-tl-alt { fill-opacity: 0.6; }
+.dash-band-label { font-size: 12px; font-weight: 700; fill: var(--text); pointer-events: none; }
+.dash-tl-week { fill: color-mix(in srgb, var(--text) 8%, transparent); }
+.dash-tl-week.is-done { fill: var(--you); }
+.dash-tl-week.is-deload { fill: var(--muted); }
+.dash-cell.dash-tl-week { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.dash-cell.dash-tl-week.is-done { background: var(--you); }
+.dash-cell.dash-tl-week.is-deload { background: var(--muted); }
+.dash-blocks th span { display: inline-block; padding: 8px; color: var(--muted); font-weight: 700; }
+.dash-blocks th { position: static; }
+.dash-blocks td:nth-child(-n+3) { white-space: nowrap; }
+.dash-block-note { display: block; font-size: 0.8rem; font-weight: 600; }
+.dash-block-note.is-up::before { content: "▲ "; color: #16a34a; }
+.dash-block-note.is-down::before { content: "▼ "; color: #dc2626; }
