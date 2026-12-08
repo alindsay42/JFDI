@@ -55,3 +55,11 @@ export const remember = {
 
 /** The crown on a best: its outline, sitting just above a point */
 export const crownPath = (x: number, y: number) => `M${x} ${y - 9}m-7 4v-8l3.5 4 3.5-6 3.5 6 3.5-4v8z`;
+
+/** Up to 5 round steps covering lo to hi */
+export function niceTicks(lo: number, hi: number): number[] {
+  const steps = [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
+  const step = steps.find((s) => (hi - lo) / s <= 4) ?? 20000;
+  const first = Math.floor(lo / step) * step;
+  return Array.from({ length: Math.round((Math.ceil(hi / step) * step - first) / step) + 1 }, (_, i) => first + i * step);
+}

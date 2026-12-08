@@ -158,6 +158,43 @@ test("lifts: one in depth from the Overview, its bests for each number of reps, 
   await expect(page).toHaveURL(/lift=deadlift%2Cromanian-deadlift/);
 });
 
+test("body and wellbeing, and the programme: bodyweight, weeks of check-ins and walks, the cycles and each block", async ({ page }) => {
+  await samDemo(page);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
+  await page.keyboard.press("4");
+  await expect(page.getByRole("heading", { name: "Bodyweight" })).toBeVisible();
+  await page.locator(".dash-weigh").last().locator("..").hover();
+  await expect(page.locator(".dash-readout").first()).toContainText(/7-day average \d/);
+  await expect(page.getByRole("img", { name: /^Check-ins by week: \d+ Green, \d+ Amber and \d+ Red days$/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Walking" })).toBeVisible();
+  // A colour in a week's bar lists those days with what was written; the key lists them over the period
+  await page.locator(".dash-seg[fill='#dc2626']").first().click();
+  const red = page.getByRole("region", { name: "Red days" });
+  await expect(red.getByRole("heading")).toContainText(/^Red days in the week beginning /);
+  await expect(red.locator(".dash-notes-list li").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Amber \d+$/ }).click();
+  await expect(page.getByRole("region", { name: "Amber days" }).getByRole("heading")).toContainText(/^Amber days with notes: \d+ of \d+ Amber days$/);
+  await page.getByRole("region", { name: "Amber days" }).getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("region", { name: "Amber days" })).toHaveCount(0);
+
+  await page.keyboard.press("5");
+  await expect(page.getByRole("heading", { name: "Demo: two-session strength" })).toBeVisible();
+  const timeline = page.getByRole("img", { name: /^Timeline: 3 phases, 5 blocks$/ });
+  await expect(timeline).toBeVisible();
+  await expect(timeline).toContainText("Foundation");
+  await expect(timeline).toContainText("Block 5");
+  await expect(page.locator(".dash-tl-week.is-deload").first()).toBeVisible();
+  // No set days in this programme, so nothing planned a week
+  await expect(page.getByText(/138 workouts done, [\d.]+ a week\./)).toBeVisible();
+  const blocks = page.locator(".dash-blocks tbody tr");
+  await expect(blocks).toHaveCount(5);
+  await expect(blocks.last()).toContainText("Strength");
+  await expect(blocks.last().locator(".dash-block-note.is-up").first()).toBeVisible();
+  await blocks.first().click();
+  await expect(page.getByRole("complementary", { name: "Details" })).toBeVisible();
+});
+
 test.describe("on a tablet", () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
   test("the app opens on Today, with no dashboard tab", async ({ page }) => {
