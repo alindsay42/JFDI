@@ -11,9 +11,9 @@ import { Strength } from "./Strength.tsx";
 const LEVEL: Record<string, string> = { green: "Green", amber: "Amber", red: "Red" };
 const number = new Intl.NumberFormat("en-GB");
 
-export function Overview({ profile, data, range, today, open, selected, showSessions }: {
+export function Overview({ profile, data, range, today, open, selected, showSessions, showLift }: {
   profile: JFDIProfile; data: ProgressData; range: Range; today: string;
-  open: (date: string) => void; selected: string; showSessions: () => void;
+  open: (date: string) => void; selected: string; showSessions: () => void; showLift: (exercise: string) => void;
 }) {
   const active = profile.programmes.active;
   const h = headline(data.sessions, data.days, range, data.programme && active ? { plan: data.programme.plan, startDate: active.startDate } : null);
@@ -76,7 +76,7 @@ export function Overview({ profile, data, range, today, open, selected, showSess
 
       <Calendar data={data} range={range} today={today} open={open} selected={selected} />
 
-      <Strength profileId={profile.id} data={data} sessions={inPeriod} range={range} open={open} />
+      <Strength profileId={profile.id} data={data} sessions={inPeriod} range={range} open={open} showLift={showLift} />
 
       <section className="dash-card" aria-labelledby="latest-heading">
         <div className="dash-card-head">

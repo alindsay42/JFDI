@@ -15,12 +15,14 @@ import { db } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { DayLog, type ProgressData } from "../train/ProgressParts.tsx";
+import { Lifts } from "./Lifts.tsx";
 import { Overview } from "./Overview.tsx";
 import { Sessions } from "./Sessions.tsx";
 import "./dashboard.css";
 
 const VIEWS = [
   { id: "overview", name: "Overview" },
+  { id: "lifts", name: "Lifts" },
   { id: "sessions", name: "Sessions" },
 ] as const;
 export type View = (typeof VIEWS)[number]["id"];
@@ -34,6 +36,8 @@ export interface DashState {
   q: string;
   /** The day open in the side panel */
   day: string;
+  /** The lifts on the Lifts view, the first the one looked at in depth */
+  lift: string[];
 }
 
 /** The dashboard's address for a state, leaving out what's at its default */
@@ -43,6 +47,7 @@ export function dashHash(s: DashState, defaultWho: string): string {
   if (s.when !== "programme") q.set("when", s.when);
   if (s.when === "custom") { if (s.from) q.set("from", s.from); if (s.to) q.set("to", s.to); }
   if (s.q) q.set("q", s.q);
+  if (s.lift.length) q.set("lift", s.lift.join(","));
   if (s.day) q.set("day", s.day);
   const query = q.toString();
   return `#/dashboard/${s.view}${query ? `?${query}` : ""}`;
@@ -61,6 +66,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     to: query.get("to") ?? "",
     q: query.get("q") ?? "",
     day: query.get("day") ?? "",
+    lift: (query.get("lift") ?? "").split(",").filter(Boolean),
   };
   const profile = profiles.find((p) => p.id === state.who)!;
   // Each change starts from the last one asked for, even before the screen has caught up (keys pressed quickly)
@@ -107,7 +113,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     [data, state.when, state.from, state.to, today, active],
   );
 
-  // Keys: 1 and 2 for the views, / to search, Esc to close the side panel
+  // Keys: 1 to 3 for the views, / to search, Esc to close the side panel
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -143,7 +149,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
             </li>
           ))}
         </ul>
-        <p className="dash-soon">Lifts, Balance, Body and wellbeing, Programme and Compare come in later updates.</p>
+        <p className="dash-soon">Balance, Body and wellbeing, Programme and Compare come in later updates.</p>
         <ul className="dash-apps" aria-label="The rest of J.F.D.I.">
           <li><a href="#/today">Today</a></li>
           <li><a href="#/programme">Programmes</a></li>
@@ -188,7 +194,10 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
         <main className="dash-content">
           <h1 className="visually-hidden">{profile.name}'s dashboard: {VIEWS.find((v) => v.id === state.view)!.name}</h1>
           {data && range && state.view === "overview" && (
-            <Overview profile={profile} data={data} range={range} today={today} open={open} selected={state.day} showSessions={() => update({ view: "sessions" })} />
+            <Overview profile={profile} data={data} range={range} today={today} open={open} selected={state.day} showSessions={() => update({ view: "sessions" })} showLift={(id) => update({ view: "lifts", lift: [id] })} />
+          )}
+          {data && range && state.view === "lifts" && (
+            <Lifts data={data} range={range} open={open} selected={state.day} chosen={state.lift} choose={(lift) => update({ lift })} />
           )}
           {data && range && state.view === "sessions" && (
             <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} />

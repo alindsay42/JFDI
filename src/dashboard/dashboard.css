@@ -270,3 +270,27 @@
   .dash { grid-template-columns: 200px minmax(0, 1fr) auto; }
   .dash-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Lifts: one exercise in depth */
+.dash-lifts-view { display: flex; flex-direction: column; gap: 20px; }
+.dash-lift-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+.dash-compare { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 4px 0 10px; border: 1px solid var(--line); border-radius: var(--corner); font-weight: 600; font-size: 0.9rem; }
+.dash-compare button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+.dash-compare button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.dash-big-chart { margin: 0; }
+.dash-big-chart svg { width: 100%; height: auto; overflow: visible; display: block; }
+.dash-pb { fill: none; stroke: #f2a600; stroke-width: 2; pointer-events: none; }
+.dash-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; align-items: start; }
+.dash-reps th span { display: block; padding: 8px; color: var(--muted); font-weight: 700; }
+.dash-reps th { position: static; }
+.dash-reps tbody tr { cursor: default; }
+.dash-new { margin-left: 8px; vertical-align: -1px; }
+.dash-reps td { white-space: nowrap; }
+.dash-link { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
+.dash-link:hover { text-decoration-color: currentColor; }
+.dash-lift-name { text-align: left; }
+.dash-sets { list-style: none; margin: 0 0 12px; padding: 0; }
+.dash-sets button { width: 100%; display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 10px 8px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dash-sets button:hover, .dash-sets button[aria-pressed="true"] { background: color-mix(in srgb, var(--you-text) 10%, transparent); }
+.dash-sets-text { display: block; font-variant-numeric: tabular-nums; }
+.dash-sets-meta { display: block; font-size: 0.85rem; }
