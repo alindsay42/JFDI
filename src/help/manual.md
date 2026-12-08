@@ -4,7 +4,7 @@ J.F.D.I. plans your training, runs each workout with you, and keeps track of how
 
 ## People
 
-Everyone in the household has their own name and colour. The colour runs along the top of every screen, so nobody logs a workout as the wrong person.
+Everyone in the household has their own name and colour. The colour frames every screen, top and bottom, and marks their name and the tab you're on, so nobody logs a workout as the wrong person. In dark mode each colour is shown a shade lighter, with dark words on its buttons, so it reads well.
 
 - **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.

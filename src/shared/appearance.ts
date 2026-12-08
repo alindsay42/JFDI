@@ -18,8 +18,22 @@ export function applyAppearance(a: Appearance): void {
   const root = document.documentElement;
   if (a === "auto") delete root.dataset.theme;
   else root.dataset.theme = a;
-  const bg = getComputedStyle(root).getPropertyValue("--bg").trim();
-  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  paintFrame();
+}
+
+// The colour of the browser's bar along the top (and, in the installed app on Android, the bar along the
+// bottom): the person's colour on their screens, otherwise the page's own background.
+let frame: string | null = null;
+
+function paintFrame(): void {
+  const colour = frame ?? getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (colour) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colour);
+}
+
+/** Frames the screen in a person's colour, or (null) in the page's own background. */
+export function setFrame(colour: string | null): void {
+  frame = colour;
+  paintFrame();
 }
 
 export function setAppearance(a: Appearance): void {
