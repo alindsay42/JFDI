@@ -731,18 +731,36 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sync-trouble { color: var(--text); }
 .sync-trouble::before { content: "⚠ "; }
 
-/* Sync with the home PC: a dot in the top corner, green while the PC is there and orange when it isn't */
+/* Sync with the home PC: a dot and a word at the right-hand end of every top bar, green while the PC is
+   there and orange when it isn't */
+.sync-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 40px;
+  padding: 0 4px;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
 .sync-dot {
-  position: fixed;
-  z-index: 50;
-  top: calc(env(safe-area-inset-top) + 4px);
-  left: 4px;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 2px solid #fff;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
 }
-.sync-dot::after { content: ""; position: absolute; inset: -12px; } /* a bigger target to tap */
-.sync-dot-on { background: #16a34a; }
-.sync-dot-off { background: #f59e0b; }
+.sync-status-on .sync-dot { background: #16a34a; }
+.sync-status-off .sync-dot { background: #f59e0b; }
+.you-bar .tabs { margin-left: auto; }
+.plain-bar .brand { margin-left: auto; }
+.who-head { position: relative; }
+.who-head .sync-status { position: absolute; top: 0; right: 0; }
+@media (max-width: 599px) { .sync-word { display: none; } }
+/* Where the tabs wrap under the name, the status stays on the first row, top right */
+@media (max-width: 899px) {
+  .you-bar .sync-status { order: 1; margin-left: auto; }
+  .you-bar .tabs { order: 2; }
+}

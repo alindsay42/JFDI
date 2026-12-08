@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { go, type Route } from "./route.ts";
 import { cssVar } from "./style.ts";
+import { SyncDot } from "../sync/SyncCard.tsx";
 import { Version } from "./Version.tsx";
 
 const TABS: Array<{ route: Route; label: string }> = [
@@ -28,6 +29,7 @@ export function Screen({ profile, route, children }: { profile: JFDIProfile; rou
             </a>
           ))}
         </nav>
+        <SyncDot />
       </header>
       <main className="page">{children}</main>
       <Version />
@@ -42,6 +44,7 @@ export function PlainScreen({ title, children }: { title: string; children: Reac
       <header className="plain-bar">
         <a href="#/who" className="btn btn-quiet">Back</a>
         <span className="brand brand-small"><img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/logo.webp`} alt="" width={32} height={32} />J.F.D.I.</span>
+        <SyncDot />
       </header>
       <main className="page">
         <h1 className="page-title">{title}</h1>

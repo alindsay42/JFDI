@@ -51,13 +51,19 @@ export function SyncLine() {
   );
 }
 
-/** A dot in the top corner of every screen while this device syncs: green while the home PC is there, orange
- * when it can't be reached. Tapping it opens Backup, which says more. */
+/** Whether this device can reach the home PC, at the right-hand end of every screen's top bar while it
+ * syncs: a green dot and "Synced", or an orange dot and "PC offline" (the word is dropped on narrow screens).
+ * Tapping it opens Backup, which says more. */
 export function SyncDot() {
   const link = useLink();
   if (link !== "on" && link !== "off") return null;
   const label = link === "on" ? "Connected to the home PC" : "Can't reach the home PC";
-  return <a href="#/data" className={`sync-dot sync-dot-${link}`} aria-label={label} title={label} />;
+  return (
+    <a href="#/data" className={`sync-status sync-status-${link}`} aria-label={label} title={label}>
+      <span className="sync-dot" aria-hidden="true" />
+      <span className="sync-word" aria-hidden="true">{link === "on" ? "Synced" : "PC offline"}</span>
+    </a>
+  );
 }
 
 export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {

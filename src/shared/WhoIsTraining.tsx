@@ -4,6 +4,7 @@ import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { backupDue } from "../store/backup.ts";
 import { db } from "../store/db.ts";
 import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profiles.ts";
+import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
 import { cssVar } from "./style.ts";
 import { Version } from "./Version.tsx";
@@ -24,6 +25,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
   return (
     <main className="who">
       <header className="who-head">
+        <SyncDot />
         <h1 className="brand"><img className="brand-logo" src={`${import.meta.env.BASE_URL}icons/logo.webp`} alt="J.F.D.I." width={240} height={240} /></h1>
         <p className="who-question">{profiles.length ? "Who's training?" : "Add the first person to get started."}</p>
       </header>
