@@ -16,7 +16,8 @@ test("first run: add a person and land on their Today screen", async ({ page }) 
 
   const bar = page.locator(".you-bar");
   await expect(bar).toContainText("Diane");
-  await expect(bar).toHaveCSS("background-color", "rgb(124, 58, 237)");
+  // Her colour frames the screen (the browser's bars)
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#7c3aed");
   await expect(page.getByRole("heading", { name: "No programme yet" })).toBeVisible();
   await expect(page.getByText(/Version \d+\.\d+\.\d+/)).toBeVisible();
 });
@@ -29,7 +30,7 @@ test("switching between people, and it's remembered after closing", async ({ pag
 
   await page.getByRole("button", { name: "Add person" }).click();
   await addPerson(page, "Andrew", "Blue");
-  await expect(page.locator(".you-bar")).toHaveCSS("background-color", "rgb(37, 99, 235)");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#2563eb");
 
   await page.reload();
   await expect(page.locator(".you-bar")).toContainText("Andrew");

@@ -9,7 +9,9 @@
   --focus: #0b63ce;
   --you: #475569;
   --on-you: #ffffff;
+  --you-text: #475569;
   --radius: 14px;
+  --corner: 8px;
   --gap: clamp(12px, 2.4vw, 24px);
   --tap: 56px;
   color-scheme: light dark;
@@ -25,6 +27,9 @@
     --muted: #a3a6ad;
     --line: #2e3137;
     --focus: #6aa8ff;
+    --you: #9199a5;
+    --on-you: #0f1115;
+    --you-text: #9199a5;
   }
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -36,7 +41,17 @@
   --muted: #a3a6ad;
   --line: #2e3137;
   --focus: #6aa8ff;
+  --you: #9199a5;
+  --on-you: #0f1115;
+  --you-text: #9199a5;
 }
+
+/* A person's colour (style.ts youStyle): as chosen in light mode; lightened in dark mode, with dark words on it */
+.you { --you: var(--you-light); --on-you: var(--on-you-light); --you-text: var(--you-text-light); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .you { --you: var(--you-dark); --on-you: var(--on-you-dark); --you-text: var(--you-text-dark); }
+}
+:root[data-theme="dark"] .you { --you: var(--you-dark); --on-you: var(--on-you-dark); --you-text: var(--you-text-dark); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
@@ -63,7 +78,7 @@ a { color: inherit; }
 .btn {
   min-height: var(--tap);
   padding: 0 1.4em;
-  border-radius: 999px;
+  border-radius: var(--corner);
   border: 0;
   background: var(--text);
   color: var(--bg);
@@ -151,7 +166,8 @@ a { color: inherit; }
 .swatch:has(input:checked) { outline: 4px solid var(--text); outline-offset: 3px; }
 .swatch:has(input:focus-visible) { outline: 4px solid var(--focus); outline-offset: 3px; }
 
-/* Train screens: the person's colour runs along the top of every one */
+/* Train screens: the person's colour frames the screen (the browser's bars, appearance.ts setFrame) and marks
+   their name and the current tab; the bar itself is the page's surface */
 .screen { min-height: 100dvh; display: flex; flex-direction: column; }
 .you-bar {
   display: flex;
@@ -160,25 +176,27 @@ a { color: inherit; }
   gap: 12px;
   padding: 10px 16px;
   padding-top: max(10px, env(safe-area-inset-top));
-  background: var(--you);
-  color: var(--on-you);
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
 }
 .you-name {
   display: flex;
   align-items: center;
   gap: 12px;
   min-height: var(--tap);
-  padding: 0 16px 0 4px;
+  padding: 0 14px 0 4px;
   border: 0;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.15);
+  border-radius: var(--corner);
+  background: transparent;
   color: inherit;
   font-size: 1.3rem;
   font-weight: 800;
   cursor: pointer;
 }
-.you-name .person-initial { width: 44px; height: 44px; font-size: 1.2rem; background: var(--on-you); color: var(--you); }
-.you-switch { font-size: 0.85rem; font-weight: 600; opacity: 0.85; margin-left: 4px; }
+.you-name:hover { background: color-mix(in srgb, var(--you-text) 10%, transparent); }
+.you-name .person-initial { width: 44px; height: 44px; font-size: 1.2rem; background: var(--you); color: var(--on-you); }
+.you-switch { font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
 
 .page {
   flex: 1;
@@ -223,7 +241,7 @@ a { color: inherit; }
 .update .btn { background: var(--bg); color: var(--text); }
 .update .btn-quiet { background: transparent; color: var(--bg); border-color: currentColor; }
 
-/* Main tabs, in the person's colour bar */
+/* Main tabs: quiet words, the current one in the person's colour on a tint of it */
 .you-bar { flex-wrap: wrap; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 .tab {
@@ -231,13 +249,13 @@ a { color: inherit; }
   align-items: center;
   min-height: 48px;
   padding: 0 16px;
-  border-radius: 999px;
-  color: var(--on-you);
+  border-radius: var(--corner);
+  color: var(--muted);
   text-decoration: none;
   font-weight: 700;
-  opacity: 0.85;
 }
-.tab[aria-current="page"] { background: var(--on-you); color: var(--you); opacity: 1; }
+.tab:hover { color: var(--text); }
+.tab[aria-current="page"] { background: color-mix(in srgb, var(--you-text) 16%, transparent); color: var(--you-text); }
 .plain-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 
@@ -356,7 +374,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .crumb-here { overflow-wrap: anywhere; }
 .btn-small { min-height: 40px; padding: 0 14px; font-size: 0.9rem; }
 .tag-warn { border-color: #f59e0b; color: #b45309; }
-.tag-you { border-color: var(--you); color: var(--you); font-weight: 700; }
+.tag-you { border-color: var(--you-text); color: var(--you-text); font-weight: 700; }
 
 .programme-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .programme-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
@@ -392,7 +410,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .day-card { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; }
 .day-open { display: flex; flex-direction: column; gap: 2px; padding: 12px; text-decoration: none; flex: 1; }
 .day-open:hover { background: var(--bg); }
-.day-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; color: var(--you); text-transform: uppercase; }
+.day-label { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em; color: var(--you-text); text-transform: uppercase; }
 .day-name { font-weight: 700; overflow-wrap: anywhere; }
 .day-tools { display: flex; border-top: 1px solid var(--line); }
 .icon-btn { flex: 1; min-height: 44px; border: 0; background: transparent; font-size: 1.1rem; cursor: pointer; color: var(--muted); }
@@ -454,7 +472,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .group-slots .ex-row { border-style: dashed; }
 .ex-pick { cursor: pointer; min-height: 56px; font: inherit; color: inherit; }
 .ex-pick[aria-checked="true"] { border: 2px solid var(--you); background: color-mix(in srgb, var(--you) 12%, var(--surface)); }
-.pick-box { width: 28px; height: 28px; margin-left: 8px; display: inline-grid; place-items: center; border: 2px solid var(--line); border-radius: 6px; font-weight: 800; color: var(--you); }
+.pick-box { width: 28px; height: 28px; margin-left: 8px; display: inline-grid; place-items: center; border: 2px solid var(--line); border-radius: 6px; font-weight: 800; color: var(--you-text); }
 .ex-pick[aria-checked="true"] .pick-box { border-color: var(--you); }
 .pair-bar {
   position: sticky; bottom: 12px; margin-top: var(--gap);
@@ -475,7 +493,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .preview { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
 .preview-single, .preview-group { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 6px; }
 .preview-group { border: 2px solid var(--you); }
-.preview-group-name { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--you); }
+.preview-group-name { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--you-text); }
 .preview-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .preview-name { font-weight: 700; flex: 1; min-width: 10em; }
 .preview-target { font-variant-numeric: tabular-nums; }
@@ -526,7 +544,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .add-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
 .add-list button { width: 100%; text-align: left; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; color: inherit; cursor: pointer; }
 .reasons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.reason { min-height: 48px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--line); background: transparent; font: inherit; color: inherit; cursor: pointer; }
+.reason { min-height: 48px; padding: 0 16px; border-radius: var(--corner); border: 2px solid var(--line); background: transparent; font: inherit; color: inherit; cursor: pointer; }
 .reason[aria-checked="true"] { border-color: var(--you); background: var(--you); color: var(--on-you); }
 .rest-bar {
   position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20;

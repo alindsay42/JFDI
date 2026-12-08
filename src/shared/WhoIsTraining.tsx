@@ -6,7 +6,7 @@ import { db } from "../store/db.ts";
 import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
-import { cssVar } from "./style.ts";
+import { cssVar, youStyle } from "./style.ts";
 import { Version } from "./Version.tsx";
 
 interface Props {
@@ -36,8 +36,8 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
             <li key={p.id}>
               <button
                 type="button"
-                className="person"
-                style={cssVar("--you", p.colour)}
+                className="person you"
+                style={youStyle(p.colour)}
                 aria-current={p.id === currentId ? "true" : undefined}
                 onClick={() => void choose(p.id)}
               >
@@ -88,7 +88,7 @@ function AddPerson({ onCancel }: { onCancel: (() => void) | undefined }) {
   }
 
   return (
-    <form className="card add-person" onSubmit={(e) => void submit(e)} style={cssVar("--you", colour)}>
+    <form className="card add-person you" onSubmit={(e) => void submit(e)} style={youStyle(colour)}>
       <h2>Add person</h2>
       <label className="field">
         <span>Name</span>
