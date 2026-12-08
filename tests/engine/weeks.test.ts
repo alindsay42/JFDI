@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DashSession } from "../../src/engine/dashboard.ts";
-import { blockRows, mondayOf, rollingAverage, weekRows, weeksIn } from "../../src/engine/weeks.ts";
+import { blockRows, dayLevels, mondayOf, notesOn, rollingAverage, weekRows, weeksIn } from "../../src/engine/weeks.ts";
 import type { Plan } from "../../src/formats/programme.ts";
 
 let n = 0;
@@ -82,5 +82,37 @@ describe("blocks", () => {
     expect(rows[0]!.lifts).toEqual([{ exercise: "squat", start: 117.6, end: 129.4 }, { exercise: "bench", start: null, end: null }]);
     // A block of nothing but deloads still shows them
     expect(rows[1]!.lifts[1]).toEqual({ exercise: "bench", start: 70.6, end: 70.6 });
+  });
+});
+
+describe("days and their notes", () => {
+  it("has each day's check-in once, the day's own over its session's, in date order", () => {
+    const levels = dayLevels(
+      [session("2027-03-03", { readiness: "amber" }), session("2027-03-01"), session("2027-03-02", { readiness: null }), session("2027-03-04", { status: "active", readiness: "red" })],
+      [{ date: "2027-03-03", readiness: "red" }, { date: "2027-03-05" }, { date: "2027-02-01", readiness: "green" }],
+      { from: "2027-03-01", to: "2027-03-31" },
+    );
+    expect([...levels]).toEqual([["2027-03-01", "green"], ["2027-03-03", "red"]]);
+  });
+
+  it("gathers everything written about a day", () => {
+    const notes = notesOn("2027-03-03", [
+      session("2027-03-03", {
+        notes: "Felt flat", endedEarly: "Back tight",
+        exercises: [
+          { exercise: "squat", name: "Squat", sets: [], notes: "Belt on" } as never,
+          { exercise: "row", name: "Row", sets: [], removed: { reason: "Elbow" } } as never,
+          { exercise: "curl", name: "Curl", sets: [], removed: { reason: null } } as never,
+        ],
+      }),
+      session("2027-03-03"), // a second workout that day, with nothing written
+      session("2027-03-03", { status: "active", notes: "Not this one" }),
+      session("2027-03-04", { notes: "Nor this" }),
+    ], [{ date: "2027-03-03", notes: "Slept badly", activities: [{ exercise: "walk", notes: "Hilly" }, { notes: "No name" }, { exercise: "walk" }] }], (id) => (id === "walk" ? "Walk" : id));
+    expect(notes).toEqual([
+      "Slept badly", "A: Felt flat", "A ended early: Back tight", "Squat: Belt on", "Row taken out: Elbow", "Curl taken out", "Walk: Hilly", "Walk: No name",
+    ]);
+    expect(notesOn("2027-03-09", [], [])).toEqual([]);
+    expect(notesOn("2027-03-09", [], [{ date: "2027-03-09", activities: [{ exercise: "walk", notes: "Rain" }] }])).toEqual(["walk: Rain"]);
   });
 });

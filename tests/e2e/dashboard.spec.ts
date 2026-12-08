@@ -168,6 +168,15 @@ test("body and wellbeing, and the programme: bodyweight, weeks of check-ins and 
   await expect(page.locator(".dash-readout").first()).toContainText(/7-day average \d/);
   await expect(page.getByRole("img", { name: /^Check-ins by week: \d+ Green, \d+ Amber and \d+ Red days$/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Walking" })).toBeVisible();
+  // A colour in a week's bar lists those days with what was written; the key lists them over the period
+  await page.locator(".dash-seg[fill='#dc2626']").first().click();
+  const red = page.getByRole("region", { name: "Red days" });
+  await expect(red.getByRole("heading")).toContainText(/^Red days in the week beginning /);
+  await expect(red.locator(".dash-notes-list li").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Amber \d+$/ }).click();
+  await expect(page.getByRole("region", { name: "Amber days" }).getByRole("heading")).toContainText(/^Amber days with notes: \d+ of \d+ Amber days$/);
+  await page.getByRole("region", { name: "Amber days" }).getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("region", { name: "Amber days" })).toHaveCount(0);
 
   await page.keyboard.press("5");
   await expect(page.getByRole("heading", { name: "Demo: two-session strength" })).toBeVisible();

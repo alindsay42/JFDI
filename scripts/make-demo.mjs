@@ -1,11 +1,11 @@
 // Makes the test copy's demo: a year of training for "Sam (demo)", so every dashboard chart and period has
 // something to show. Run: node scripts/make-demo.mjs [last date, default 2026-12-07]
-// It takes the programme and the two workouts from the current test-copy/demo.json as its starting point,
-// and writes test-copy/demo.json again. The same last date always makes the same file.
+// It starts from scripts/demo-base.json (the programme, Sam's profile and one of each workout) and writes
+// test-copy/demo.json. The same last date always makes the same file.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const FILE = new URL("../test-copy/demo.json", import.meta.url);
-const base = JSON.parse(readFileSync(FILE, "utf8"));
+const base = JSON.parse(readFileSync(new URL("./demo-base.json", import.meta.url), "utf8"));
 const LAST = process.argv[2] ?? "2026-12-07";
 
 // A steady pseudo-random sequence, so the demo comes out the same each time
@@ -128,6 +128,14 @@ for (let d = START; d <= LAST; d = day(d, 1)) {
 // Days with a check but no session (some days were checked in on the tablet without training)
 for (const s of sessions) if (rand() < 0.1) dayRec(day(s.date, 1)).readiness ??= pick(["green", "green", "amber"]);
 
+// What Sam wrote on the off days: every Red day, and every other Amber day (picked in turn, so the rest of the
+// demo comes out the same)
+const RED_NOTES = ["Back flared up lifting the shopping. Rest day.", "Woke with a stiff neck, skipped it.", "Full of cold.", "Knee sore after the long walk yesterday.", "Two hours' sleep with the baby. No chance.", "Lower back locked up at work."];
+const AMBER_NOTES = ["Slept badly.", "Long day at work, legs heavy.", "Bit of a headache, took it easy.", "Hips tight from sitting all day.", "Stressful week."];
+let red = 0, amber = 0;
+for (const d of [...days.values()].sort((a, b) => a.date.localeCompare(b.date))) if (d.readiness === "red") d.notes = RED_NOTES[red++ % RED_NOTES.length];
+for (const s of sessions) if (s.readiness === "amber" && amber++ % 2 === 0) dayRec(s.date).notes = AMBER_NOTES[(amber >> 1) % AMBER_NOTES.length];
+
 // Weigh-ins, Saturday mornings: from 76.5 kg towards 81 over the year, with the odd wobble
 const bodyweight = [];
 for (let d = day(START, 5), i = 0; d <= LAST; d = day(d, 7), i++) {
@@ -146,7 +154,7 @@ const out = {
   exportedAt: `${LAST}T20:00:00.000Z`,
   profiles: [profile],
   programmes: [programme],
-  logs: [{ ...base.logs[0], sessions, days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)).filter((x) => x.readiness || x.activities), bodyweight }],
+  logs: [{ ...base.logs[0], sessions, days: [...days.values()].sort((a, b) => a.date.localeCompare(b.date)).filter((x) => x.readiness || x.activities || x.notes), bodyweight }],
 };
 writeFileSync(FILE, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`${sessions.length} sessions, ${out.logs[0].days.length} days, ${bodyweight.length} weigh-ins, ${START} to ${LAST}`);

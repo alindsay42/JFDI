@@ -44544,7 +44544,8 @@
         },
         {
           "date": "2025-12-24",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Back flared up lifting the shopping. Rest day."
         },
         {
           "date": "2025-12-25",
@@ -44563,6 +44564,10 @@
               "minutes": 60
             }
           ]
+        },
+        {
+          "date": "2025-12-29",
+          "notes": "Slept badly."
         },
         {
           "date": "2025-12-30",
@@ -44603,7 +44608,8 @@
         },
         {
           "date": "2026-01-12",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Woke with a stiff neck, skipped it."
         },
         {
           "date": "2026-01-13",
@@ -44613,6 +44619,10 @@
               "minutes": 60
             }
           ]
+        },
+        {
+          "date": "2026-01-14",
+          "notes": "Long day at work, legs heavy."
         },
         {
           "date": "2026-01-20",
@@ -44688,6 +44698,10 @@
           ]
         },
         {
+          "date": "2026-02-18",
+          "notes": "Bit of a headache, took it easy."
+        },
+        {
           "date": "2026-02-19",
           "activities": [
             {
@@ -44749,6 +44763,10 @@
               "minutes": 50
             }
           ]
+        },
+        {
+          "date": "2026-03-16",
+          "notes": "Hips tight from sitting all day."
         },
         {
           "date": "2026-03-17",
@@ -44825,6 +44843,10 @@
           "readiness": "green"
         },
         {
+          "date": "2026-04-13",
+          "notes": "Stressful week."
+        },
+        {
           "date": "2026-04-14",
           "activities": [
             {
@@ -44841,6 +44863,10 @@
               "minutes": 30
             }
           ]
+        },
+        {
+          "date": "2026-04-22",
+          "notes": "Slept badly."
         },
         {
           "date": "2026-04-28",
@@ -44889,7 +44915,8 @@
         },
         {
           "date": "2026-05-13",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Full of cold."
         },
         {
           "date": "2026-05-14",
@@ -44935,6 +44962,10 @@
               "minutes": 45
             }
           ]
+        },
+        {
+          "date": "2026-06-10",
+          "notes": "Long day at work, legs heavy."
         },
         {
           "date": "2026-06-11",
@@ -44992,7 +45023,8 @@
         },
         {
           "date": "2026-06-29",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Knee sore after the long walk yesterday."
         },
         {
           "date": "2026-06-30",
@@ -45024,6 +45056,10 @@
               "minutes": 30
             }
           ]
+        },
+        {
+          "date": "2026-07-08",
+          "notes": "Bit of a headache, took it easy."
         },
         {
           "date": "2026-07-09",
@@ -45154,6 +45190,10 @@
           "readiness": "green"
         },
         {
+          "date": "2026-09-02",
+          "notes": "Hips tight from sitting all day."
+        },
+        {
           "date": "2026-09-08",
           "activities": [
             {
@@ -45170,6 +45210,10 @@
               "minutes": 40
             }
           ]
+        },
+        {
+          "date": "2026-09-11",
+          "notes": "Stressful week."
         },
         {
           "date": "2026-09-15",
@@ -45235,6 +45279,10 @@
           ]
         },
         {
+          "date": "2026-10-09",
+          "notes": "Slept badly."
+        },
+        {
           "date": "2026-10-13",
           "activities": [
             {
@@ -45280,6 +45328,10 @@
           ]
         },
         {
+          "date": "2026-10-30",
+          "notes": "Long day at work, legs heavy."
+        },
+        {
           "date": "2026-11-03",
           "activities": [
             {
@@ -45290,8 +45342,13 @@
           "readiness": "green"
         },
         {
+          "date": "2026-11-04",
+          "notes": "Bit of a headache, took it easy."
+        },
+        {
           "date": "2026-11-06",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Two hours' sleep with the baby. No chance."
         },
         {
           "date": "2026-11-10",
@@ -45322,7 +45379,8 @@
         },
         {
           "date": "2026-11-18",
-          "readiness": "red"
+          "readiness": "red",
+          "notes": "Lower back locked up at work."
         },
         {
           "date": "2026-11-19",

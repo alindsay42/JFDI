@@ -338,3 +338,15 @@
 .dash-block-note { display: block; font-size: 0.8rem; font-weight: 600; }
 .dash-block-note.is-up::before { content: "▲ "; color: #16a34a; }
 .dash-block-note.is-down::before { content: "▼ "; color: #dc2626; }
+
+/* Picking a colour on How you've been */
+.dash-seg { cursor: pointer; }
+.dash-seg:hover { stroke: var(--text); stroke-width: 1; }
+.dash-seg.is-picked { stroke: var(--text); stroke-width: 2.5; }
+.dash-key-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--corner); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dash-key-button:hover { border-color: var(--line); }
+.dash-key-button[aria-pressed="true"] { border-color: var(--text); }
+.dash-notes { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.dash-notes h3 { font-size: 1rem; }
+.dash-notes > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.dash-notes-list { margin: 4px 0 0; padding-left: 20px; }

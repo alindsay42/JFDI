@@ -3,15 +3,19 @@
 import { useMemo, useState } from "react";
 import { inRange, type Range } from "../engine/dashboard.ts";
 import { bodyweightView } from "../engine/progress.ts";
-import { rollingAverage, weekRows, type WeekRow } from "../engine/weeks.ts";
+import type { Level } from "../engine/dashboard.ts";
+import { dayLevels, mondayOf, notesOn, rollingAverage, weekRows, type WeekRow } from "../engine/weeks.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { formatDayMonth, formatKg, formatLongDate, formatShortDate, plural } from "../shared/format.ts";
+import { library } from "../store/household.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
 import { monthTicks, niceTicks, t, useWidth } from "./chart.ts";
 import { WeekChart } from "./WeekChart.tsx";
 
 const GREEN = "#16a34a", AMBER = "#f59e0b", RED = "#dc2626";
 const wc = (r: WeekRow) => `Week beginning ${formatLongDate(r.week)}`;
+const LEVEL_NAME: Record<Level, string> = { green: "Green", amber: "Amber", red: "Red" };
+const exerciseName = (id: string) => library.exercises.find((e) => e.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
 
 export function Body({ profile, data, range, today, open }: {
   profile: JFDIProfile; data: ProgressData; range: Range; today: string; open: (date: string) => void;
@@ -24,6 +28,10 @@ export function Body({ profile, data, range, today, open }: {
   const [hover, setHover] = useState({ checks: "", after: "", walks: "" });
   const say = (k: keyof typeof hover) => (words: string) => setHover((h) => ({ ...h, [k]: words }));
   const sum = (k: keyof WeekRow) => rows.reduce((t, r) => t + (r[k] as number), 0);
+  // A colour picked, in one week (from its bar) or the whole period (from the key)
+  const [picked, setPicked] = useState<{ level: Level; week: string | null } | null>(null);
+  const toggle = (level: Level, week: string | null) =>
+    setPicked((p) => (p && p.level === level && p.week === week ? null : { level, week }));
 
   return (
     <div className="dash-overview">
@@ -32,20 +40,27 @@ export function Body({ profile, data, range, today, open }: {
       <section className="dash-card" aria-labelledby="checks-heading">
         <div className="dash-card-head">
           <h2 id="checks-heading">How you've been, week by week</h2>
-          <ul className="dash-legend" aria-label="Key">
-            <li><span className="dash-cell lv-green" /> Green {sum("green")}</li>
-            <li><span className="dash-cell lv-amber" /> Amber {sum("amber")}</li>
-            <li><span className="dash-cell lv-red" /> Red {sum("red")}</li>
+          <ul className="dash-legend" aria-label="Key: click a colour for its days with notes">
+            {(["green", "amber", "red"] as const).map((l) => (
+              <li key={l}>
+                <button type="button" className="dash-key-button" aria-pressed={picked?.level === l && picked.week === null} onClick={() => toggle(l, null)}>
+                  <span className={`dash-cell lv-${l}`} /> {LEVEL_NAME[l]} {sum(l)}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
-        <p className="dash-readout" role="status">{hover.checks || "Each day's check-in, once a day. Hover a week for its days."}</p>
+        <p className="dash-readout" role="status">{hover.checks || "Each day's check-in, once a day. Hover a week for its days; click a colour in a bar, or in the key, for those days and their notes."}</p>
         <WeekChart
           rows={rows}
           series={[{ key: "green", name: "Green", colour: GREEN }, { key: "amber", name: "Amber", colour: AMBER }, { key: "red", name: "Red", colour: RED }]}
           label={`Check-ins by week: ${sum("green")} Green, ${sum("amber")} Amber and ${sum("red")} Red days`}
           describe={(r) => `${wc(r)}: ${r.green + r.amber + r.red ? [r.green && `${r.green} Green`, r.amber && `${r.amber} Amber`, r.red && `${r.red} Red`].filter(Boolean).join(", ") : "no check-ins"}`}
           hover={say("checks")}
+          pick={(r, key) => toggle(key as Level, r.week)}
+          picked={picked?.week ? { week: picked.week, key: picked.level } : null}
         />
+        {picked && <DayNotes data={data} range={range} picked={picked} open={open} close={() => setPicked(null)} />}
       </section>
 
       <div className="dash-pair">
@@ -82,6 +97,47 @@ export function Body({ profile, data, range, today, open }: {
           />
         </section>
       </div>
+    </div>
+  );
+}
+
+// ----- The days of a colour, and what was written about them -----
+
+function DayNotes({ data, range, picked, open, close }: {
+  data: ProgressData; range: Range; picked: { level: Level; week: string | null }; open: (date: string) => void; close: () => void;
+}) {
+  const days = [...dayLevels(data.sessions, data.days, range)]
+    .filter(([d, l]) => l === picked.level && (picked.week === null || mondayOf(d) === picked.week))
+    .map(([date]) => ({
+      date,
+      workouts: data.sessions.filter((s) => s.date === date && s.status === "done").map((s) => s.session.name),
+      notes: notesOn(date, data.sessions, data.days, exerciseName),
+    }))
+    .reverse();
+  // Over the whole period, only the days with something written
+  const shown = picked.week ? days : days.filter((d) => d.notes.length);
+  const name = LEVEL_NAME[picked.level];
+  return (
+    <div className="dash-notes" role="region" aria-label={`${name} days`}>
+      <div className="dash-card-head">
+        <h3>
+          {picked.week
+            ? `${name} days in the week beginning ${formatLongDate(picked.week)}`
+            : `${name} days with notes: ${shown.length} of ${plural(days.length, `${name} day`)}`}
+        </h3>
+        <button type="button" className="btn btn-quiet btn-small" onClick={close}>Close</button>
+      </div>
+      {shown.length === 0 ? <p className="hint">Nothing written on these days.</p> : (
+        <ul>
+          {shown.map((d) => (
+            <li key={d.date}>
+              <button type="button" className="dash-link" onClick={() => open(d.date)}>{formatLongDate(d.date)}</button>
+              <span className="muted"> · {d.workouts.length ? d.workouts.join(", ") : "No workout"}</span>
+              {d.notes.length ? <ul className="dash-notes-list">{d.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p className="hint">Nothing written.</p>}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

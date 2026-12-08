@@ -6,9 +6,12 @@ import { niceTicks, useWidth } from "./chart.ts";
 export interface Series { key: keyof WeekRow; name: string; colour: string }
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
-export function WeekChart({ rows, series, target, label, describe, hover, height = 150 }: {
+export function WeekChart({ rows, series, target, label, describe, hover, height = 150, pick, picked }: {
   rows: WeekRow[]; series: Series[]; target?: keyof WeekRow; label: string;
   describe: (row: WeekRow) => string; hover: (words: string) => void; height?: number;
+  /** Clicking a part of a bar (a week's Amber days, say) picks it */
+  pick?: (row: WeekRow, key: keyof WeekRow) => void;
+  picked?: { week: string; key: string } | null;
 }) {
   const [ref, W] = useWidth(900);
   const H = height, L = 40, R = 12, T = 8, B = 24;
@@ -43,7 +46,16 @@ export function WeekChart({ rows, series, target, label, describe, hover, height
                 if (!v) return null;
                 const y0 = y(top), y1 = y(top + v);
                 top += v;
-                return <rect key={s.key} x={cx - bar / 2} y={y1} width={bar} height={Math.max(1, y0 - y1 - (series.length > 1 ? 1.5 : 0))} fill={s.colour} rx="2" pointerEvents="none" />;
+                const on = picked?.week === r.week && picked.key === s.key;
+                return (
+                  <rect
+                    key={s.key} x={cx - bar / 2} y={y1} width={bar} height={Math.max(1, y0 - y1 - (series.length > 1 ? 1.5 : 0))} fill={s.colour} rx="2"
+                    pointerEvents={pick ? "auto" : "none"} className={pick ? `dash-seg${on ? " is-picked" : ""}` : undefined}
+                    onClick={pick ? () => pick(r, s.key) : undefined}
+                  >
+                    {pick && <title>{`${s.name}: ${v}. Click for the days and their notes.`}</title>}
+                  </rect>
+                );
               })}
               {(i === 0 || m !== rows[i - 1]!.week.slice(0, 7)) && band * 3 > 30 && (
                 <text x={L + band * i} y={H - 7} className="dash-axis">{month.format(new Date(`${r.week}T12:00:00Z`))}</text>

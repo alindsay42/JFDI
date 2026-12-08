@@ -39,7 +39,7 @@ export interface WeekRow {
   walkMinutes: number;
 }
 
-type Day = { date: string; readiness?: Level; activities?: Array<{ minutes?: number }> };
+type Day = { date: string; readiness?: Level; notes?: string; activities?: Array<{ exercise?: string; minutes?: number; notes?: string }> };
 type Session = DashSession & { deload?: boolean };
 
 /**
@@ -54,7 +54,6 @@ export function weekRows(sessions: Session[], days: Day[], r: Range, plan: { pla
     week, done: 0, planned: null, endedEarly: 0, swaps: 0, deload: false,
     green: 0, amber: 0, red: 0, same: 0, settling: 0, worse: 0, walks: 0, walkMinutes: 0,
   } as WeekRow]));
-  const level = new Map<string, Level>();
   for (const s of done) {
     const row = rows.get(mondayOf(s.date))!;
     row.done++;
@@ -62,18 +61,16 @@ export function weekRows(sessions: Session[], days: Day[], r: Range, plan: { pla
     if (s.exercises.some((e) => e.swappedFrom && !e.removed)) row.swaps++;
     if (s.deload) row.deload = true;
     if (s.check48h) row[s.check48h.status]++;
-    if (s.readiness) level.set(s.date, s.readiness);
   }
   for (const d of days) {
     if (!inRange(d.date, r)) continue;
-    if (d.readiness) level.set(d.date, d.readiness);
     if (d.activities?.length) {
       const row = rows.get(mondayOf(d.date))!;
       row.walks++;
       row.walkMinutes += d.activities.reduce((t, a) => t + (a.minutes ?? 0), 0);
     }
   }
-  for (const [date, l] of level) rows.get(mondayOf(date))![l]++;
+  for (const [date, l] of dayLevels(sessions, days, r)) rows.get(mondayOf(date))![l]++;
 
   // Only a programme with set days plans a number a week; one done in order, whenever, doesn't
   if (plan?.plan.mode === "setDays") {
@@ -87,6 +84,35 @@ export function weekRows(sessions: Session[], days: Day[], r: Range, plan: { pla
     }
   }
   return [...rows.values()];
+}
+
+/** Each day's check-in over a period, once a day: the day's own, or else that of a session done that day */
+export function dayLevels(sessions: DashSession[], days: Day[], r: Range): Map<string, Level> {
+  const level = new Map<string, Level>();
+  for (const s of sessions) if (s.status === "done" && s.readiness && inRange(s.date, r)) level.set(s.date, s.readiness);
+  for (const d of days) if (d.readiness && inRange(d.date, r)) level.set(d.date, d.readiness);
+  return new Map([...level].sort(([a], [b]) => a.localeCompare(b)));
+}
+
+/**
+ * Everything written about a day: its own note, each workout's notes and why it ended early, notes on
+ * exercises and why any were taken out, and notes on walks and other activities
+ */
+export function notesOn(date: string, sessions: DashSession[], days: Day[], names: (id: string) => string = (id) => id): string[] {
+  const notes: string[] = [];
+  const day = days.find((d) => d.date === date);
+  if (day?.notes) notes.push(day.notes);
+  for (const s of sessions) {
+    if (s.date !== date || s.status !== "done") continue;
+    if (s.notes) notes.push(`${s.session.name}: ${s.notes}`);
+    if (s.endedEarly) notes.push(`${s.session.name} ended early: ${s.endedEarly}`);
+    for (const e of s.exercises as Array<DashSession["exercises"][number] & { notes?: string; removed?: { reason?: string | null } }>) {
+      if (e.notes) notes.push(`${e.name}: ${e.notes}`);
+      if (e.removed) notes.push(`${e.name} taken out${e.removed.reason ? `: ${e.removed.reason}` : ""}`);
+    }
+  }
+  for (const a of day?.activities ?? []) if (a.notes) notes.push(`${names(a.exercise ?? "walk")}: ${a.notes}`);
+  return notes;
 }
 
 /** Each weigh-in with the average of the weigh-ins in the 7 days to it, oldest first */
