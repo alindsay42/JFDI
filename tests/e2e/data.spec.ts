@@ -235,6 +235,20 @@ test("files that aren't the right kind are explained", async ({ page }) => {
   await expect(page.getByRole("alert").last()).toContainText("This isn't a Rebuild Log backup");
 });
 
+test("a person's colour can be changed, showing who has the others", async ({ page }) => {
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Diane", "Purple");
+  await page.goto("./#/history");
+  const colours = page.getByRole("region", { name: "Diane's colour" });
+  await expect(colours.getByRole("radio", { name: "Purple" })).toBeChecked();
+  await expect(colours.getByRole("radio", { name: /^Blue\W+Andrew$/ })).toBeVisible();
+  await colours.getByRole("radio", { name: "Teal" }).check();
+  await expect(colours.getByRole("radio", { name: "Teal" })).toBeChecked();
+  expect((await onDevice(page)).people).toEqual(["Andrew #2563eb", "Diane #0d9488"]);
+  await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
+});
+
 test("remove a person, after confirming", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");

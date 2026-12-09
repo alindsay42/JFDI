@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.28.0 · 9 December 2026
+
+- **Change a person's colour** on their Progress tab, near the bottom. It shows straight away, and on the other synced devices. Each colour says who else has it.
+
 ## 0.27.0 · 9 December 2026
 
 - **Restoring a backup can't wipe things by accident.** It now offers **Add what's missing**, which keeps everything on the device and only adds what the backup has that's not here. **Replace everything** is still there, but first lists exactly what it would remove, warns if the backup is older, and waits for you to tick that you understand.

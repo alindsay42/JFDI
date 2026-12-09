@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { Confirm } from "../shared/Confirm.tsx";
 import { formatShortDate, plural } from "../shared/format.ts";
@@ -8,7 +8,8 @@ import { Screen } from "../shared/Screen.tsx";
 import { asProgramme } from "../formats/programme.ts";
 import { Bodyweight, Calendar, DayLog, HowYouveBeen, LiftProgress } from "./ProgressParts.tsx";
 import { db, type SessionRecord } from "../store/db.ts";
-import { deleteProfile } from "../store/profiles.ts";
+import { deleteProfile, setProfileColour } from "../store/profiles.ts";
+import { Swatches } from "../shared/Swatches.tsx";
 
 /** One person's progress: the calendar and each day's log, lift charts, bodyweight, and every session. */
 export function Progress({ profile }: { profile: JFDIProfile }) {
@@ -40,6 +41,7 @@ export function Progress({ profile }: { profile: JFDIProfile }) {
         </>
       )}
       <SessionList profileId={profile.id} choose={choose} />
+      <PersonColour profile={profile} />
       <DeletePerson profile={profile} />
     </Screen>
   );
@@ -95,6 +97,27 @@ function HistoryRow({ s, open }: { s: SessionRecord; open: () => void }) {
         {s.importedFrom === "rebuild-log" && <span className="tag">Rebuild Log</span>}
       </span>
     </li>
+  );
+}
+
+function PersonColour({ profile }: { profile: JFDIProfile }) {
+  const others = useLiveQuery(async () => {
+    const by: Record<string, string[]> = {};
+    for (const p of await db.profiles.toArray()) if (p.id !== profile.id) (by[p.colour] ??= []).push(p.name);
+    return by;
+  }, [profile.id]);
+  // Shows the pick at once; follows the saved colour too, such as one changed on another device
+  const [picked, setPicked] = useState(profile.colour);
+  useEffect(() => setPicked(profile.colour), [profile.colour]);
+  return (
+    <section className="card" aria-labelledby="colour-heading">
+      <h2 id="colour-heading">{profile.name}'s colour</h2>
+      <p className="hint">Frames every screen and marks {profile.name} on the charts. A change shows straight away, and on the other synced devices.</p>
+      <fieldset className="field">
+        <legend className="visually-hidden">Colour</legend>
+        <Swatches value={picked} onChange={(hex) => { setPicked(hex); void setProfileColour(db, profile.id, hex); }} others={others} />
+      </fieldset>
+    </section>
   );
 }
 

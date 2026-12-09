@@ -55,6 +55,15 @@ export async function addProfile(db: JfdiDatabase, name: string, colour: string)
   });
 }
 
+/** Changes a person's colour. It shows everywhere at once, and syncs to the other devices. */
+export async function setProfileColour(db: JfdiDatabase, id: string, colour: string, now = new Date()): Promise<void> {
+  if (!/^#[0-9a-f]{6}$/i.test(colour)) throw new Error(`Not a colour: ${colour}`);
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    await db.profiles.update(id, { colour: colour.toLowerCase(), updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
 const CURRENT = "currentProfile";
 
 export async function getCurrentProfileId(db: JfdiDatabase): Promise<string | null> {

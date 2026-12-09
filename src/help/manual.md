@@ -8,6 +8,7 @@ Everyone in the household has their own name and colour. The colour frames every
 
 - **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
+- **Change your colour:** on your **Progress** tab, near the bottom, tap a new colour. It changes straight away, here and on the other synced devices. Each colour says who else has it.
 - **Remove someone:** on their **Progress** tab, at the bottom, **Remove** them. This deletes their history, so back up first.
 
 ## Building a programme

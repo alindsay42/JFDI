@@ -6,7 +6,8 @@ import { db } from "../store/db.ts";
 import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
-import { cssVar, youStyle } from "./style.ts";
+import { youStyle } from "./style.ts";
+import { Swatches } from "./Swatches.tsx";
 import { Version } from "./Version.tsx";
 
 interface Props {
@@ -97,14 +98,7 @@ function AddPerson({ onCancel }: { onCancel: (() => void) | undefined }) {
       <fieldset className="field">
         <legend>Colour</legend>
         <p className="hint">Shown on every screen, so nobody logs into the wrong person.</p>
-        <div className="swatches">
-          {PROFILE_COLOURS.map((c) => (
-            <label key={c.hex} className="swatch" style={cssVar("--swatch", c.hex)}>
-              <input type="radio" name="colour" value={c.hex} checked={colour === c.hex} onChange={() => setColour(c.hex)} />
-              <span>{c.name}</span>
-            </label>
-          ))}
-        </div>
+        <Swatches value={colour} onChange={setColour} />
       </fieldset>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
