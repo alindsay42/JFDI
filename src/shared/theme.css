@@ -114,6 +114,8 @@ a { color: inherit; }
   gap: calc(var(--gap) * 1.5);
 }
 .who-question { font-size: 1.4rem; color: var(--muted); }
+.who-head { text-align: center; }
+.who-head .brand-logo { margin: 0 auto 8px; }
 .people {
   list-style: none;
   margin: 0;
@@ -153,7 +155,7 @@ a { color: inherit; }
 .person-add { border-style: dashed; border-top: 2px dashed var(--line); }
 .person-add .person-initial { background: transparent; color: var(--muted); border: 2px dashed var(--line); }
 
-.add-person { max-width: 560px; }
+.add-person { max-width: 560px; width: 100%; margin-inline: auto; }
 .field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 var(--gap); border: 0; padding: 0; }
 .field > span, .field legend { font-weight: 700; padding: 0; }
 .field input[type="text"], .field input:not([type]) {
@@ -812,3 +814,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .you-bar .sync-status { order: 1; margin-left: auto; }
   .you-bar .tabs { order: 2; }
 }
+
+/* Breathing room, everywhere: a field, list, row of controls or other block that follows a paragraph gets a
+   gap above it, so a label such as "PC address" doesn't sit on the text before it */
+:where(.card, .page, form, section) > :is(p, .hint) + :is(div, fieldset, label, ul, ol, form, table, details, .field) { margin-top: var(--gap); }
+/* and a labelled field after anything but a heading, such as a gym's name under the gym buttons */
+:where(.card, form, section) > :not(h2, h3, legend) + :is(.field, .goal-form, fieldset) { margin-top: var(--gap); }
