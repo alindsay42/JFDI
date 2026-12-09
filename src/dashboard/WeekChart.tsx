@@ -1,23 +1,26 @@
 // A bar a week, for the dashboard: stacked when there's more than one series (Green, Amber and Red days, say),
 // with an outline behind each bar where there's a target (workouts planned). Hovering a week says what's in it.
-import type { WeekRow } from "../engine/weeks.ts";
 import { niceTicks, useWidth } from "./chart.ts";
 
-export interface Series { key: keyof WeekRow; name: string; colour: string }
+/** A week, with numbers under any names */
+export type Week = { week: string };
+export interface Series<R extends Week = Week> { key: keyof R & string; name: string; colour: string }
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
-export function WeekChart({ rows, series, target, label, describe, hover, height = 150, pick, picked }: {
-  rows: WeekRow[]; series: Series[]; target?: keyof WeekRow; label: string;
-  describe: (row: WeekRow) => string; hover: (words: string) => void; height?: number;
+export function WeekChart<R extends Week>({ rows, series, target, label, describe, hover, height = 150, pick, picked, max }: {
+  rows: R[]; series: Array<Series<R>>; target?: keyof R & string; label: string;
+  describe: (row: R) => string; hover: (words: string) => void; height?: number;
   /** Clicking a part of a bar (a week's Amber days, say) picks it */
-  pick?: (row: WeekRow, key: keyof WeekRow) => void;
+  pick?: (row: R, key: keyof R & string) => void;
   picked?: { week: string; key: string } | null;
+  /** The top of the scale, to share it with another chart */
+  max?: number;
 }) {
   const [ref, W] = useWidth(900);
   const H = height, L = 40, R = 12, T = 8, B = 24;
-  const value = (r: WeekRow, k: keyof WeekRow) => (typeof r[k] === "number" ? (r[k] as number) : 0);
+  const value = (r: R, k: keyof R) => (typeof r[k] === "number" ? (r[k] as number) : 0);
   const totals = rows.map((r) => Math.max(series.reduce((t, s) => t + value(r, s.key), 0), target ? value(r, target) : 0));
-  const ticks = niceTicks(0, Math.max(1, ...totals));
+  const ticks = niceTicks(0, Math.max(1, max ?? 0, ...totals));
   const hi = ticks.at(-1)!;
   const band = (W - L - R) / Math.max(rows.length, 1);
   const bar = Math.max(2, Math.min(22, band * 0.72));

@@ -1,7 +1,7 @@
 // Pieces the dashboard's charts share: each lift's colour and line, month labels along a time axis, the width a
 // chart is drawn at, and what this PC remembers between visits.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { liftsLogged } from "../engine/progress.ts";
+import { rankLifts } from "../engine/lifts.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
 
 /** Line patterns, so lifts are told apart without relying on colour */
@@ -13,7 +13,7 @@ const DASHES = ["", "7 4", "2 3", "10 3 2 3", "1 4", "6 2", "4 2 1 2", "12 4"];
  */
 export function useLiftLook(sessions: ProgressData["sessions"]): Map<string, { colour: string; dash: string }> {
   return useMemo(() => {
-    const all = liftsLogged(sessions).sort((a, b) => b.sessions - a.sessions || a.name.localeCompare(b.name));
+    const all = rankLifts(sessions);
     return new Map(all.map((l, i) => [l.exercise, { colour: `var(--series-${(i % 8) + 1})`, dash: DASHES[i % 8]! }]));
   }, [sessions]);
 }

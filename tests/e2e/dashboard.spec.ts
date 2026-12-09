@@ -109,7 +109,7 @@ test("strength: one switch for every chart, the lifts chosen remembered, and a c
   await expect(lifts.first().locator(".dash-crown")).toHaveCount(1);
   await expect(lifts.first()).toContainText("Block 1");
 
-  await page.getByRole("checkbox", { name: "Goblet squat" }).uncheck();
+  await page.getByRole("checkbox", { name: "Romanian deadlift" }).uncheck();
   await expect(lifts).toHaveCount(3);
   await page.reload();
   await expect(page.getByRole("radio", { name: "Heaviest set" })).toHaveAttribute("aria-checked", "true");
@@ -193,6 +193,46 @@ test("body and wellbeing, and the programme: bodyweight, weeks of check-ins and 
   await expect(blocks.last().locator(".dash-block-note.is-up").first()).toBeVisible();
   await blocks.first().click();
   await expect(page.getByRole("complementary", { name: "Details" })).toBeVisible();
+});
+
+test("balance and compare: kinds of movement, push against pull, and this block against another, then two people", async ({ page }) => {
+  await samDemo(page);
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await expect(page.getByRole("heading", { name: "Strength" })).toBeVisible();
+  await page.keyboard.press("6");
+  await expect(page.getByRole("heading", { name: "Kinds of movement, week by week" })).toBeVisible();
+  await expect(page.locator(".dash-shares li")).toHaveCount(8);
+  await expect(page.locator(".dash-ratio")).toContainText(/pull sets? for every push set/);
+  await page.getByRole("radio", { name: "Weight lifted" }).click();
+  await expect(page.locator(".dash-shares li").first()).toContainText(/kg/);
+
+  // This block against the one before it
+  await page.keyboard.press("7");
+  await page.getByLabel("When").selectOption("block");
+  const table = page.locator(".dash-compare-table");
+  await expect(table).toContainText("This period");
+  await expect(table).toContainText("The period before");
+  await expect(table.locator("tbody tr").first()).toContainText("Workouts");
+  await expect(table).toContainText("Deadlift, best estimated max");
+  const vs = page.getByRole("combobox", { name: /with$/ });
+  await vs.selectOption((await vs.locator("option", { hasText: "Block 4" }).getAttribute("value"))!);
+  await expect(table).toContainText("Block 4");
+  await expect(page).toHaveURL(/vs=block%3Ablock-4/);
+  await expect(page.locator(".dash-overlay-a")).toHaveCount(1);
+  await expect(page.locator(".dash-overlay-b")).toHaveCount(1);
+
+  // Another person, over the same dates
+  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("button", { name: /Change/ }).click();
+  await page.getByRole("button", { name: "Add person" }).click();
+  await page.getByLabel("Name").fill("Diane");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
+  await page.getByLabel("Who").selectOption({ label: "Sam (demo)" });
+  await page.keyboard.press("7");
+  await page.getByRole("combobox", { name: /with$/ }).selectOption({ label: "Diane" });
+  await expect(table).toContainText("Diane");
+  await expect(table.locator("tbody tr").first()).toContainText(/138\s*0/);
 });
 
 test.describe("on a tablet", () => {

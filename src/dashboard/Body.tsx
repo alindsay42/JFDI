@@ -159,7 +159,8 @@ function Bodyweight({ profile, data, range, today, open }: {
   // Out to the next goal when it's within reach of the chart
   const goals = (profile.bodyweight?.goals ?? []).filter((g) => inRange(g.by, { from: range.from, to: next ? next.goal.by : range.to }));
   const endDate = [range.to, ...goals.map((g) => g.by)].sort().at(-1)!;
-  const H = 300, L = 48, R = 120, T = 14, B = 28;
+  // Taller on a wide screen, so the cone and the weigh-ins have room
+  const H = Math.round(Math.min(460, Math.max(300, W * 0.24))), L = 48, R = 120, T = 14, B = 28;
   const t0 = t(range.from ?? pts[0]!.date), t1 = Math.max(t(endDate), t0 + 864e5);
   const band = view.band;
   // The cone, cut off where the chart ends
@@ -170,7 +171,8 @@ function Bodyweight({ profile, data, range, today, open }: {
     const date = new Date(t1).toISOString().slice(0, 10);
     return [a, { date, lo: a.lo + (b.lo - a.lo) * f, hi: a.hi + (b.hi - a.hi) * f }] as const;
   })() : null;
-  const values = [...pts.flatMap((p) => [p.kg, p.average]), ...goals.map((g) => g.kg)];
+  // The whole cone fits, as on the tablet
+  const values = [...pts.flatMap((p) => [p.kg, p.average]), ...goals.map((g) => g.kg), ...(cone ? cone.flatMap((c) => [c.lo, c.hi]) : [])];
   const ticks = niceTicks(Math.min(...values) - 0.5, Math.max(...values) + 0.5);
   const lo = ticks[0]!, hi = ticks.at(-1)!;
   const x = (d: string) => L + ((Math.min(t(d), t1) - t0) / (t1 - t0)) * (W - L - R);

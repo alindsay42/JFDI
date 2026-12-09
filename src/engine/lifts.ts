@@ -1,6 +1,7 @@
 // The sums behind the dashboard's Lifts view: one exercise's history, its best weight for each number of reps,
 // the weight lifted on it each session, and where each personal best happened.
 import { estimateOneRepMax } from "./estimate.ts";
+import { liftSeries, liftsLogged } from "./progress.ts";
 
 interface Set { kg?: number; reps?: number; done: boolean; rpe?: number; seconds?: number; metres?: number }
 /** What the Lifts view needs of a logged session */
@@ -91,4 +92,18 @@ export function newBests(points: Array<{ value: number }>): boolean[] {
     best = Math.max(best, p.value);
     return beat;
   });
+}
+
+/**
+ * The lifts done, the main ones first: done in the most sessions, then those with an estimated max (weight and
+ * reps) before those without (a carry, say), then the heaviest, so the big barbell lifts lead when everything's
+ * done equally often
+ */
+export function rankLifts(sessions: Parameters<typeof liftsLogged>[0]): Array<ReturnType<typeof liftsLogged>[number] & { heaviest: number; estimated: boolean }> {
+  return liftsLogged(sessions)
+    .map((l) => {
+      const pts = liftSeries(sessions, l.exercise);
+      return { ...l, heaviest: Math.max(0, ...pts.map((p) => p.heaviest)), estimated: pts.some((p) => p.e1rm !== null) };
+    })
+    .sort((a, b) => b.sessions - a.sessions || Number(b.estimated) - Number(a.estimated) || b.heaviest - a.heaviest || a.name.localeCompare(b.name));
 }
