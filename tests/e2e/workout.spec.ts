@@ -9,7 +9,7 @@ async function dianeOnBlock1(page: Page) {
   await page.goto("./");
   await page.getByRole("link", { name: "Restore a backup instead" }).click();
   await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
-  await page.getByRole("dialog").getByRole("button", { name: "Replace everything" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Restored");
   await page.getByRole("link", { name: "Back" }).click();
   await page.getByLabel("Name").fill("Diane");

@@ -14,7 +14,7 @@ async function start(page: Page, { withBlock1 = false } = {}) {
   if (withBlock1) {
     await page.getByRole("link", { name: "Restore a backup instead" }).click();
     await page.getByTestId("Choose a backup to restore").setInputFiles(block1Backup());
-    await page.getByRole("dialog").getByRole("button", { name: "Replace everything" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Restored");
     await page.getByRole("link", { name: "Back" }).click();
   }

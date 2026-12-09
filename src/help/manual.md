@@ -193,7 +193,12 @@ On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide scree
 Everything is kept on this device only, so back up now and then. The app reminds you if it's been a while.
 
 - **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage.
-- **Restore a backup:** replaces everything on this device with a backup. Use it to move to a new tablet.
+- **Restore a backup:** brings back what's in a backup file. Choose the file, then:
+  - **Add what's missing** keeps everything on this device and adds only what the backup has that this device doesn't, such as a person or sessions removed by mistake. Nothing already here changes.
+  - **Replace everything** makes this device match the backup exactly. It first lists what's on this device but not in the backup, which would be removed, and warns if the backup is older than what's here. Tick **I understand these will be removed** to go ahead.
+  - On a device with nothing on it yet, such as a new test copy, **Restore** simply brings everything in.
+- **Undo this restore:** every restore first keeps a copy of what was on this device. **Undo this restore** puts it back, and can itself be undone. It's on the device the restore was done on, and on a synced device the undo reaches the other devices too.
+- **Moving to a new tablet:** connect it to the home PC (see below) rather than restoring.
 - **Import from Rebuild Log:** brings in history from a Rebuild Log backup for the current person. Importing the same file again doesn't double anything up.
 
 ### Sync with the home PC

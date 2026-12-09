@@ -11,7 +11,7 @@ export const SYNCED_TABLES = ["profiles", "programmes", "sessions", "days", "wei
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
 /** Settings that belong to this device, not the household */
-const DEVICE_SETTINGS = new Set(["currentProfile", "seenVersion", "testCopyDemoLoaded", "lastBackupAt", "lastChangeAt"]);
+const DEVICE_SETTINGS = new Set(["currentProfile", "seenVersion", "testCopyDemoLoaded", "lastBackupAt", "lastChangeAt", "beforeRestore"]);
 
 type Row = Record<string, unknown>;
 type Key = string | [string, string];

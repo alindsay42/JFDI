@@ -51,9 +51,10 @@ test("back up on one tablet and restore on another", async ({ page, browser }) =
   await tablet.goto("./");
   await tablet.getByRole("link", { name: "Restore a backup instead" }).click();
   await tablet.getByTestId("Choose a backup to restore").setInputFiles(file);
-  const dialog = tablet.getByRole("dialog", { name: "Replace everything with this backup?" });
+  const dialog = tablet.getByRole("dialog", { name: "Restore this backup?" });
   await expect(dialog).toContainText("2 people (Andrew, Diane) and 26 sessions");
-  await dialog.getByRole("button", { name: "Replace everything" }).click();
+  await expect(dialog).toContainText("nothing will be lost");
+  await dialog.getByRole("button", { name: "Restore", exact: true }).click();
   await expect(tablet.getByRole("status")).toContainText("Restored the backup");
 
   await tablet.getByRole("link", { name: "Back" }).click();
@@ -61,6 +62,73 @@ test("back up on one tablet and restore on another", async ({ page, browser }) =
   await tablet.getByRole("link", { name: "Progress" }).click();
   await expect(tablet.getByText("26 sessions, 54 days")).toBeVisible();
   await other.close();
+});
+
+async function saveBackup(page: Page): Promise<string> {
+  await page.goto("./#/data");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save a backup" }).click()]);
+  return (await download.path())!;
+}
+
+async function people(page: Page): Promise<string[]> {
+  await page.goto("./#/who");
+  await page.locator(".who").waitFor();
+  const names: string[] = [];
+  for (const n of ["Andrew", "Diane"]) if (await page.getByRole("button", { name: n, exact: true }).count()) names.push(n);
+  return names;
+}
+
+test("restoring onto a device with data adds what's missing, replaces only once ticked, and can be undone", async ({ page }) => {
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await page.getByRole("link", { name: "Backup" }).click();
+  await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await expect(page.getByRole("status")).toContainText("26 new sessions");
+  const andrewOnly = await saveBackup(page);
+  await addPerson(page, "Diane", "Purple");
+  const both = await saveBackup(page);
+
+  // Diane removed by mistake: adding what's missing brings her back and touches nothing else
+  await page.goto("./#/history");
+  await page.getByRole("button", { name: "Remove Diane" }).click();
+  await page.getByRole("dialog", { name: "Remove Diane?" }).getByRole("button", { name: "Remove Diane" }).click();
+  expect(await people(page)).toEqual(["Andrew"]);
+  await page.goto("./#/data");
+  await page.getByTestId("Choose a backup to restore").setInputFiles(both);
+  const choose = page.getByRole("dialog", { name: "Restore this backup?" });
+  await expect(choose).toContainText("keeps everything on this device and adds 1 person");
+  await choose.getByRole("button", { name: "Add what's missing" }).click();
+  await expect(page.getByRole("status")).toContainText("Added 1 person from the backup");
+  await expect(page.getByText(/Last restore: .* added what was missing/)).toBeVisible();
+  expect(await people(page)).toEqual(["Andrew", "Diane"]);
+
+  // An older backup: nothing to add, and replacing waits until the loss is acknowledged
+  await page.goto("./#/data");
+  await page.getByTestId("Choose a backup to restore").setInputFiles(andrewOnly);
+  await expect(choose).toContainText("adds nothing, because everything in this backup is already here");
+  await choose.getByRole("button", { name: "Replace everything…" }).click();
+  const replace = page.getByRole("dialog", { name: "Replace everything on this device?" });
+  await expect(replace).toContainText("they'd be removed: 1 person");
+  await expect(replace).toContainText("People: Diane.");
+  const go = replace.getByRole("button", { name: "Replace everything" });
+  await expect(go).toBeDisabled();
+  await replace.getByLabel("I understand these will be removed").check();
+  await go.click();
+  await expect(page.getByRole("status")).toContainText("Replaced everything with the backup");
+  expect(await people(page)).toEqual(["Andrew"]);
+
+  // Undo puts Diane back; undoing the undo takes her away again
+  await page.goto("./#/data");
+  await page.getByRole("button", { name: "Undo this restore" }).click();
+  await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
+  await expect(page.getByRole("status")).toContainText("Put everything back as it was before the restore");
+  expect(await people(page)).toEqual(["Andrew", "Diane"]);
+  await page.goto("./#/data");
+  await expect(page.getByText(/Last restore: .* undid the restore of/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo this restore" }).click();
+  await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
+  await expect(page.getByRole("status")).toContainText("Put everything back");
+  expect(await people(page)).toEqual(["Andrew"]);
 });
 
 test("files that aren't the right kind are explained", async ({ page }) => {
