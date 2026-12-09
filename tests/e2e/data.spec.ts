@@ -316,6 +316,34 @@ test.describe("on a tablet", () => {
     await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
   });
 
+  test("a picture shows instead of the initial, and can be removed", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await page.goto("./#/settings");
+    const badge = page.locator(".you-bar .person-initial");
+    await expect(badge).toHaveText("A");
+    await page.getByTestId("Choose a picture").setInputFiles("tests/fixtures/photo.jpg");
+    await expect(page.locator(".you-bar img.person-photo")).toBeVisible();
+    const photo = (await page.locator(".you-bar img.person-photo").getAttribute("src"))!;
+    expect(photo).toMatch(/^data:image\/(webp|jpeg);base64,/);
+    expect(photo.length).toBeLessThan(60_000);
+    expect(await page.locator(".you-bar img.person-photo").evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([256, 256]);
+    await expect(page.getByRole("button", { name: "Change picture" })).toBeVisible();
+
+    // On Who's training too
+    await page.goto("./#/who");
+    await expect(page.locator(".who img.person-photo")).toHaveCount(1);
+
+    await page.goto("./#/settings");
+    await page.getByRole("button", { name: "Remove picture" }).click();
+    await expect(badge).toHaveText("A");
+    await expect(page.locator("img.person-photo")).toHaveCount(0);
+
+    // Something that isn't a picture is explained
+    await page.getByTestId("Choose a picture").setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
+    await expect(page.getByRole("alert")).toContainText("couldn't be read as a picture");
+  });
+
   test("changing a gym's kit says who else it affects", async ({ page }) => {
     await page.goto("./");
     await addPerson(page, "Andrew", "Blue");

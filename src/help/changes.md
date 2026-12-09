@@ -6,6 +6,8 @@ The newest version is first. The version you're running is at the bottom of ever
 
 - **A Settings tab** (the cog) replaces Backup. It gathers everything that isn't training: you, this device, the household, and about.
 - **Change your name and colour** in Settings. A new colour shows straight away and on the other synced devices, and each colour says who else has it.
+- **Add a picture** in Settings. It shows at the top of the screen and on Who's training instead of your initial, ringed in your colour. Without one, the initial stays.
+- **Light or dark** has moved from the bottom of every screen to Settings, under This device.
 - **Household changes are made on the home PC:** removing a person, restoring a backup and importing history. They change things for everyone, so a tablet or phone leaves them to the PC. A brand-new, empty tablet can still restore.
 - **Gyms:** you can still add a gym and change its kit on the tablet. If someone else trains there, it now says so, as their targets change too. Removing a gym is on the PC.
 

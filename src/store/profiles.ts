@@ -74,6 +74,15 @@ export async function setProfileName(db: JfdiDatabase, id: string, name: string,
   });
 }
 
+/** Sets a person's picture (a data URL from shrinkPhoto), or takes it away with null. */
+export async function setProfilePhoto(db: JfdiDatabase, id: string, photo: string | null, now = new Date()): Promise<void> {
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    // Dexie removes a field set to undefined
+    await db.profiles.update(id, { photo: photo ?? undefined, updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
 const CURRENT = "currentProfile";
 
 export async function getCurrentProfileId(db: JfdiDatabase): Promise<string | null> {

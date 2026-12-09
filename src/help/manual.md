@@ -8,7 +8,7 @@ Everyone in the household has their own name and colour. The colour frames every
 
 - **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
-- **Change your name or colour:** in **Settings**. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
+- **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour; it's cropped to a square from the middle and kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
 - **Remove someone:** on the home PC, in **Settings**, under **People**. This deletes their history, so back up first.
 
 ## Building a programme
@@ -195,7 +195,7 @@ On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide scree
 
 The **Settings** tab (the cog) has everything that isn't training, in four groups:
 
-- **You:** your name and colour. These only change things for you.
+- **You:** your name, picture and colour. These only change things for you.
 - **This device:** light or dark, sync with the home PC, and saving a backup.
 - **Household:** gyms and your own exercises. On the home PC, also the people, restoring a backup and importing history: these change things for everyone, so on a tablet or phone they're left to the PC. A brand-new, empty tablet can still restore.
 - **About:** help, what's new and the version.
@@ -226,7 +226,7 @@ Keeps the tablet, phone and the PC's browser in step through a small sync progra
 
 ## Light or dark
 
-At the bottom of every screen, or in **Settings**, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.
+In **Settings**, under **This device**, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.
 
 ## Updates and working offline
 

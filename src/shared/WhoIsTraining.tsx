@@ -7,6 +7,7 @@ import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profi
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
 import { youStyle } from "./style.ts";
+import { PersonBadge } from "./PersonBadge.tsx";
 import { Swatches } from "./Swatches.tsx";
 import { Version } from "./Version.tsx";
 
@@ -42,7 +43,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
                 aria-current={p.id === currentId ? "true" : undefined}
                 onClick={() => void choose(p.id)}
               >
-                <span className="person-initial" aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>
+                <PersonBadge profile={p} />
                 <span className="person-name">{p.name}</span>
               </button>
             </li>

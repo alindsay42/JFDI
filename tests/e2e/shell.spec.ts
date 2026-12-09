@@ -113,8 +113,8 @@ test("what's new: from the bottom of any screen, and Today says what changed aft
   await expect(note).toHaveCount(0);
 });
 
-test("light or dark: chosen at the foot of any screen, kept on this device, or matching the device", async ({ page }) => {
-  await page.goto("./");
+test("light or dark: chosen in Settings, kept on this device, or matching the device", async ({ page }) => {
+  await page.goto("./#/settings");
   const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const bar = () => page.locator('meta[name="theme-color"]').getAttribute("content");
   const looks = page.getByRole("group", { name: "Appearance" });

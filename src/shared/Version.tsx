@@ -9,7 +9,7 @@ export const APP = { version: __APP_VERSION__, commit: __APP_COMMIT__ };
 
 const LOOKS: Array<[Appearance, string]> = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]];
 
-/** Light, dark, or whatever the device is set to. Shown at the bottom of every screen. */
+/** Light, dark, or whatever the device is set to. In Settings, under This device. */
 export function AppearancePicker() {
   const [look, setLook] = useState(getAppearance);
   return (
@@ -26,7 +26,6 @@ export function Version() {
   return (
     <footer className="version">
       <SyncLine />
-      <AppearancePicker />
       <p><a href="#/help">Help</a> · <a href="#/whats-new">What's new</a> · Version {APP.version} ({APP.commit})</p>
     </footer>
   );

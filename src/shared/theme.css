@@ -79,6 +79,8 @@ a { color: inherit; }
 .settings-group:first-of-type { margin-top: 8px; }
 .settings-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .card > .appearance, .card > .people-list { margin-top: 12px; }
+.photo-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.photo-row .person-initial { width: 72px; height: 72px; font-size: 1.8rem; }
 .settings-pc-note { color: var(--muted); }
 .people-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .people-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -146,6 +148,7 @@ a { color: inherit; }
   font-weight: 800;
   font-size: 1.5rem;
 }
+.person-photo { object-fit: cover; padding: 0; border: 3px solid var(--you); box-sizing: border-box; background: var(--surface); }
 .person-name { font-size: 1.3rem; font-weight: 700; }
 .person-add { border-style: dashed; border-top: 2px dashed var(--line); }
 .person-add .person-initial { background: transparent; color: var(--muted); border: 2px dashed var(--line); }

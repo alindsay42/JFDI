@@ -23,6 +23,7 @@ The example log is **made up** to show the format: an illustrative first week on
 | --- | --- | --- |
 | `id`, `name` | yes | `name` is what the profile switcher shows, such as "Diane" |
 | `colour` | yes | Shown on every Train screen, so nobody logs into the wrong profile on the shared tablet (PF-3) |
+| `photo` | no | A small square picture as a data URL (WebP, JPEG or PNG, at most 200,000 characters), shown instead of the initial. Made on the device from a chosen photo, cropped to the middle and shrunk to about 256 pixels |
 | `display` | no | `weightUnits` (`kg` or `kg-and-lb`) and `theme` (`device`, `light`, `dark`). Everything is stored in kg |
 | `unavailableEquipment` | no | Household equipment this person can't use. Diane's lists `bar-ssb` |
 | `excludedExercises` | no | Library exercises this person doesn't want offered, for any reason |

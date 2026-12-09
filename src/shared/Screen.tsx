@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { setFrame } from "./appearance.ts";
 import { youStyle } from "./style.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
+import { PersonBadge } from "./PersonBadge.tsx";
 import { Version } from "./Version.tsx";
 
 const TABS: Array<{ route: Route; label: string }> = [
@@ -34,7 +35,7 @@ export function Screen({ profile, route, children }: { profile: JFDIProfile; rou
     <div className="screen you" style={youStyle(profile.colour)}>
       <header className="you-bar">
         <button type="button" className="you-name" onClick={() => go("who")} aria-label={`${profile.name}. Change person`}>
-          <span className="person-initial" aria-hidden="true">{profile.name.slice(0, 1).toUpperCase()}</span>
+          <PersonBadge profile={profile} />
           {profile.name}
           <span className="you-switch" aria-hidden="true">Change</span>
         </button>

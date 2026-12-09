@@ -4,14 +4,16 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { db } from "../store/db.ts";
-import { deleteProfile, setProfileColour, setProfileName } from "../store/profiles.ts";
+import { deleteProfile, setProfileColour, setProfileName, setProfilePhoto } from "../store/profiles.ts";
 import { SyncCard } from "../sync/SyncCard.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { BackupSection, ImportSection, RestoreSection, saveBackupFile } from "./Data.tsx";
 import { usePC } from "./device.ts";
 import { go } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
-import { cssVar } from "./style.ts";
+import { cssVar, youStyle } from "./style.ts";
+import { PersonBadge } from "./PersonBadge.tsx";
+import { shrinkPhoto } from "./photo.ts";
 import { Swatches } from "./Swatches.tsx";
 import { APP, AppearancePicker } from "./Version.tsx";
 
@@ -31,6 +33,7 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
         <>
           <h2 className="settings-group">You</h2>
           <PersonName profile={profile} />
+          <PersonPhoto profile={profile} />
           <PersonColour profile={profile} />
         </>
       )}
@@ -38,7 +41,7 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
       <h2 className="settings-group">This device</h2>
       <section className="card" aria-labelledby="look-heading">
         <h3 id="look-heading">Light or dark</h3>
-        <p className="hint">For this device. It's at the bottom of every screen too.</p>
+        <p className="hint">For this device only, so a phone and a tablet can differ.</p>
         <AppearancePicker />
       </section>
       <SyncCard saveBackup={saveBackupFile} />
@@ -103,6 +106,35 @@ function PersonName({ profile }: { profile: JFDIProfile }) {
       </div>
       {saved && <p className="hint" role="status">Renamed. Everything logged stays with you.</p>}
     </form>
+  );
+}
+
+function PersonPhoto({ profile }: { profile: JFDIProfile }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState("");
+  return (
+    <section className="card" aria-labelledby="photo-heading">
+      <h3 id="photo-heading">Picture</h3>
+      <p className="hint">Shown at the top of the screen instead of your initial. It's cropped to a square from the middle.</p>
+      <div className="photo-row">
+        <span style={youStyle(profile.colour)} className="you"><PersonBadge profile={profile} /></span>
+        <button type="button" className="btn" onClick={() => input.current?.click()}>{profile.photo ? "Change picture" : "Choose a picture"}</button>
+        {profile.photo && (
+          <button type="button" className="btn btn-quiet" onClick={() => void setProfilePhoto(db, profile.id, null)}>Remove picture</button>
+        )}
+        <input ref={input} type="file" accept="image/*" hidden data-testid="Choose a picture"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file) return;
+            setProblem("");
+            shrinkPhoto(file)
+              .then((photo) => setProfilePhoto(db, profile.id, photo))
+              .catch(() => setProblem("That file couldn't be read as a picture. Try a photo saved as JPEG or PNG."));
+          }} />
+      </div>
+      {problem && <p className="problems" role="alert">{problem}</p>}
+    </section>
   );
 }
 
