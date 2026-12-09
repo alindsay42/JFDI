@@ -140,7 +140,7 @@ async function onDevice(page: Page) {
       const r = idb.transaction(store).objectStore(store).getAll();
       r.onsuccess = () => ok(r.result as Record<string, unknown>[]);
     });
-    const [profiles, sessions, days, weighIns] = await Promise.all(["profiles", "sessions", "days", "weighIns"].map(all));
+    const [profiles, sessions, days, weighIns] = await Promise.all([all("profiles"), all("sessions"), all("days"), all("weighIns")]);
     idb.close();
     return {
       people: profiles.map((p) => `${p.name} ${p.colour}`).sort(),
