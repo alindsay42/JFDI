@@ -4,6 +4,7 @@ import type { JFDITrainingLog } from "../formats/generated/log.ts";
 import { convertRebuildLog } from "../formats/rebuild-log.js";
 import { upgradeBackup } from "../formats/upgrade.js";
 import { validateBackup, validateLog } from "../formats/validate.js";
+import { combine, type Counts } from "../engine/restore.ts";
 import { markChanged, type DayRecord, type JfdiDatabase, type SessionRecord, type WeighInRecord } from "./db.ts";
 import { getOwnExercises, loadOwnExercises } from "./exercises.ts";
 import { getGyms } from "./gyms.ts";
@@ -81,8 +82,11 @@ export function parseBackup(text: string): JFDIBackup {
   return upgraded as JFDIBackup;
 }
 
-/** Replaces everything on this device with the backup. All or nothing. */
-export async function restoreBackup(db: JfdiDatabase, backup: JFDIBackup): Promise<void> {
+/**
+ * Replaces everything on this device with the backup. All or nothing. `backedUp` (the default) records that
+ * the device now matches a backup file, so the "time for a backup" reminder resets.
+ */
+export async function restoreBackup(db: JfdiDatabase, backup: JFDIBackup, { backedUp = true } = {}): Promise<void> {
   await db.transaction("rw", [db.profiles, db.programmes, db.sessions, db.days, db.weighIns, db.settings], async () => {
     await Promise.all([db.profiles.clear(), db.programmes.clear(), db.sessions.clear(), db.days.clear(), db.weighIns.clear()]);
     await db.programmes.bulkAdd(backup.programmes);
@@ -102,13 +106,52 @@ export async function restoreBackup(db: JfdiDatabase, backup: JFDIBackup): Promi
     if (typeof current === "string" && !backup.profiles.some((p) => p.id === current)) {
       await db.settings.put({ key: "currentProfile", value: null });
     }
-    // The backup matches the device exactly, so nothing is waiting to be backed up.
     const stamp = new Date().toISOString();
     await db.settings.put({ key: "lastChangeAt", value: stamp });
-    await db.settings.put({ key: "lastBackupAt", value: stamp });
+    // The backup matches the device exactly, so nothing is waiting to be backed up.
+    if (backedUp) await db.settings.put({ key: "lastBackupAt", value: stamp });
   });
   await loadOwnExercises(db);
   await syncBundledProgrammes(db);
+}
+
+/** How a restore treats what's already on the device. "undo" puts back what was there before the last restore. */
+export type RestoreKind = "add" | "replace" | "undo";
+
+/** What was on this device just before the last restore, kept on this device only so the restore can be undone. */
+export interface BeforeRestore {
+  at: string;
+  kind: RestoreKind;
+  /** When the backup that was restored was made (for an undo, when the restore it undid happened) */
+  from: string;
+  backup: JFDIBackup;
+}
+
+export const BEFORE_RESTORE = "beforeRestore";
+
+/**
+ * Restores a backup, first keeping a copy of everything on this device so it can be undone.
+ * "add" keeps everything here and adds what the backup has that this device doesn't; "replace" makes this
+ * device match the backup exactly.
+ */
+export async function restoreSafely(
+  db: JfdiDatabase, file: JFDIBackup, kind: "add" | "replace", app: { version: string; commit?: string }, now = new Date(),
+): Promise<Counts | null> {
+  const here = await buildBackup(db, app, now);
+  const combined = kind === "add" ? combine(here, file) : null;
+  const before: BeforeRestore = { at: now.toISOString(), kind, from: file.exportedAt, backup: here };
+  await db.settings.put({ key: BEFORE_RESTORE, value: before });
+  await restoreBackup(db, combined ? combined.result : file, { backedUp: kind === "replace" });
+  return combined ? combined.added : null;
+}
+
+/** Puts back everything as it was before the last restore. It can itself be undone, which redoes the restore. */
+export async function undoRestore(db: JfdiDatabase, app: { version: string; commit?: string }, now = new Date()): Promise<void> {
+  const before = (await db.settings.get(BEFORE_RESTORE))?.value as BeforeRestore | undefined;
+  if (!before) throw new BackupError("There's no restore to undo.");
+  const here = await buildBackup(db, app, now);
+  await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "undo", from: before.at, backup: here } satisfies BeforeRestore });
+  await restoreBackup(db, before.backup, { backedUp: false });
 }
 
 export interface ImportSummary {

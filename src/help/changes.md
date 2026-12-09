@@ -2,6 +2,11 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.27.0 · 9 December 2026
+
+- **Restoring a backup can't wipe things by accident.** It now offers **Add what's missing**, which keeps everything on the device and only adds what the backup has that's not here. **Replace everything** is still there, but first lists exactly what it would remove, warns if the backup is older, and waits for you to tick that you understand.
+- **Every restore can be undone.** The app keeps a copy of what was there before, and **Undo this restore** puts it back.
+
 ## 0.26.0 · 8 December 2026
 
 - **Balance and Compare finish the PC dashboard.** Balance shows how your training splits between squat, hinge, push, pull and the rest, week by week and over the period, with pull against push and how long sessions take. Compare sets you beside another person, or this period beside another (the one before, a year before, or any block), on the same scales.

@@ -2,12 +2,14 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useRef, useState, type ReactNode } from "react";
 import type { JFDIBackup } from "../formats/generated/backup.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
+import { anything, combine, isEmpty, loss, sessionCount, type Counts } from "../engine/restore.ts";
 import {
-  BackupError, backupFileName, buildBackup, importRebuildLog, parseBackup, recordBackup, restoreBackup, type ImportSummary,
+  BEFORE_RESTORE, BackupError, backupFileName, buildBackup, importRebuildLog, parseBackup, recordBackup, restoreSafely, undoRestore,
+  type BeforeRestore, type ImportSummary, type RestoreKind,
 } from "../store/backup.ts";
 import { db } from "../store/db.ts";
 import { Confirm } from "./Confirm.tsx";
-import { formatDateTime, plural } from "./format.ts";
+import { formatDateTime, formatShortDate, plural } from "./format.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
 import { APP } from "./Version.tsx";
 import { SyncCard, useSyncStatus } from "../sync/SyncCard.tsx";
@@ -120,47 +122,169 @@ function BackupSection() {
   );
 }
 
+/** "3 sessions, 2 check-ins and 1 weigh-in" */
+function countsText(c: Counts): string {
+  const parts = [
+    c.people && plural(c.people, "person", "people"),
+    c.programmes && plural(c.programmes, "programme"),
+    c.sessions && plural(c.sessions, "session"),
+    c.days && plural(c.days, "day", "days") + " of check-ins and walks",
+    c.weighIns && plural(c.weighIns, "weigh-in"),
+    c.exercises && plural(c.exercises, "own exercise"),
+    c.gyms && plural(c.gyms, "gym"),
+  ].filter(Boolean) as string[];
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "nothing";
+}
+
+const KIND_DONE: Record<RestoreKind, string> = {
+  add: "added what was missing from the backup of",
+  replace: "replaced everything with the backup of",
+  undo: "undid the restore of",
+};
+
+type Step = { file: JFDIBackup; here: JFDIBackup; stage: "choose" | "replace" };
+
 function RestoreSection() {
   const syncing = !!useSyncStatus()?.config;
-  const [pending, setPending] = useState<JFDIBackup | null>(null);
+  const before = useLiveQuery(async () => (await db.settings.get(BEFORE_RESTORE))?.value as BeforeRestore | undefined);
+  const [step, setStep] = useState<Step | null>(null);
+  const [understood, setUnderstood] = useState(false);
+  const [undoing, setUndoing] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const sessions = pending?.logs.reduce((n, l) => n + l.sessions.length, 0) ?? 0;
+
+  const empty = step ? isEmpty(step.here) : false;
+  const added = step ? combine(step.here, step.file).added : null;
+  const lost = step ? loss(step.here, step.file) : null;
+  const losing = !!lost && anything(lost.removed);
+  const fileSummary = step && (
+    <p>
+      The backup from <strong>{formatDateTime(step.file.exportedAt)}</strong> has {plural(step.file.profiles.length, "person", "people")}
+      {step.file.profiles.length > 0 && ` (${step.file.profiles.map((p) => p.name).join(", ")})`} and {plural(sessionCount(step.file), "session")}.
+    </p>
+  );
+
+  function run(kind: "add" | "replace") {
+    const s = step!;
+    setStep(null);
+    restoreSafely(db, s.file, kind, APP)
+      .then((got) => setOutcome({
+        kind: "ok",
+        text: kind === "add"
+          ? got && anything(got) ? `Added ${countsText(got)} from the backup of ${formatDateTime(s.file.exportedAt)}. Nothing else changed.`
+            : `Everything in the backup of ${formatDateTime(s.file.exportedAt)} was already here, so nothing changed.`
+          : isEmpty(s.here) ? `Restored the backup from ${formatDateTime(s.file.exportedAt)}.`
+            : `Replaced everything with the backup of ${formatDateTime(s.file.exportedAt)}.`,
+      }))
+      .catch((err) => setOutcome(failure(err)));
+  }
+
   return (
     <section className="card" aria-labelledby="restore-heading">
       <h2 id="restore-heading">Restore a backup</h2>
-      <p>Replaces everything on this device with a J.F.D.I. backup file. Use it to move to a new tablet, or to go back to an earlier backup.</p>
+      <p>Brings back what's in a J.F.D.I. backup file. You choose whether to add what's missing from this device, or replace everything. Either way, it can be undone.</p>
+      <p className="hint">To move to a new tablet, connect it to the home PC instead.</p>
       <div className="actions actions-start">
         <FileButton
           label="Choose a backup to restore"
           onFile={(text) => {
             setOutcome(null);
-            try { setPending(parseBackup(text)); } catch (err) { setOutcome(failure(err)); }
+            setUnderstood(false);
+            try {
+              const file = parseBackup(text);
+              void buildBackup(db, APP).then((here) => setStep({ file, here, stage: "choose" }));
+            } catch (err) { setOutcome(failure(err)); }
           }}
         />
       </div>
       <Result outcome={outcome} />
+      {before && (
+        <div className="restore-undo">
+          <p>Last restore: on {formatDateTime(before.at)}, {KIND_DONE[before.kind]} {formatDateTime(before.from)}.</p>
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => setUndoing(true)}>Undo this restore</button>
+        </div>
+      )}
+
+      {/* An empty device, such as a new test copy: nothing to lose, so it simply restores */}
       <Confirm
-        open={pending !== null}
-        title="Replace everything with this backup?"
+        open={step?.stage === "choose" && empty}
+        title="Restore this backup?"
+        confirmLabel="Restore"
+        onCancel={() => setStep(null)}
+        onConfirm={() => run("replace")}
+      >
+        {fileSummary}
+        <p>This device has nothing on it yet, so nothing will be lost.</p>
+      </Confirm>
+
+      <Confirm
+        open={step?.stage === "choose" && !empty}
+        title="Restore this backup?"
+        confirmLabel="Add what's missing"
+        onCancel={() => setStep(null)}
+        onConfirm={() => run("add")}
+        other={{ label: "Replace everything…", onClick: () => setStep({ ...step!, stage: "replace" }) }}
+      >
+        {fileSummary}
+        <p>
+          <strong>Add what's missing</strong> keeps everything on this device and adds{" "}
+          {added && anything(added) ? countsText(added) : "nothing, because everything in this backup is already here"}.
+        </p>
+        <p><strong>Replace everything</strong> makes this device match the backup exactly. You'll see what it would remove first.</p>
+      </Confirm>
+
+      <Confirm
+        open={step?.stage === "replace"}
+        title="Replace everything on this device?"
         confirmLabel="Replace everything"
         danger
-        onCancel={() => setPending(null)}
+        confirmDisabled={losing && !understood}
+        onCancel={() => setStep(null)}
+        onConfirm={() => run("replace")}
+      >
+        {fileSummary}
+        {(lost?.older || losing) && (
+          <div className="restore-warning">
+            {lost?.older && (
+              <p>
+                <strong>This backup is older than what's on this device.</strong> The newest session here is {formatShortDate(lost.older.here)};
+                {lost.older.file ? ` the backup's newest is ${formatShortDate(lost.older.file)}.` : " the backup has no sessions."}
+              </p>
+            )}
+            {losing && (
+              <p>
+                <strong>These are on this device but not in the backup, so they'd be removed: {countsText(lost!.removed)}.</strong>
+                {lost!.people.length > 0 && ` People: ${lost!.people.join(", ")}.`}
+                {lost!.programmes.length > 0 && ` Programmes: ${lost!.programmes.join(", ")}.`}
+              </p>
+            )}
+            {losing && syncing && <p><strong>This device syncs with the home PC, so they'd be removed from every synced device.</strong></p>}
+          </div>
+        )}
+        {losing ? (
+          <label className="check">
+            <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+            <span>I understand these will be removed</span>
+          </label>
+        ) : (
+          <p>Nothing on this device is missing from the backup, so nothing would be removed. Anything changed since the backup goes back to how it was then.</p>
+        )}
+        <p className="hint">You can undo this afterwards on this device.</p>
+      </Confirm>
+
+      <Confirm
+        open={undoing}
+        title="Undo the last restore?"
+        confirmLabel="Undo the restore"
+        onCancel={() => setUndoing(false)}
         onConfirm={() => {
-          const b = pending!;
-          setPending(null);
-          restoreBackup(db, b)
-            .then(() => setOutcome({ kind: "ok", text: `Restored the backup from ${formatDateTime(b.exportedAt)}.` }))
+          setUndoing(false);
+          undoRestore(db, APP)
+            .then(() => setOutcome({ kind: "ok", text: "Put everything back as it was before the restore. You can undo this too." }))
             .catch((err) => setOutcome(failure(err)));
         }}
       >
-        {pending && syncing && <p><strong>This device syncs with the home PC, so the backup replaces everything on every synced device.</strong></p>}
-        {pending && (
-          <p>
-            The backup from <strong>{formatDateTime(pending.exportedAt)}</strong> has {plural(pending.profiles.length, "person", "people")}
-            {pending.profiles.length > 0 && ` (${pending.profiles.map((p) => p.name).join(", ")})`} and {plural(sessions, "session")}.
-            Everything on this device now will be replaced.
-          </p>
-        )}
+        {before && <p>This puts everything back as it was on {formatDateTime(before.at)}, just before the restore.</p>}
+        <p>Anything changed on this device since then goes back too.{syncing && " The change reaches every synced device."}</p>
       </Confirm>
     </section>
   );
