@@ -59,7 +59,7 @@ function SessionList({ profileId, choose }: { profileId: string; choose: (date: 
     <section className="card" aria-labelledby="history-heading">
       <h2 id="history-heading">All sessions</h2>
       {sessions.length === 0 && counts.days === 0 && counts.weighIns === 0 ? (
-        <p className="hint">Nothing logged yet. Sessions you log, or import from Rebuild Log on the Backup tab, show here.</p>
+        <p className="hint">Nothing logged yet. Sessions you log show here. History from Rebuild Log can be imported on the home PC, in Settings.</p>
       ) : (
         <>
           <p>{plural(sessions.length, "session")}, {plural(counts.days, "day")} with a check-in or walk, {plural(counts.weighIns, "weigh-in")}.</p>

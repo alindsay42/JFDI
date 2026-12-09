@@ -628,7 +628,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .lift-summary { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 4px; color: var(--muted); }
 .lift-summary strong { color: var(--text); font-size: 1.3rem; margin-right: 4px; }
 .goal-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; margin-top: 12px; }
-.goal-form input[type="date"] { min-height: 44px; padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); }
+.goal-form input[type="date"] { min-height: var(--tap); padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); }
 .lift-table { margin-top: 12px; }
 .lift-table summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .lift-table td, .lift-table th { text-align: left; }
@@ -815,8 +815,10 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   .you-bar .tabs { order: 2; }
 }
 
-/* Breathing room, everywhere: a field, list, row of controls or other block that follows a paragraph gets a
-   gap above it, so a label such as "PC address" doesn't sit on the text before it */
-:where(.card, .page, form, section) > :is(p, .hint) + :is(div, fieldset, label, ul, ol, form, table, details, .field) { margin-top: var(--gap); }
-/* and a labelled field after anything but a heading, such as a gym's name under the gym buttons */
-:where(.card, form, section) > :not(h2, h3, legend) + :is(.field, .goal-form, fieldset) { margin-top: var(--gap); }
+/* Vertical rhythm, everywhere: inside a card, every block after the first has a gap above it, a sub-heading a
+   little more, and the block straight after a heading sits close under it. Paragraphs that follow each other
+   keep their own closer spacing. Outside cards, a field, list or row of controls after a paragraph gets a gap. */
+:where(.page) .card > * + * { margin-top: var(--gap); }
+:where(.page) .card > * + :is(h3, h4, :has(> :is(h3, h4):first-child)) { margin-top: calc(var(--gap) * 1.5); }
+:where(.page) .card > :is(h2, h3, h4) + * { margin-top: 0; }
+:where(.page, form, section) > :is(p, .hint) + :is(div, fieldset, label, ul, ol, form, table, details, .field) { margin-top: var(--gap); }
