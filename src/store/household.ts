@@ -17,6 +17,10 @@ export const library: JFDIExerciseLibrary = { ...bundledLibrary, exercises: [...
 export function setOwnExercises(own: Exercise[]): void {
   library.exercises = [...bundledLibrary.exercises, ...own] as JFDIExerciseLibrary["exercises"];
 }
+/** What a bar of a type usually weighs, from the household equipment list that comes with the app */
+export const typicalBarKg = (barType: string): number =>
+  equipment.items.find((i) => i.kind === "bar" && i.barType === barType)?.kg ?? 20;
+
 export const BUNDLED_PROGRAMMES: JFDIProgrammeFile[] = [];
 
 /**

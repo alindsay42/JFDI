@@ -7,6 +7,10 @@ import { go, href } from "../shared/route.ts";
 import { deleteProgramme } from "../store/build.ts";
 import { assignProgramme, localDate, ProfileError, setStartingLoads, stopProgramme } from "../store/programmes.ts";
 import { db } from "../store/db.ts";
+import { getGyms } from "../store/gyms.ts";
+import { missingBars } from "../engine/bars.ts";
+import { AddBar, barName } from "../shared/AddBar.tsx";
+import { useLiveQuery } from "dexie-react-hooks";
 import { Frame } from "./Frame.tsx";
 import {
   addDay, amberChoices, copyWeek, MAX_DAYS, MAX_WEEKS, moveDay, removeDay, setAmber, setCheck48h, setCheckStyle, setDay,
@@ -96,9 +100,16 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
   const plan = p.plan;
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  // Bars this programme's lifts use that home doesn't have: targets would rest on a guessed weight
+  const home = useLiveQuery(async () => (await getGyms(db))[0]);
+  const missing = home ? missingBars([p], home.kit) : [];
 
   return (
     <>
+      {home && missing.map((m) => (
+        <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
+          lead={<><strong>This programme uses a {barName(m.barType).toLowerCase()}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
+      ))}
       <section className="card" aria-labelledby="plan-heading">
         <h2 id="plan-heading">Plan</h2>
         <label className="field field-narrow">

@@ -46,6 +46,16 @@ export async function saveGym(db: JfdiDatabase, id: string, next: JFDIHouseholdE
   });
 }
 
+/** Adds a bar of a type to a gym, such as a junior bar a programme uses. */
+export async function addBar(db: JfdiDatabase, gymId: string, bar: { name: string; barType: string; kg: number }, now = new Date()): Promise<void> {
+  const gym = (await getGyms(db)).find((g) => g.id === gymId);
+  if (!gym) throw new Error("That gym isn't here any more");
+  const ids = gym.kit.items.map((i) => i.id);
+  const id = slug(`bar-${bar.barType}`, ids);
+  const item = { id, name: bar.name, kind: "bar", barType: bar.barType, kg: bar.kg } as JFDIHouseholdEquipment["items"][number];
+  await saveGym(db, gymId, { ...gym.kit, items: [...gym.kit.items, item] }, now);
+}
+
 /** Adds a gym, starting from a copy of another, the typical home gym, or nothing. Returns its id. */
 export async function addGym(db: JfdiDatabase, name: string, from: string | "typical" | "empty", now = new Date()): Promise<string> {
   const clean = name.trim();

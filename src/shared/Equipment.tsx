@@ -1,21 +1,20 @@
 // Gyms and their equipment. Changes save as you go; anything that doesn't make sense is explained and not saved.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { db } from "../store/db.ts";
 import { addGym, deleteGym, getGymChoice, getGyms, gymFor, saveGym, type Gym } from "../store/gyms.ts";
 import { usePC } from "./device.ts";
+import { missingBars } from "../engine/bars.ts";
+import { AddBar, BAR_TYPES, barName } from "./AddBar.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { go, useRouteParams } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
 
 type Item = JFDIHouseholdEquipment["items"][number];
 
-export const BAR_TYPES: Array<[string, string]> = [
-  ["standard", "Barbell"], ["junior", "Junior bar"], ["ez", "EZ curl bar"], ["ssb", "Safety squat bar"],
-  ["trap", "Trap bar"], ["log", "Log"], ["swiss", "Swiss bar"],
-];
+export { BAR_TYPES };
 const OTHER_KINDS: Array<[string, string]> = [
   ["rack", "Rack"], ["bench", "Bench"], ["station", "Station"], ["cable", "Cable"], ["handle", "Handle"],
   ["conditioning", "Conditioning"], ["odd-object", "Odd object"], ["collars", "Collars"], ["chains", "Chains"], ["accessory", "Accessory"],
@@ -63,6 +62,17 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
     }
     return names;
   }, [gyms, gym?.id, profile?.id]) ?? [];
+  // Bars that the programmes of people training here use, which this gym doesn't have
+  const missing = useLiveQuery(async () => {
+    if (!gyms || !gym) return [];
+    const ids = new Set<string>();
+    for (const p of await db.profiles.toArray()) {
+      const active = p.programmes.active?.programme;
+      if (active && gymFor(gyms, await getGymChoice(db, p.id))?.id === gym.id) ids.add(active);
+    }
+    const programmes = (await db.programmes.bulkGet([...ids])).filter((p) => !!p);
+    return missingBars(programmes, gym.kit);
+  }, [gyms, gym?.id]) ?? [];
 
   const save = (items: Item[], name?: string) => {
     if (!gym) return;
@@ -111,7 +121,12 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
       </section>
       {error && <p className="problems" role="alert">{error}</p>}
 
-      <Bars items={gym.kit.items} change={change} remove={remove} add={add} />
+      <Bars items={gym.kit.items} change={change} remove={remove} add={add}>
+        {missing.map((m) => (
+          <AddBar key={m.barType} gym={gym} barType={m.barType} kg={m.kg}
+            lead={<><strong>{listNames(m.programmes)} {m.programmes.length === 1 ? "uses" : "use"} a {barName(m.barType).toLowerCase()}, which {gym.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
+        ))}
+      </Bars>
       <Plates items={gym.kit.items} change={change} remove={remove} add={add} />
       <Dumbbells items={gym.kit.items} change={change} remove={remove} add={add} />
       <WeightedKit items={gym.kit.items} change={change} remove={remove} add={add} />
@@ -166,7 +181,7 @@ function Name({ item, change, label }: { item: Item; change: Editing["change"]; 
   );
 }
 
-function Bars({ items, change, remove, add }: Editing) {
+function Bars({ items, change, remove, add, children }: Editing & { children?: ReactNode }) {
   const bars = items.filter((i) => i.kind === "bar");
   return (
     <section className="card" aria-labelledby="bars-heading">
@@ -184,6 +199,7 @@ function Bars({ items, change, remove, add }: Editing) {
           </li>
         ))}
       </ul>
+      {children}
       <button type="button" className="btn btn-quiet btn-small" onClick={() => add({ name: "Barbell", kind: "bar", barType: "standard", kg: 20 })}>+ Add a bar</button>
     </section>
   );

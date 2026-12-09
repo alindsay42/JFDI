@@ -86,6 +86,9 @@ a { color: inherit; }
 .people-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .people-list .person-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch); flex: none; }
 .people-list .person-name { flex: 1; font-weight: 600; }
+.add-bar { padding: 12px 14px; border-radius: 10px; border: 2px solid #d97706; background: rgb(217 119 6 / 0.08); }
+.add-bar > p { margin: 0; }
+.own-form > .add-bar { margin: 0 0 var(--gap); }
 .shared-gym { padding: 10px 14px; border-radius: 10px; border: 2px solid var(--line); }
 .hint, .empty p { color: var(--muted); }
 

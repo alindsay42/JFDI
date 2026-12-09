@@ -8,6 +8,9 @@ import {
   type ExerciseInput, type OwnExercise,
 } from "../store/exercises.ts";
 import { getGyms, type Gym } from "../store/gyms.ts";
+import { anyGymHas } from "../engine/bars.ts";
+import { typicalBarKg } from "../store/household.ts";
+import { AddBar, barName } from "./AddBar.tsx";
 import { bundledLibrary } from "../store/household.ts";
 import { Confirm } from "./Confirm.tsx";
 import { BAR_TYPES } from "./Equipment.tsx";
@@ -171,12 +174,16 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
         </label>
         {v.implement === "barbell" && !v.weights && (
           <label className="field"><span>Bar</span>
-            <select value={v.barType ?? "standard"} disabled={fixed} onChange={(e) => set({ barType: e.target.value as ExerciseInput["barType"] })}>
-              {BAR_TYPES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            <select aria-label="Bar" value={v.barType ?? "standard"} disabled={fixed} onChange={(e) => set({ barType: e.target.value as ExerciseInput["barType"] })}>
+              {BAR_TYPES.map(([id, name]) => <option key={id} value={id}>{name}{anyGymHas(gyms, id) ? "" : " (none yet)"}</option>)}
             </select>
           </label>
         )}
       </div>
+      {v.implement === "barbell" && !v.weights && gyms[0] && !anyGymHas(gyms, v.barType ?? "standard") && (
+        <AddBar key={v.barType} gym={gyms[0]} barType={v.barType ?? "standard"} kg={typicalBarKg(v.barType ?? "standard")}
+          lead={<>No gym has a {barName(v.barType ?? "standard").toLowerCase()} yet. Add one, so targets use its real weight.</>} />
+      )}
       {twoAtOnce && (
         <label className="check own-check">
           <input type="checkbox" checked={!!v.each} disabled={fixed} onChange={(e) => set({ each: e.target.checked })} />

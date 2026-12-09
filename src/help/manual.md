@@ -95,7 +95,7 @@ Add exercises the app doesn't come with, such as an ab wheel rollout. Open **Edi
 - **Movement:** squat, hinge, push, pull and so on, for filtering and swaps.
 - **Like:** an exercise family it's like, such as Flexion core for an ab wheel rollout, so it's offered as a swap for those exercises and they for it.
 - **What it counts:** weight and reps, reps, time, distance or calories.
-- **Done with:** barbell (and which bar), dumbbells, kettlebell, plates, cable, machine, band, bodyweight or other, or any of your **weighted kit**, such as Kettlebells. For dumbbells, kettlebells, plates or weighted kit, tick **Two at once** if the weight is for each one. Plates are for holding a plate, such as a plate front raise: its target rounds to a plate size the gym has. Weighted kit rounds to the weights you have; two at once, only to weights you have two of.
+- **Done with:** barbell (and which bar: a bar no gym has yet is marked **none yet**, and choosing it offers to add one to home with its usual weight, for you to check), dumbbells, kettlebell, plates, cable, machine, band, bodyweight or other, or any of your **weighted kit**, such as Kettlebells. For dumbbells, kettlebells, plates or weighted kit, tick **Two at once** if the weight is for each one. Plates are for holding a plate, such as a plate front raise: its target rounds to a plate size the gym has. Weighted kit rounds to the weights you have; two at once, only to weights you have two of.
 - **Needs:** tick the kit it needs, from your gyms. Add new kit, such as an ab wheel, under **Other kit** in Equipment first.
 - **Notes:** how to do it.
 
@@ -108,7 +108,7 @@ The app knows what kit you have, so it never asks for a weight you can't load. O
 Gyms are shared by everyone. If someone else trains at the gym you're changing, it says so, because their targets round to the kit too. You can add a gym and change its kit on any device; removing a gym is done on the home PC.
 
 - **Gyms:** home is the first. Add others, such as a hotel gym, with **+ Add a gym**, starting from a copy of one you have, a typical home gym, or nothing. Home can't be removed. Removing any other gym, on the PC, sends anyone training there back home.
-- **Bars:** each bar's name, type and weight, such as a 25kg trap bar. An exercise that starts at "just the bar" starts at that bar's weight.
+- **Bars:** each bar's name, type and weight, such as a 25kg trap bar. An exercise that starts at "just the bar" starts at that bar's weight. If a programme someone trains with here uses a bar this gym doesn't have, such as a junior bar, it says so, with the weight targets are assuming; check the weight and choose **Add** to put the bar in the gym.
 - **Plates:** how many of each size, counting every plate (a pair is 2). Plates from every set are used together, and only matching pairs go on a bar.
 - **Dumbbells:** fixed pairs, with a tick for each pair that's there to use (untick one that's lent out), and loadable handles once you've entered a handle's weight.
 - **Weighted kit:** anything that comes in fixed weights, such as kettlebells, sandbags or medicine balls. Name it with **+ Add weighted kit**, then add each weight and how many you have. Exercises done with it (see **Your exercises**) round to those weights. They go up in big steps, so a new one builds reps to the top of the range before moving up to the next weight.

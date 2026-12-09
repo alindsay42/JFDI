@@ -7,6 +7,7 @@ import {
   type Tier, type Weekday, type Workout,
 } from "../formats/programme.ts";
 import type { Rule as EngineRule } from "../engine/readiness.ts";
+import { typicalBarKg } from "../store/household.ts";
 
 export const MAX_WEEKS = 4;
 export const DAY_NAMES: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
@@ -273,7 +274,7 @@ function ensureExercise(q: Programme, lib: LibraryExercise, equipment: JFDIHouse
     let bar = q.equipment.find((b) => b.barType === barType);
     if (!bar) {
       const household = equipment.items.find((i) => i.kind === "bar" && i.barType === barType);
-      bar = { id: slug(`bar-${barType}`, q.equipment.map((b) => b.id)), name: BAR_NAMES[barType] ?? `${barType} bar`, barType, kg: household?.kg ?? 20 } as Programme["equipment"][number];
+      bar = { id: slug(`bar-${barType}`, q.equipment.map((b) => b.id)), name: BAR_NAMES[barType] ?? `${barType} bar`, barType, kg: household?.kg ?? typicalBarKg(barType) } as Programme["equipment"][number];
       q.equipment.push(bar);
     }
     ex.bar = bar.id;
