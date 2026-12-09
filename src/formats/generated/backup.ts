@@ -291,6 +291,10 @@ export interface JFDIProfile {
    * Shown on every Train screen so nobody logs into the wrong profile
    */
   colour: string;
+  /**
+   * A small square picture shown instead of the initial: a data URL, cropped and shrunk on the device
+   */
+  photo?: string;
   createdAt: string;
   updatedAt: string;
   display?: {

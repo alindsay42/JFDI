@@ -2,7 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { BuildHome } from "./build/BuildHome.tsx";
 import { BuildProgramme } from "./build/BuildProgramme.tsx";
 import { Dashboard } from "./dashboard/Dashboard.tsx";
-import { Data } from "./shared/Data.tsx";
+import { Settings } from "./shared/Settings.tsx";
 import { Help } from "./help/Help.tsx";
 import { WhatsNew } from "./help/WhatsNew.tsx";
 import { Equipment } from "./shared/Equipment.tsx";
@@ -31,7 +31,7 @@ export function App() {
   const pr = testVersion(location.pathname);
 
   let screen;
-  if (route === "data") screen = <Data profile={current} profiles={profiles} />;
+  if (route === "settings") screen = <Settings profile={current} profiles={profiles} />;
   else if (route === "help") screen = <Help profile={current} section={params[0]} />;
   else if (route === "whats-new") screen = <WhatsNew profile={current} />;
   else if (route === "equipment") screen = <Equipment profile={current} />;

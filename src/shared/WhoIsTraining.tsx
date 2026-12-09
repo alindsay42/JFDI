@@ -6,7 +6,9 @@ import { db } from "../store/db.ts";
 import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
-import { cssVar, youStyle } from "./style.ts";
+import { youStyle } from "./style.ts";
+import { PersonBadge } from "./PersonBadge.tsx";
+import { Swatches } from "./Swatches.tsx";
 import { Version } from "./Version.tsx";
 
 interface Props {
@@ -41,7 +43,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
                 aria-current={p.id === currentId ? "true" : undefined}
                 onClick={() => void choose(p.id)}
               >
-                <span className="person-initial" aria-hidden="true">{p.name.slice(0, 1).toUpperCase()}</span>
+                <PersonBadge profile={p} />
                 <span className="person-name">{p.name}</span>
               </button>
             </li>
@@ -62,7 +64,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
       <BackupReminder />
 
       <p className="who-links">
-        <a href="#/data">{profiles.length ? "Backup, restore and import" : "Restore a backup instead"}</a>
+        <a href="#/settings">{profiles.length ? "Settings, backup and sync" : "Restore a backup instead"}</a>
       </p>
 
       <Version />
@@ -97,14 +99,7 @@ function AddPerson({ onCancel }: { onCancel: (() => void) | undefined }) {
       <fieldset className="field">
         <legend>Colour</legend>
         <p className="hint">Shown on every screen, so nobody logs into the wrong person.</p>
-        <div className="swatches">
-          {PROFILE_COLOURS.map((c) => (
-            <label key={c.hex} className="swatch" style={cssVar("--swatch", c.hex)}>
-              <input type="radio" name="colour" value={c.hex} checked={colour === c.hex} onChange={() => setColour(c.hex)} />
-              <span>{c.name}</span>
-            </label>
-          ))}
-        </div>
+        <Swatches value={colour} onChange={setColour} />
       </fieldset>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
@@ -123,7 +118,7 @@ function BackupReminder() {
   return (
     <div className="reminder" role="status">
       <span>It's been a while since the last backup.</span>
-      <a className="btn" href="#/data">Back up now</a>
+      <a className="btn" href="#/settings">Back up now</a>
     </div>
   );
 }

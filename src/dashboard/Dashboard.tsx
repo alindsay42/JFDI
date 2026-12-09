@@ -172,7 +172,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
           <li><a href="#/today">Today</a></li>
           <li><a href="#/programme">Programmes</a></li>
           <li><a href="#/progress">Progress</a></li>
-          <li><a href="#/data">Backup and sync</a></li>
+          <li><a href="#/settings">Settings</a></li>
         </ul>
       </nav>
 

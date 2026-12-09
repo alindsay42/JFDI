@@ -12,6 +12,7 @@
     "id": { "$ref": "#/$defs/id" },
     "name": { "type": "string", "minLength": 1, "maxLength": 40 },
     "colour": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Shown on every Train screen so nobody logs into the wrong profile" },
+    "photo": { "type": "string", "pattern": "^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$", "maxLength": 200000, "description": "A small square picture shown instead of the initial: a data URL, cropped and shrunk on the device" },
     "createdAt": { "type": "string", "format": "date-time" },
     "updatedAt": { "type": "string", "format": "date-time" },
     "display": {

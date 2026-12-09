@@ -1,14 +1,11 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
-import { Confirm } from "../shared/Confirm.tsx";
 import { formatShortDate, plural } from "../shared/format.ts";
-import { go } from "../shared/route.ts";
 import { Screen } from "../shared/Screen.tsx";
 import { asProgramme } from "../formats/programme.ts";
 import { Bodyweight, Calendar, DayLog, HowYouveBeen, LiftProgress } from "./ProgressParts.tsx";
 import { db, type SessionRecord } from "../store/db.ts";
-import { deleteProfile } from "../store/profiles.ts";
 
 /** One person's progress: the calendar and each day's log, lift charts, bodyweight, and every session. */
 export function Progress({ profile }: { profile: JFDIProfile }) {
@@ -40,7 +37,6 @@ export function Progress({ profile }: { profile: JFDIProfile }) {
         </>
       )}
       <SessionList profileId={profile.id} choose={choose} />
-      <DeletePerson profile={profile} />
     </Screen>
   );
 }
@@ -63,7 +59,7 @@ function SessionList({ profileId, choose }: { profileId: string; choose: (date: 
     <section className="card" aria-labelledby="history-heading">
       <h2 id="history-heading">All sessions</h2>
       {sessions.length === 0 && counts.days === 0 && counts.weighIns === 0 ? (
-        <p className="hint">Nothing logged yet. Sessions you log, or import from Rebuild Log on the Backup tab, show here.</p>
+        <p className="hint">Nothing logged yet. Sessions you log show here. History from Rebuild Log can be imported on the home PC, in Settings.</p>
       ) : (
         <>
           <p>{plural(sessions.length, "session")}, {plural(counts.days, "day")} with a check-in or walk, {plural(counts.weighIns, "weigh-in")}.</p>
@@ -98,28 +94,3 @@ function HistoryRow({ s, open }: { s: SessionRecord; open: () => void }) {
   );
 }
 
-function DeletePerson({ profile }: { profile: JFDIProfile }) {
-  const [asking, setAsking] = useState(false);
-  return (
-    <section className="card danger-zone">
-      <h2>Remove {profile.name}</h2>
-      <p className="hint">Removes {profile.name} and everything they've logged from this device. A backup made before still has it.</p>
-      <div className="actions actions-start">
-        <button type="button" className="btn btn-danger-quiet" onClick={() => setAsking(true)}>Remove {profile.name}</button>
-      </div>
-      <Confirm
-        open={asking}
-        title={`Remove ${profile.name}?`}
-        confirmLabel={`Remove ${profile.name}`}
-        danger
-        onCancel={() => setAsking(false)}
-        onConfirm={() => {
-          setAsking(false);
-          void deleteProfile(db, profile.id).then(() => go("who"));
-        }}
-      >
-        <p>Their setup and every session, check-in and weigh-in will be deleted from this device. This can't be undone, except by restoring a backup.</p>
-      </Confirm>
-    </section>
-  );
-}

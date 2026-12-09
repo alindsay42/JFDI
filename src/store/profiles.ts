@@ -55,6 +55,34 @@ export async function addProfile(db: JfdiDatabase, name: string, colour: string)
   });
 }
 
+/** Changes a person's colour. It shows everywhere at once, and syncs to the other devices. */
+export async function setProfileColour(db: JfdiDatabase, id: string, colour: string, now = new Date()): Promise<void> {
+  if (!/^#[0-9a-f]{6}$/i.test(colour)) throw new Error(`Not a colour: ${colour}`);
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    await db.profiles.update(id, { colour: colour.toLowerCase(), updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
+/** Renames a person. Their id stays the same, so nothing they've logged moves. */
+export async function setProfileName(db: JfdiDatabase, id: string, name: string, now = new Date()): Promise<void> {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("A name is needed");
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    await db.profiles.update(id, { name: trimmed, updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
+/** Sets a person's picture (a data URL from shrinkPhoto), or takes it away with null. */
+export async function setProfilePhoto(db: JfdiDatabase, id: string, photo: string | null, now = new Date()): Promise<void> {
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    // Dexie removes a field set to undefined
+    await db.profiles.update(id, { photo: photo ?? undefined, updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
 const CURRENT = "currentProfile";
 
 export async function getCurrentProfileId(db: JfdiDatabase): Promise<string | null> {

@@ -8,7 +8,8 @@ Everyone in the household has their own name and colour. The colour frames every
 
 - **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
-- **Remove someone:** on their **Progress** tab, at the bottom, **Remove** them. This deletes their history, so back up first.
+- **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour; it's cropped to a square from the middle and kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
+- **Remove someone:** on the home PC, in **Settings**, under **People**. This deletes their history, so back up first.
 
 ## Building a programme
 
@@ -102,9 +103,11 @@ Once an exercise is in a programme, or someone has done it, what it counts and w
 
 ## Gyms and equipment
 
-The app knows what kit you have, so it never asks for a weight you can't load. Open it from **Edit equipment** on the Programme tab, or **Edit gyms** on Today.
+The app knows what kit you have, so it never asks for a weight you can't load. Open it from **Settings**, **Edit equipment** on the Programme tab, or **Edit gyms** on Today.
 
-- **Gyms:** home is the first. Add others, such as a hotel gym, with **+ Add a gym**, starting from a copy of one you have, a typical home gym, or nothing. Home can't be removed.
+Gyms are shared by everyone. If someone else trains at the gym you're changing, it says so, because their targets round to the kit too. You can add a gym and change its kit on any device; removing a gym is done on the home PC.
+
+- **Gyms:** home is the first. Add others, such as a hotel gym, with **+ Add a gym**, starting from a copy of one you have, a typical home gym, or nothing. Home can't be removed. Removing any other gym, on the PC, sends anyone training there back home.
 - **Bars:** each bar's name, type and weight, such as a 25kg trap bar. An exercise that starts at "just the bar" starts at that bar's weight.
 - **Plates:** how many of each size, counting every plate (a pair is 2). Plates from every set are used together, and only matching pairs go on a bar.
 - **Dumbbells:** fixed pairs, with a tick for each pair that's there to use (untick one that's lent out), and loadable handles once you've entered a handle's weight.
@@ -188,9 +191,18 @@ On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide scree
 - **The side panel:** clicking a session, a day in the calendar or a point on a chart opens that day beside the view, with **Edit** and **Delete** as on the Progress tab. Drag its left edge to make it wider or narrower (double-click the edge to put it back); it stays that width next time. **Close** or Esc closes it.
 - **Keys:** **1** to **7** switch views, **/** jumps to the search box, **j** and **k** move up and down the sessions table, **Enter** opens a row, and **Esc** closes the side panel.
 
+## Settings
+
+The **Settings** tab (the cog) has everything that isn't training, in four groups:
+
+- **You:** your name, picture and colour. These only change things for you.
+- **This device:** light or dark, sync with the home PC, and saving a backup.
+- **Household:** gyms and your own exercises. On the home PC, also the people, restoring a backup and importing history: these change things for everyone, so on a tablet or phone they're left to the PC. A brand-new, empty tablet can still restore.
+- **About:** help, what's new and the version.
+
 ## Backup
 
-Everything is kept on this device only, so back up now and then. The app reminds you if it's been a while.
+Everything is kept on the device, and on the home PC if you sync, so back up now and then. The app reminds you if it's been a while. Saving a backup is in **Settings** on any device; restoring and importing are on the home PC.
 
 - **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage.
 - **Restore a backup:** brings back what's in a backup file. Choose the file, then:
@@ -199,7 +211,7 @@ Everything is kept on this device only, so back up now and then. The app reminds
   - On a device with nothing on it yet, such as a new test copy, **Restore** simply brings everything in.
 - **Undo this restore:** every restore first keeps a copy of what was on this device. **Undo this restore** puts it back, and can itself be undone. It's on the device the restore was done on, and on a synced device the undo reaches the other devices too.
 - **Moving to a new tablet:** connect it to the home PC (see below) rather than restoring.
-- **Import from Rebuild Log:** brings in history from a Rebuild Log backup for the current person. Importing the same file again doesn't double anything up.
+- **Import from Rebuild Log** (on the PC): brings in history from a Rebuild Log backup for the person you choose. Importing the same file again doesn't double anything up.
 
 ### Sync with the home PC
 
@@ -214,7 +226,7 @@ Keeps the tablet, phone and the PC's browser in step through a small sync progra
 
 ## Light or dark
 
-At the bottom of every screen, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.
+In **Settings**, under **This device**, choose **Light** or **Dark**, or **Match device** to follow the tablet's own setting. The choice is kept on this device, so a phone and a tablet can differ. It isn't part of a backup.
 
 ## Updates and working offline
 

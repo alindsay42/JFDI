@@ -1,16 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** Andrew, with the sample Rebuild Log history imported, on 5 November 2026. */
+/** Andrew, with the sample Rebuild Log history (imported on the PC and backed up), on 5 November 2026. */
 async function withHistory(page: Page) {
   await page.clock.install({ time: new Date("2026-11-05T10:00:00") });
   await page.goto("./");
-  await page.getByLabel("Name").fill("Andrew");
-  await page.getByRole("radio", { name: "Blue" }).check();
-  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("link", { name: "Restore a backup instead" }).click();
+  await page.getByTestId("Choose a backup to restore").setInputFiles("tests/fixtures/andrew-rebuild-history.json");
+  await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Restored");
+  await page.getByRole("link", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Andrew" }).click();
   await expect(page.locator(".you-bar")).toContainText("Andrew");
-  await page.getByRole("link", { name: "Backup" }).click();
-  await page.getByTestId("Choose a Rebuild Log backup").setInputFiles("tests/fixtures/rebuild-log-backup-sample.json");
-  await expect(page.getByRole("status")).toContainText("26 new sessions");
   await page.getByRole("link", { name: "Progress" }).click();
 }
 
