@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { db } from "../store/db.ts";
-import { addGym, deleteGym, getGyms, saveGym, type Gym } from "../store/gyms.ts";
+import { addGym, deleteGym, getGymChoice, getGyms, gymFor, saveGym, type Gym } from "../store/gyms.ts";
+import { usePC } from "./device.ts";
 import { Confirm } from "./Confirm.tsx";
 import { go, useRouteParams } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
@@ -42,6 +43,8 @@ function Kg({ label, value, onCommit, blank }: { label: string; value: number | 
   );
 }
 
+const listNames = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!;
+
 export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
   const gyms = useLiveQuery(() => getGyms(db));
   const [chosenId] = useRouteParams();
@@ -49,6 +52,17 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
   const gym = gyms?.find((g) => g.id === chosenId) ?? gyms?.[0];
+  const pc = usePC();
+  // Everyone else training here, whose targets a change to the kit also changes
+  const alsoHere = useLiveQuery(async () => {
+    if (!gyms || !gym) return [];
+    const names: string[] = [];
+    for (const p of await db.profiles.toArray()) {
+      if (p.id === profile?.id) continue;
+      if (gymFor(gyms, await getGymChoice(db, p.id))?.id === gym.id) names.push(p.name);
+    }
+    return names;
+  }, [gyms, gym?.id, profile?.id]) ?? [];
 
   const save = (items: Item[], name?: string) => {
     if (!gym) return;
@@ -85,8 +99,15 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
             <input aria-label="Gym name" defaultValue={gym.kit.name} key={gym.id}
               onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== gym.kit.name) save(gym.kit.items, v); }} />
           </label>
-          {gym.id !== gyms[0]!.id && <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(true)}>Remove this gym</button>}
+          {gym.id !== gyms[0]!.id && pc && <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(true)}>Remove this gym</button>}
         </div>
+        {gym.id !== gyms[0]!.id && !pc && <p className="hint">Removing a gym is done on the home PC.</p>}
+        {alsoHere.length > 0 && (
+          <p className="shared-gym" role="note">
+            <strong>{listNames(alsoHere)} also {alsoHere.length === 1 ? "trains" : "train"} at {gym.kit.name}.</strong>{" "}
+            Changing its kit changes {alsoHere.length === 1 ? "their" : "everyone's"} targets too, as they round to what can be loaded.
+          </p>
+        )}
       </section>
       {error && <p className="problems" role="alert">{error}</p>}
 

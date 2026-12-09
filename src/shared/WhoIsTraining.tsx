@@ -63,7 +63,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
       <BackupReminder />
 
       <p className="who-links">
-        <a href="#/data">{profiles.length ? "Backup, restore and import" : "Restore a backup instead"}</a>
+        <a href="#/settings">{profiles.length ? "Settings, backup and sync" : "Restore a backup instead"}</a>
       </p>
 
       <Version />
@@ -117,7 +117,7 @@ function BackupReminder() {
   return (
     <div className="reminder" role="status">
       <span>It's been a while since the last backup.</span>
-      <a className="btn" href="#/data">Back up now</a>
+      <a className="btn" href="#/settings">Back up now</a>
     </div>
   );
 }

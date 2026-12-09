@@ -20,7 +20,7 @@ test("two devices in step through the home PC: first connection, then changes bo
   const pc = await (await browser.newContext()).newPage();
 
   const connectTo = async (page: Page) => {
-    await go(page, "#/data");
+    await go(page, "#/settings");
     const card = page.getByRole("region", { name: "Sync with the home PC" });
     await card.getByLabel("PC address").fill(address);
     await card.getByLabel("Pairing code").fill("abcd-2345");
@@ -49,12 +49,12 @@ test("two devices in step through the home PC: first connection, then changes bo
   const bw = pc.locator(".card", { has: pc.getByRole("heading", { name: "Bodyweight" }) });
   await bw.getByRole("textbox", { name: "Bodyweight" }).fill("80.4");
   await bw.getByRole("button", { name: "Save weigh-in" }).click();
-  await go(pc, "#/data");
+  await go(pc, "#/settings");
   await pc.getByRole("button", { name: "Sync now" }).click();
   await expect(pc.locator(".sync-line").first()).toContainText("Synced just now");
   await expect(pc.locator(".sync-line").first()).not.toContainText("waiting");
 
-  await go(tablet, "#/data");
+  await go(tablet, "#/settings");
   await tablet.getByRole("button", { name: "Sync now" }).click();
   await expect(tablet.getByText(/^(Sent \d+ changes?, received \d+ changes?\.|Already up to date: nothing new on either side\.)$/)).toBeVisible();
   await go(tablet, "#/progress");
@@ -73,7 +73,7 @@ test("two devices in step through the home PC: first connection, then changes bo
   server.close();
   server.closeAllConnections();
   await expect(tablet.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
-  await go(tablet, "#/data");
+  await go(tablet, "#/settings");
   await tablet.getByRole("button", { name: "Sync now" }).click();
   await expect(tablet.locator(".sync-line").first()).toContainText("Can't reach the home PC");
 });

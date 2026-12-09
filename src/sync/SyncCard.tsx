@@ -59,7 +59,7 @@ export function SyncDot() {
   if (link !== "on" && link !== "off") return null;
   const label = link === "on" ? "Connected to the home PC" : "Can't reach the home PC";
   return (
-    <a href="#/data" className={`sync-status sync-status-${link}`} aria-label={label} title={label}>
+    <a href="#/settings" className={`sync-status sync-status-${link}`} aria-label={label} title={label}>
       <span className="sync-dot" aria-hidden="true" />
       <span className="sync-word" aria-hidden="true">{link === "on" ? "Synced" : "PC offline"}</span>
     </a>
@@ -124,7 +124,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
   if (s === undefined) return null;
   return (
     <section className="card" aria-labelledby="sync-heading">
-      <h2 id="sync-heading">Sync with the home PC</h2>
+      <h3 id="sync-heading">Sync with the home PC</h3>
       {s.config ? (
         <>
           <p>This device syncs with the home PC at <strong>{s.config.address}</strong> whenever the app is open and the PC can be reached.</p>

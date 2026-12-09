@@ -1,15 +1,11 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
-import { Confirm } from "../shared/Confirm.tsx";
 import { formatShortDate, plural } from "../shared/format.ts";
-import { go } from "../shared/route.ts";
 import { Screen } from "../shared/Screen.tsx";
 import { asProgramme } from "../formats/programme.ts";
 import { Bodyweight, Calendar, DayLog, HowYouveBeen, LiftProgress } from "./ProgressParts.tsx";
 import { db, type SessionRecord } from "../store/db.ts";
-import { deleteProfile, setProfileColour } from "../store/profiles.ts";
-import { Swatches } from "../shared/Swatches.tsx";
 
 /** One person's progress: the calendar and each day's log, lift charts, bodyweight, and every session. */
 export function Progress({ profile }: { profile: JFDIProfile }) {
@@ -41,8 +37,6 @@ export function Progress({ profile }: { profile: JFDIProfile }) {
         </>
       )}
       <SessionList profileId={profile.id} choose={choose} />
-      <PersonColour profile={profile} />
-      <DeletePerson profile={profile} />
     </Screen>
   );
 }
@@ -100,49 +94,3 @@ function HistoryRow({ s, open }: { s: SessionRecord; open: () => void }) {
   );
 }
 
-function PersonColour({ profile }: { profile: JFDIProfile }) {
-  const others = useLiveQuery(async () => {
-    const by: Record<string, string[]> = {};
-    for (const p of await db.profiles.toArray()) if (p.id !== profile.id) (by[p.colour] ??= []).push(p.name);
-    return by;
-  }, [profile.id]);
-  // Shows the pick at once; follows the saved colour too, such as one changed on another device
-  const [picked, setPicked] = useState(profile.colour);
-  useEffect(() => setPicked(profile.colour), [profile.colour]);
-  return (
-    <section className="card" aria-labelledby="colour-heading">
-      <h2 id="colour-heading">{profile.name}'s colour</h2>
-      <p className="hint">Frames every screen and marks {profile.name} on the charts. A change shows straight away, and on the other synced devices.</p>
-      <fieldset className="field">
-        <legend className="visually-hidden">Colour</legend>
-        <Swatches value={picked} onChange={(hex) => { setPicked(hex); void setProfileColour(db, profile.id, hex); }} others={others} />
-      </fieldset>
-    </section>
-  );
-}
-
-function DeletePerson({ profile }: { profile: JFDIProfile }) {
-  const [asking, setAsking] = useState(false);
-  return (
-    <section className="card danger-zone">
-      <h2>Remove {profile.name}</h2>
-      <p className="hint">Removes {profile.name} and everything they've logged from this device. A backup made before still has it.</p>
-      <div className="actions actions-start">
-        <button type="button" className="btn btn-danger-quiet" onClick={() => setAsking(true)}>Remove {profile.name}</button>
-      </div>
-      <Confirm
-        open={asking}
-        title={`Remove ${profile.name}?`}
-        confirmLabel={`Remove ${profile.name}`}
-        danger
-        onCancel={() => setAsking(false)}
-        onConfirm={() => {
-          setAsking(false);
-          void deleteProfile(db, profile.id).then(() => go("who"));
-        }}
-      >
-        <p>Their setup and every session, check-in and weigh-in will be deleted from this device. This can't be undone, except by restoring a backup.</p>
-      </Confirm>
-    </section>
-  );
-}

@@ -1,0 +1,5272 @@
+{
+ "format": "jfdi-backup",
+ "formatVersion": 2,
+ "exportedAt": "2026-11-05T10:00:00.783Z",
+ "app": {
+  "version": "fixture"
+ },
+ "profiles": [
+  {
+   "format": "jfdi-profile",
+   "formatVersion": 1,
+   "id": "andrew",
+   "name": "Andrew",
+   "colour": "#2563eb",
+   "createdAt": "2026-11-05T10:00:00.464Z",
+   "updatedAt": "2026-11-05T10:00:00.464Z",
+   "programmes": {
+    "history": []
+   }
+  }
+ ],
+ "programmes": [],
+ "gyms": [
+  {
+   "id": "home",
+   "kit": {
+    "format": "jfdi-equipment",
+    "formatVersion": 1,
+    "name": "Home gym",
+    "updatedAt": "2026-11-11T12:00:00Z",
+    "items": [
+     {
+      "id": "barbell",
+      "name": "Barbell",
+      "kind": "bar",
+      "barType": "standard",
+      "kg": 20
+     },
+     {
+      "id": "ez-bar",
+      "name": "EZ curl bar",
+      "kind": "bar",
+      "barType": "ez",
+      "kg": 10
+     },
+     {
+      "id": "plates",
+      "name": "Plates",
+      "kind": "plates",
+      "plates": [
+       {
+        "kg": 20,
+        "count": 2
+       },
+       {
+        "kg": 15,
+        "count": 2
+       },
+       {
+        "kg": 10,
+        "count": 2
+       },
+       {
+        "kg": 5,
+        "count": 2
+       },
+       {
+        "kg": 2.5,
+        "count": 2
+       },
+       {
+        "kg": 1.25,
+        "count": 2
+       }
+      ]
+     },
+     {
+      "id": "dumbbells",
+      "name": "Dumbbells",
+      "kind": "dumbbells",
+      "pairsKg": [
+       2.5,
+       5,
+       7.5,
+       10,
+       12.5,
+       15,
+       17.5,
+       20,
+       22.5,
+       25,
+       27.5,
+       30
+      ]
+     },
+     {
+      "id": "rack",
+      "name": "Squat rack",
+      "kind": "rack"
+     },
+     {
+      "id": "bench",
+      "name": "Bench",
+      "kind": "bench"
+     },
+     {
+      "id": "pull-up-bar",
+      "name": "Pull-up bar",
+      "kind": "station"
+     }
+    ]
+   }
+  }
+ ],
+ "logs": [
+  {
+   "format": "jfdi-log",
+   "formatVersion": 2,
+   "profile": "andrew",
+   "sessions": [
+    {
+     "id": "2026-09-07-mock01",
+     "date": "2026-09-07",
+     "startedAt": "2026-09-07T16:12:00Z",
+     "finishedAt": "2026-09-07T17:29:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 20
+        },
+        {
+         "done": true,
+         "seconds": 25
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 1.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-09T16:12:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-09-mock02",
+     "date": "2026-09-09",
+     "startedAt": "2026-09-09T16:02:00Z",
+     "finishedAt": "2026-09-09T17:20:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 5
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 1. Slept badly, kept it controlled.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-11T16:02:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-11-mock03",
+     "date": "2026-09-11",
+     "startedAt": "2026-09-11T16:23:00Z",
+     "finishedAt": "2026-09-11T17:29:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 25
+        },
+        {
+         "done": true,
+         "seconds": 25
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 1. Bit of nerve tingling in the left calf afterwards, gone by evening.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-13T16:23:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-14-mock04",
+     "date": "2026-09-14",
+     "startedAt": "2026-09-14T16:20:00Z",
+     "finishedAt": "2026-09-14T17:21:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 2. Bit of nerve tingling in the left calf afterwards, gone by evening.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-16T16:20:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-16-mock05",
+     "date": "2026-09-16",
+     "startedAt": "2026-09-16T16:40:00Z",
+     "finishedAt": "2026-09-16T17:40:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 40,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 30
+        },
+        {
+         "done": true,
+         "seconds": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 2. Felt solid, back quiet.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-18T16:40:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-18-mock06",
+     "date": "2026-09-18",
+     "startedAt": "2026-09-18T16:16:00Z",
+     "finishedAt": "2026-09-18T17:27:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 2.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-20T16:16:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-21-mock07",
+     "date": "2026-09-21",
+     "startedAt": "2026-09-21T16:36:00Z",
+     "finishedAt": "2026-09-21T17:33:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 5
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 35
+        },
+        {
+         "done": true,
+         "seconds": 35
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 3. Slept badly, kept it controlled.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "worse",
+      "at": "2026-09-23T16:36:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-23-mock08",
+     "date": "2026-09-23",
+     "startedAt": "2026-09-23T16:33:00Z",
+     "finishedAt": "2026-09-23T17:42:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "amber",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 3. Tight hamstrings to start, fine once warm.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "settling",
+      "at": "2026-09-25T16:33:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-25-mock09",
+     "date": "2026-09-25",
+     "startedAt": "2026-09-25T16:34:00Z",
+     "finishedAt": "2026-09-25T17:33:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "removed": {
+        "reason": "Short on time"
+       },
+       "sets": []
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 3.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-27T16:34:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-28-mock10",
+     "date": "2026-09-28",
+     "startedAt": "2026-09-28T16:11:00Z",
+     "finishedAt": "2026-09-28T17:14:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 60,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 4.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-09-30T16:11:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-09-30-mock11",
+     "date": "2026-09-30",
+     "startedAt": "2026-09-30T16:03:00Z",
+     "finishedAt": "2026-09-30T17:03:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 45,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 40
+        },
+        {
+         "done": true,
+         "seconds": 40
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 4.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-02T16:03:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-02-mock12",
+     "date": "2026-10-02",
+     "startedAt": "2026-10-02T16:30:00Z",
+     "finishedAt": "2026-10-02T17:41:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 4.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-04T16:30:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-05-mock13",
+     "date": "2026-10-05",
+     "startedAt": "2026-10-05T16:20:00Z",
+     "finishedAt": "2026-10-05T17:22:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "reps": 5
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 7.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 7.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 40
+        }
+       ]
+      },
+      {
+       "exercise": "farmers-carry",
+       "name": "Farmer's carry",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 5. Bit of nerve tingling in the left calf afterwards, gone by evening.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-07T16:20:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-07-mock14",
+     "date": "2026-10-07",
+     "startedAt": "2026-10-07T16:39:00Z",
+     "finishedAt": "2026-10-07T17:59:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 37.5,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 37.5,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 7.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 5. Good session. Bracing felt better.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-09T16:39:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-09-mock15",
+     "date": "2026-10-09",
+     "startedAt": "2026-10-09T16:16:00Z",
+     "finishedAt": "2026-10-09T17:12:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "removed": {
+        "reason": "No equipment"
+       },
+       "sets": []
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "added": true,
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 7.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 7.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 14
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 40
+        }
+       ]
+      },
+      {
+       "exercise": "farmers-carry",
+       "name": "Farmer's carry",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 5. Tight hamstrings to start, fine once warm.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "settling",
+      "at": "2026-10-11T16:16:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-12-mock16",
+     "date": "2026-10-12",
+     "startedAt": "2026-10-12T16:02:00Z",
+     "finishedAt": "2026-10-12T17:08:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 14
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 6. Left knee twinge on the last squat set, settled quickly.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "worse",
+      "at": "2026-10-14T16:02:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-14-mock17",
+     "date": "2026-10-14",
+     "startedAt": "2026-10-14T16:15:00Z",
+     "finishedAt": "2026-10-14T17:18:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "amber",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 40
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 6. Bit of nerve tingling in the left calf afterwards, gone by evening.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "worse",
+      "at": "2026-10-16T16:15:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-16-mock18",
+     "date": "2026-10-16",
+     "startedAt": "2026-10-16T16:22:00Z",
+     "finishedAt": "2026-10-16T17:37:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "amber",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 6.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-18T16:22:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-19-mock19",
+     "date": "2026-10-19",
+     "startedAt": "2026-10-19T16:12:00Z",
+     "finishedAt": "2026-10-19T17:18:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 20,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 45
+        },
+        {
+         "done": true,
+         "seconds": 45
+        }
+       ]
+      },
+      {
+       "exercise": "farmers-carry",
+       "name": "Farmer's carry",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 7.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-21T16:12:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-21-mock20",
+     "date": "2026-10-21",
+     "startedAt": "2026-10-21T16:19:00Z",
+     "finishedAt": "2026-10-21T16:47:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 62.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": false,
+         "kg": 25,
+         "reps": 11
+        },
+        {
+         "done": false,
+         "kg": 25,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": false,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": false,
+         "kg": 12.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": false,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": false,
+         "reps": 5
+        },
+        {
+         "done": false,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 7. Felt light-headed after the hypers, stopped and sat down.",
+     "endedEarly": "Light-headed or sick",
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-23T16:19:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-23-mock21",
+     "date": "2026-10-23",
+     "startedAt": "2026-10-23T16:40:00Z",
+     "finishedAt": "2026-10-23T17:54:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 40
+        },
+        {
+         "done": true,
+         "seconds": 45
+        }
+       ]
+      },
+      {
+       "exercise": "farmers-carry",
+       "name": "Farmer's carry",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 7.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-25T17:40:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-26-mock22",
+     "date": "2026-10-26",
+     "startedAt": "2026-10-26T17:11:00Z",
+     "finishedAt": "2026-10-26T18:31:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 6
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 6
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 8.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "worse",
+      "at": "2026-10-28T17:11:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-28-mock23",
+     "date": "2026-10-28",
+     "startedAt": "2026-10-28T17:32:00Z",
+     "finishedAt": "2026-10-28T18:40:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "amber",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 45
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 8.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-10-30T17:32:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-10-30-mock24",
+     "date": "2026-10-30",
+     "startedAt": "2026-10-30T17:14:00Z",
+     "finishedAt": "2026-10-30T18:21:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 7
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 8.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-11-01T17:14:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-11-02-mock25",
+     "date": "2026-11-02",
+     "startedAt": "2026-11-02T17:34:00Z",
+     "finishedAt": "2026-11-02T18:54:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-a",
+      "name": "Session A",
+      "subtitle": "Squat and press"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "ssb-squat-heels-raised",
+       "name": "SSB squat, heels raised",
+       "sets": [
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 50,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-shoulder-press",
+       "name": "Seated DB shoulder press",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 17.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "pull-up",
+       "name": "Pull-up",
+       "sets": [
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "back-extension-plate-chest",
+       "name": "Back extension, plate held at chest",
+       "sets": [
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 12.5,
+         "reps": 9
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "pallof-press",
+       "name": "Pallof press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 10,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "side-plank",
+       "name": "Side plank",
+       "sets": [
+        {
+         "done": true,
+         "seconds": 45
+        },
+        {
+         "done": true,
+         "seconds": 45
+        }
+       ]
+      },
+      {
+       "exercise": "farmers-carry",
+       "name": "Farmer's carry",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        },
+        {
+         "done": true,
+         "kg": 30,
+         "metres": 30
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 9. Left knee twinge on the last squat set, settled quickly.",
+     "endedEarly": null,
+     "check48h": {
+      "status": "same",
+      "at": "2026-11-04T17:34:00Z"
+     },
+     "importedFrom": "rebuild-log"
+    },
+    {
+     "id": "2026-11-04-mock26",
+     "date": "2026-11-04",
+     "startedAt": "2026-11-04T17:29:00Z",
+     "finishedAt": "2026-11-04T18:29:00Z",
+     "status": "done",
+     "programme": null,
+     "session": {
+      "id": "rebuild-log-b",
+      "name": "Session B",
+      "subtitle": "Bench and legs"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "goblet-squat-to-box",
+       "name": "Goblet squat to box",
+       "sets": [
+        {
+         "done": true,
+         "kg": 27.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 27.5,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 27.5,
+         "reps": 7
+        }
+       ]
+      },
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 8
+        },
+        {
+         "done": true,
+         "kg": 65,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "chest-supported-db-row",
+       "name": "Chest-supported DB row",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 11
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "db-romanian-deadlift",
+       "name": "DB Romanian deadlift",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 10
+        }
+       ]
+      },
+      {
+       "exercise": "leg-extension",
+       "name": "Leg extension",
+       "sets": [
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 25,
+         "reps": 14
+        }
+       ]
+      },
+      {
+       "exercise": "leg-curl",
+       "name": "Leg curl",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 14
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 13
+        }
+       ]
+      },
+      {
+       "exercise": "seated-db-calf-raise",
+       "name": "Seated DB calf raise",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 15
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 15
+        }
+       ]
+      },
+      {
+       "exercise": "db-curl",
+       "name": "DB curl",
+       "loadPer": "each",
+       "sets": [
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 9
+        },
+        {
+         "done": true,
+         "kg": 15,
+         "reps": 8
+        }
+       ]
+      },
+      {
+       "exercise": "cable-pushdown",
+       "name": "Cable triceps pushdown",
+       "sets": [
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        },
+        {
+         "done": true,
+         "kg": 22.5,
+         "reps": 12
+        }
+       ]
+      },
+      {
+       "exercise": "dead-bug",
+       "name": "Dead bug",
+       "sets": [
+        {
+         "done": true,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "reps": 4
+        }
+       ]
+      }
+     ],
+     "notes": "Rebuild Log phase 1, week 9. Slept badly, kept it controlled.",
+     "endedEarly": null,
+     "check48h": null,
+     "importedFrom": "rebuild-log"
+    }
+   ],
+   "days": [
+    {
+     "date": "2026-09-07",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-09-08",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-09",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-10",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-09-11",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-09-12",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-13",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-14",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-15",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-16",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-09-17",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-09-18",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-09-19",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-20",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-21",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-22",
+     "readiness": "red",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 15
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-09-23",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 20
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-24",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 15
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-26",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-27",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 15
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-28",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-09-29",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-10-01",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-10-02",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-10-03",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 40
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-05",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-06",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-10-07",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-10-08",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-09",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 35
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-10-11",
+     "readiness": "green",
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-12",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 45
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-13",
+     "readiness": "red",
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-10-14",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 2 of 5 done"
+    },
+    {
+     "date": "2026-10-15",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-16",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 25
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-10-17",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 60
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-18",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 15
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-10-19",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 45
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-20",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-21",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 45
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-22",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 45
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-23",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-24",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 60
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-25",
+     "readiness": "green",
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-26",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 60
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-10-28",
+     "readiness": "amber",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 30
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-29",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-10-30",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 3 of 5 done"
+    },
+    {
+     "date": "2026-10-31",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 60
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-11-01",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 15
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-11-02",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 55
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    },
+    {
+     "date": "2026-11-03",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 50
+      }
+     ],
+     "notes": "Daily routine: 5 of 5 done"
+    },
+    {
+     "date": "2026-11-04",
+     "readiness": "green",
+     "activities": [
+      {
+       "exercise": "walk",
+       "minutes": 55
+      }
+     ],
+     "notes": "Daily routine: 4 of 5 done"
+    }
+   ],
+   "bodyweight": [
+    {
+     "date": "2026-09-07",
+     "kg": 73.8,
+     "fasted": true
+    },
+    {
+     "date": "2026-09-14",
+     "kg": 74.2,
+     "fasted": true
+    },
+    {
+     "date": "2026-09-21",
+     "kg": 74.6,
+     "fasted": true
+    },
+    {
+     "date": "2026-09-28",
+     "kg": 74.8,
+     "fasted": false
+    },
+    {
+     "date": "2026-10-05",
+     "kg": 74.6,
+     "fasted": true
+    },
+    {
+     "date": "2026-10-12",
+     "kg": 74.7,
+     "fasted": false
+    },
+    {
+     "date": "2026-10-19",
+     "kg": 75.3,
+     "fasted": true
+    },
+    {
+     "date": "2026-10-26",
+     "kg": 75.3,
+     "fasted": true
+    },
+    {
+     "date": "2026-11-02",
+     "kg": 75.3,
+     "fasted": true
+    }
+   ]
+  }
+ ]
+}

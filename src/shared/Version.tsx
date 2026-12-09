@@ -10,7 +10,7 @@ export const APP = { version: __APP_VERSION__, commit: __APP_COMMIT__ };
 const LOOKS: Array<[Appearance, string]> = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]];
 
 /** Light, dark, or whatever the device is set to. Shown at the bottom of every screen. */
-function AppearancePicker() {
+export function AppearancePicker() {
   const [look, setLook] = useState(getAppearance);
   return (
     <span className="appearance" role="group" aria-label="Appearance">

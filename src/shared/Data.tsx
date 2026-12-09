@@ -10,9 +10,8 @@ import {
 import { db } from "../store/db.ts";
 import { Confirm } from "./Confirm.tsx";
 import { formatDateTime, formatShortDate, plural } from "./format.ts";
-import { PlainScreen, Screen } from "./Screen.tsx";
 import { APP } from "./Version.tsx";
-import { SyncCard, useSyncStatus } from "../sync/SyncCard.tsx";
+import { useSyncStatus } from "../sync/SyncCard.tsx";
 
 type Outcome = { kind: "ok"; text: ReactNode } | { kind: "error"; text: string; problems?: string[] };
 
@@ -30,26 +29,6 @@ function download(name: string, text: string) {
 function failure(err: unknown): Outcome {
   if (err instanceof BackupError) return { kind: "error", text: err.message, problems: err.problems };
   return { kind: "error", text: `Something went wrong: ${String(err)}` };
-}
-
-/** Backup, restore and import. Reachable with no one selected, so a new tablet can be restored. */
-export function Data({ profile, profiles }: { profile: JFDIProfile | undefined; profiles: JFDIProfile[] }) {
-  const body = (
-    <>
-      <SyncCard saveBackup={saveBackupFile} />
-      <BackupSection />
-      <RestoreSection />
-      <ImportSection profiles={profiles} defaultProfile={profile?.id} />
-    </>
-  );
-  return profile ? (
-    <Screen profile={profile} route="data">
-      <h1 className="page-title">Backup</h1>
-      {body}
-    </Screen>
-  ) : (
-    <PlainScreen title="Backup">{body}</PlainScreen>
-  );
 }
 
 function Result({ outcome }: { outcome: Outcome | null }) {
@@ -91,13 +70,13 @@ function FileButton({ label, onFile, disabled }: { label: string; onFile: (text:
 }
 
 /** Saves a backup file of everything on this device. */
-async function saveBackupFile(now = new Date()): Promise<void> {
+export async function saveBackupFile(now = new Date()): Promise<void> {
   const backup = await buildBackup(db, APP, now);
   download(backupFileName(now), JSON.stringify(backup, null, 1));
   await recordBackup(db, now);
 }
 
-function BackupSection() {
+export function BackupSection() {
   const last = useLiveQuery(async () => (await db.settings.get("lastBackupAt"))?.value as string | undefined);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   async function save() {
@@ -111,7 +90,7 @@ function BackupSection() {
   }
   return (
     <section className="card" aria-labelledby="backup-heading">
-      <h2 id="backup-heading">Save a backup</h2>
+      <h3 id="backup-heading">Save a backup</h3>
       <p>One file with everyone's setup and history.</p>
       <p className="hint">Last backup: {last ? formatDateTime(last) : "never"}</p>
       <div className="actions actions-start">
@@ -144,7 +123,7 @@ const KIND_DONE: Record<RestoreKind, string> = {
 
 type Step = { file: JFDIBackup; here: JFDIBackup; stage: "choose" | "replace" };
 
-function RestoreSection() {
+export function RestoreSection() {
   const syncing = !!useSyncStatus()?.config;
   const before = useLiveQuery(async () => (await db.settings.get(BEFORE_RESTORE))?.value as BeforeRestore | undefined);
   const [step, setStep] = useState<Step | null>(null);
@@ -180,7 +159,7 @@ function RestoreSection() {
 
   return (
     <section className="card" aria-labelledby="restore-heading">
-      <h2 id="restore-heading">Restore a backup</h2>
+      <h3 id="restore-heading">Restore a backup</h3>
       <p>Brings back what's in a J.F.D.I. backup file. You choose whether to add what's missing from this device, or replace everything. Either way, it can be undone.</p>
       <p className="hint">To move to a new tablet, connect it to the home PC instead.</p>
       <div className="actions actions-start">
@@ -290,14 +269,14 @@ function RestoreSection() {
   );
 }
 
-function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProfile[]; defaultProfile: string | undefined }) {
+export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProfile[]; defaultProfile: string | undefined }) {
   const [who, setWho] = useState(defaultProfile ?? profiles[0]?.id ?? "");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
   const person = profiles.find((p) => p.id === who);
   return (
     <section className="card" aria-labelledby="import-heading">
-      <h2 id="import-heading">Import from Rebuild Log</h2>
+      <h3 id="import-heading">Import from Rebuild Log</h3>
       <p>Brings sessions, walks, check-ins and weigh-ins from a Rebuild Log backup into one person's history. Safe to repeat later with a newer backup: nothing is doubled.</p>
       {profiles.length === 0 ? (
         <p className="hint">Add a person first.</p>

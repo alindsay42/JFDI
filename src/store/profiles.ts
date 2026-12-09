@@ -64,6 +64,16 @@ export async function setProfileColour(db: JfdiDatabase, id: string, colour: str
   });
 }
 
+/** Renames a person. Their id stays the same, so nothing they've logged moves. */
+export async function setProfileName(db: JfdiDatabase, id: string, name: string, now = new Date()): Promise<void> {
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("A name is needed");
+  await db.transaction("rw", db.profiles, db.settings, async () => {
+    await db.profiles.update(id, { name: trimmed, updatedAt: now.toISOString() });
+    await markChanged(db);
+  });
+}
+
 const CURRENT = "currentProfile";
 
 export async function getCurrentProfileId(db: JfdiDatabase): Promise<string | null> {

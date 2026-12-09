@@ -436,15 +436,11 @@ test("gyms: a hotel gym with its own kit, picked on Today, and targets round to 
   await page.getByLabel("Training at").selectOption({ label: "Home gym" });
   await expect(squat.locator(".preview-target")).toContainText("30kg");
 
-  // Removing the hotel sends anyone there back home
-  await page.getByLabel("Training at").selectOption({ label: "Hotel" });
+  // Removing a gym is for the home PC (data.spec.ts checks it there)
   await page.getByRole("link", { name: "Edit gyms" }).click();
   await page.getByRole("link", { name: "Hotel" }).click();
-  await page.getByRole("button", { name: "Remove this gym" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
-  await expect(page.getByRole("link", { name: "Hotel" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByLabel("Training at")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Remove this gym" })).toHaveCount(0);
+  await expect(page.getByText("Removing a gym is done on the home PC.")).toBeVisible();
 });
 
 test("equipment: bars, dumbbells and other kit can be changed, and a bad value is explained", async ({ page }) => {

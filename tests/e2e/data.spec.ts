@@ -2,6 +2,12 @@ import { expect, test, type Page } from "@playwright/test";
 
 const REBUILD_BACKUP = "tests/fixtures/rebuild-log-backup-sample.json";
 
+// Backup, restore, import and removing people: household jobs, done on the home PC (a wide screen and a mouse).
+// The tablet's side is at the end of the file.
+const PC = { viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 };
+const TABLET = { viewport: { width: 1000, height: 600 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+test.use(PC);
+
 async function addPerson(page: Page, name: string, colour: string) {
   await page.goto("./#/who");
   await page.locator(".who").waitFor();
@@ -16,7 +22,7 @@ async function addPerson(page: Page, name: string, colour: string) {
 test("import Rebuild Log history, then again without doubling it", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");
-  await page.getByRole("link", { name: "Backup" }).click();
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions, 54 days, 9 weigh-ins");
 
@@ -33,11 +39,11 @@ test("import Rebuild Log history, then again without doubling it", async ({ page
 test("back up on one tablet and restore on another", async ({ page, browser }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");
-  await page.getByRole("link", { name: "Backup" }).click();
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions");
   await addPerson(page, "Diane", "Purple");
-  await page.getByRole("link", { name: "Backup" }).click();
+  await page.goto("./#/settings");
   await expect(page.getByText("Last backup: never")).toBeVisible();
 
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save a backup" }).click()]);
@@ -65,7 +71,7 @@ test("back up on one tablet and restore on another", async ({ page, browser }) =
 });
 
 async function saveBackup(page: Page): Promise<string> {
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save a backup" }).click()]);
   return (await download.path())!;
 }
@@ -81,7 +87,7 @@ async function people(page: Page): Promise<string[]> {
 test("restoring onto a device with data adds what's missing, replaces only once ticked, and can be undone", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");
-  await page.getByRole("link", { name: "Backup" }).click();
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions");
   const andrewOnly = await saveBackup(page);
@@ -89,11 +95,11 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   const both = await saveBackup(page);
 
   // Diane removed by mistake: adding what's missing brings her back and touches nothing else
-  await page.goto("./#/history");
+  await page.goto("./#/settings");
   await page.getByRole("button", { name: "Remove Diane" }).click();
   await page.getByRole("dialog", { name: "Remove Diane?" }).getByRole("button", { name: "Remove Diane" }).click();
   expect(await people(page)).toEqual(["Andrew"]);
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(both);
   const choose = page.getByRole("dialog", { name: "Restore this backup?" });
   await expect(choose).toContainText("keeps everything on this device and adds 1 person");
@@ -103,7 +109,7 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   expect(await people(page)).toEqual(["Andrew", "Diane"]);
 
   // An older backup: nothing to add, and replacing waits until the loss is acknowledged
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(andrewOnly);
   await expect(choose).toContainText("adds nothing, because everything in this backup is already here");
   await choose.getByRole("button", { name: "Replace everything…" }).click();
@@ -118,12 +124,12 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   expect(await people(page)).toEqual(["Andrew"]);
 
   // Undo puts Diane back; undoing the undo takes her away again
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   await page.getByRole("button", { name: "Undo this restore" }).click();
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back as it was before the restore");
   expect(await people(page)).toEqual(["Andrew", "Diane"]);
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   await expect(page.getByText(/Last restore: .* undid the restore of/)).toBeVisible();
   await page.getByRole("button", { name: "Undo this restore" }).click();
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
@@ -155,7 +161,7 @@ const RESTORE_TESTS = "test-copy/restore-tests";
 
 test("the restore test files do what their README says", async ({ page }) => {
   const restore = async (file: string) => {
-    await page.goto("./#/data");
+    await page.goto("./#/settings");
     await page.getByTestId("Choose a backup to restore").setInputFiles(`${RESTORE_TESTS}/${file}`);
     return page.getByRole("dialog", { name: /\?$/ });
   };
@@ -218,7 +224,7 @@ test("the restore test files do what their README says", async ({ page }) => {
   });
 
   // Step 5: undo puts back everything from step 3
-  await page.goto("./#/data");
+  await page.goto("./#/settings");
   await page.getByRole("button", { name: "Undo this restore" }).click();
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back");
@@ -228,32 +234,18 @@ test("the restore test files do what their README says", async ({ page }) => {
 test("files that aren't the right kind are explained", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");
-  await page.getByRole("link", { name: "Backup" }).click();
+  await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("alert")).toContainText("This is a Rebuild Log backup. Use Import from Rebuild Log instead.");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{}") });
   await expect(page.getByRole("alert").last()).toContainText("This isn't a Rebuild Log backup");
 });
 
-test("a person's colour can be changed, showing who has the others", async ({ page }) => {
-  await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
-  await addPerson(page, "Diane", "Purple");
-  await page.goto("./#/history");
-  const colours = page.getByRole("region", { name: "Diane's colour" });
-  await expect(colours.getByRole("radio", { name: "Purple" })).toBeChecked();
-  await expect(colours.getByRole("radio", { name: /^Blue\W+Andrew$/ })).toBeVisible();
-  await colours.getByRole("radio", { name: "Teal" }).check();
-  await expect(colours.getByRole("radio", { name: "Teal" })).toBeChecked();
-  expect((await onDevice(page)).people).toEqual(["Andrew #2563eb", "Diane #0d9488"]);
-  await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
-});
-
 test("remove a person, after confirming", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Andrew", "Blue");
   await addPerson(page, "Test", "Teal");
-  await page.goto("./#/history");
+  await page.goto("./#/settings");
   await page.getByRole("button", { name: "Remove Test" }).click();
   const dialog = page.getByRole("dialog", { name: "Remove Test?" });
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -263,4 +255,73 @@ test("remove a person, after confirming", async ({ page }) => {
   await expect(page.getByText("Who's training?")).toBeVisible();
   await expect(page.getByRole("button", { name: "Test" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Andrew" })).toBeVisible();
+});
+
+test("on the PC, a gym can be removed, sending anyone there back home", async ({ page }) => {
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await page.goto("./#/settings");
+  await page.getByRole("link", { name: "Gyms and equipment" }).click();
+  await page.getByRole("button", { name: "+ Add a gym" }).click();
+  await page.getByLabel("New gym name").fill("Hotel");
+  await page.getByRole("button", { name: "Add gym" }).click();
+  await expect(page.getByRole("link", { name: "Hotel" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Remove this gym" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByRole("link", { name: "Hotel" })).toHaveCount(0);
+});
+
+test.describe("on a tablet", () => {
+  test.use(TABLET);
+
+  test("Settings has your name, colour, this device and the gyms, but household changes are left to the PC", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Diane", "Purple");
+    await page.getByRole("link", { name: "Settings" }).click();
+    for (const h of ["You", "This device", "Household", "About"]) await expect(page.getByRole("heading", { name: h, level: 2 })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Gyms and equipment" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+    await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(0);
+    await expect(page.getByTestId("Choose a Rebuild Log backup")).toHaveCount(0);
+    await expect(page.getByText("so they're on the home PC")).toBeVisible();
+  });
+
+  test("an empty tablet can still restore", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("link", { name: "Restore a backup instead" }).click();
+    await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(1);
+    await expect(page.getByTestId("Choose a Rebuild Log backup")).toHaveCount(0);
+  });
+
+  test("rename yourself and change your colour, showing who has the others", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Diane", "Purple");
+    await page.goto("./#/settings");
+    const name = page.locator("form", { has: page.getByRole("heading", { name: "Name" }) });
+    await expect(name.getByRole("button", { name: "Rename" })).toBeDisabled();
+    await name.getByRole("textbox").fill("Di");
+    await name.getByRole("button", { name: "Rename" }).click();
+    await expect(page.locator(".you-bar")).toContainText("Di");
+    await expect(name.getByRole("status")).toContainText("Renamed");
+
+    const colours = page.getByRole("region", { name: "Colour" });
+    await expect(colours.getByRole("radio", { name: "Purple" })).toBeChecked();
+    await expect(colours.getByRole("radio", { name: /^Blue\W+Andrew$/ })).toBeVisible();
+    await colours.getByRole("radio", { name: "Teal" }).check();
+    await expect(colours.getByRole("radio", { name: "Teal" })).toBeChecked();
+    expect((await onDevice(page)).people).toEqual(["Andrew #2563eb", "Di #0d9488"]);
+    await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
+  });
+
+  test("changing a gym's kit says who else it affects", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Diane", "Purple");
+    await page.goto("./#/equipment");
+    await expect(page.getByRole("note")).toContainText("Andrew also trains at Home gym.");
+    await expect(page.getByRole("note")).toContainText("changes their targets too");
+  });
 });

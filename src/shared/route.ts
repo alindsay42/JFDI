@@ -2,9 +2,9 @@
 // including pull request test versions.
 import { useSyncExternalStore } from "react";
 
-export const ROUTES = ["today", "who", "progress", "data", "programme", "session", "help", "whats-new", "equipment", "exercises", "dashboard"] as const;
+export const ROUTES = ["today", "who", "progress", "settings", "programme", "session", "help", "whats-new", "equipment", "exercises", "dashboard"] as const;
 /** Older addresses, still understood */
-const ALIASES: Record<string, Route> = { person: "progress", history: "progress", build: "programme" };
+const ALIASES: Record<string, Route> = { person: "progress", history: "progress", build: "programme", data: "settings" };
 export type Route = (typeof ROUTES)[number];
 
 /** The address after the #, without any ?query (the dashboard keeps its filters there) */

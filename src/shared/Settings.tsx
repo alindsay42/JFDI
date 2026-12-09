@@ -1,0 +1,162 @@
+// Settings, grouped by who they affect. On a tablet or phone a person's settings only change things for them
+// or for this device; changes for the whole household (removing someone, restoring, importing) are on the PC.
+import { useLiveQuery } from "dexie-react-hooks";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { JFDIProfile } from "../formats/generated/profile.ts";
+import { db } from "../store/db.ts";
+import { deleteProfile, setProfileColour, setProfileName } from "../store/profiles.ts";
+import { SyncCard } from "../sync/SyncCard.tsx";
+import { Confirm } from "./Confirm.tsx";
+import { BackupSection, ImportSection, RestoreSection, saveBackupFile } from "./Data.tsx";
+import { usePC } from "./device.ts";
+import { go } from "./route.ts";
+import { PlainScreen, Screen } from "./Screen.tsx";
+import { cssVar } from "./style.ts";
+import { Swatches } from "./Swatches.tsx";
+import { APP, AppearancePicker } from "./Version.tsx";
+
+/** Reachable with no one chosen too, so a new tablet can connect or be restored. */
+export function Settings({ profile, profiles }: { profile: JFDIProfile | undefined; profiles: JFDIProfile[] }) {
+  const pc = usePC();
+  // A device with nothing on it can always restore, such as a new tablet when the PC is lost too
+  const empty = useLiveQuery(async () => (await db.profiles.count()) + (await db.sessions.count()) === 0);
+  // Once seen empty, restoring stays on screen for this visit, so its result shows after the restore fills it
+  const wasEmpty = useRef(false);
+  if (empty) wasEmpty.current = true;
+  const household = pc || wasEmpty.current;
+
+  const body = (
+    <>
+      {profile && (
+        <>
+          <h2 className="settings-group">You</h2>
+          <PersonName profile={profile} />
+          <PersonColour profile={profile} />
+        </>
+      )}
+
+      <h2 className="settings-group">This device</h2>
+      <section className="card" aria-labelledby="look-heading">
+        <h3 id="look-heading">Light or dark</h3>
+        <p className="hint">For this device. It's at the bottom of every screen too.</p>
+        <AppearancePicker />
+      </section>
+      <SyncCard saveBackup={saveBackupFile} />
+      <BackupSection />
+
+      <h2 className="settings-group">Household</h2>
+      <section className="card" aria-labelledby="kit-heading">
+        <h3 id="kit-heading">Gyms and exercises</h3>
+        <p className="hint">Shared by everyone.{!pc && " You can add a gym and change its kit here; removing a gym is on the home PC."}</p>
+        <div className="settings-links">
+          <a className="btn btn-quiet" href="#/equipment">Gyms and equipment</a>
+          <a className="btn btn-quiet" href="#/exercises">Your exercises</a>
+        </div>
+      </section>
+      {pc && <People profiles={profiles} />}
+      {household && <RestoreSection />}
+      {pc && <ImportSection profiles={profiles} defaultProfile={profile?.id} />}
+      {!household && (
+        <p className="settings-pc-note">Removing a person, restoring a backup and importing history change things for everyone, so they're on the home PC.</p>
+      )}
+
+      <h2 className="settings-group">About</h2>
+      <section className="card" aria-labelledby="about-heading">
+        <h3 id="about-heading">J.F.D.I.</h3>
+        <p className="hint">Version {APP.version} ({APP.commit})</p>
+        <div className="settings-links">
+          <a className="btn btn-quiet" href="#/help">Help</a>
+          <a className="btn btn-quiet" href="#/whats-new">What's new</a>
+        </div>
+      </section>
+    </>
+  );
+  return profile ? (
+    <Screen profile={profile} route="settings">
+      <h1 className="page-title">Settings</h1>
+      {body}
+    </Screen>
+  ) : (
+    <PlainScreen title="Settings">{body}</PlainScreen>
+  );
+}
+
+function PersonName({ profile }: { profile: JFDIProfile }) {
+  const [name, setName] = useState(profile.name);
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setName(profile.name), [profile.name]);
+  const changed = name.trim() !== "" && name.trim() !== profile.name;
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!changed) return;
+    void setProfileName(db, profile.id, name).then(() => setSaved(true));
+  }
+  return (
+    <form className="card" aria-labelledby="name-heading" onSubmit={submit}>
+      <h3 id="name-heading">Name</h3>
+      <div className="goal-form">
+        <label className="field field-inline">
+          <span className="visually-hidden">Name</span>
+          <input value={name} onChange={(e) => { setName(e.target.value); setSaved(false); }} autoComplete="off" maxLength={40} required />
+        </label>
+        <button type="submit" className="btn btn-you" disabled={!changed}>Rename</button>
+      </div>
+      {saved && <p className="hint" role="status">Renamed. Everything logged stays with you.</p>}
+    </form>
+  );
+}
+
+function PersonColour({ profile }: { profile: JFDIProfile }) {
+  const others = useLiveQuery(async () => {
+    const by: Record<string, string[]> = {};
+    for (const p of await db.profiles.toArray()) if (p.id !== profile.id) (by[p.colour] ??= []).push(p.name);
+    return by;
+  }, [profile.id]);
+  // Shows the pick at once; follows the saved colour too, such as one changed on another device
+  const [picked, setPicked] = useState(profile.colour);
+  useEffect(() => setPicked(profile.colour), [profile.colour]);
+  return (
+    <section className="card" aria-labelledby="colour-heading">
+      <h3 id="colour-heading">Colour</h3>
+      <p className="hint">Frames every screen and marks you on the charts. A change shows straight away, and on the other synced devices.</p>
+      <fieldset className="field">
+        <legend className="visually-hidden">Colour</legend>
+        <Swatches value={picked} onChange={(hex) => { setPicked(hex); void setProfileColour(db, profile.id, hex); }} others={others} />
+      </fieldset>
+    </section>
+  );
+}
+
+/** Everyone on this device, each with a way to remove them. PC only. */
+function People({ profiles }: { profiles: JFDIProfile[] }) {
+  const [removing, setRemoving] = useState<JFDIProfile | null>(null);
+  return (
+    <section className="card" aria-labelledby="people-heading">
+      <h3 id="people-heading">People</h3>
+      <p className="hint">Add someone from Who's training. Removing someone deletes their history from every synced device, so back up first.</p>
+      <ul className="people-list">
+        {profiles.map((p) => (
+          <li key={p.id}>
+            <span className="person-dot" style={cssVar("--swatch", p.colour)} aria-hidden="true" />
+            <span className="person-name">{p.name}</span>
+            <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(p)}>Remove {p.name}</button>
+          </li>
+        ))}
+      </ul>
+      <Confirm
+        open={!!removing}
+        title={`Remove ${removing?.name}?`}
+        confirmLabel={`Remove ${removing?.name}`}
+        danger
+        onCancel={() => setRemoving(null)}
+        onConfirm={() => {
+          const id = removing!.id;
+          setRemoving(null);
+          void deleteProfile(db, id).then(() => go("who"));
+        }}
+      >
+        <p>Their setup and every session, check-in and weigh-in will be deleted. This can't be undone, except by restoring a backup.</p>
+      </Confirm>
+    </section>
+  );
+}

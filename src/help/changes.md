@@ -4,7 +4,10 @@ The newest version is first. The version you're running is at the bottom of ever
 
 ## 0.28.0 · 9 December 2026
 
-- **Change a person's colour** on their Progress tab, near the bottom. It shows straight away, and on the other synced devices. Each colour says who else has it.
+- **A Settings tab** (the cog) replaces Backup. It gathers everything that isn't training: you, this device, the household, and about.
+- **Change your name and colour** in Settings. A new colour shows straight away and on the other synced devices, and each colour says who else has it.
+- **Household changes are made on the home PC:** removing a person, restoring a backup and importing history. They change things for everyone, so a tablet or phone leaves them to the PC. A brand-new, empty tablet can still restore.
+- **Gyms:** you can still add a gym and change its kit on the tablet. If someone else trains there, it now says so, as their targets change too. Removing a gym is on the PC.
 
 ## 0.27.0 · 9 December 2026
 

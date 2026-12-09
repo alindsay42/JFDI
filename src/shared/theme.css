@@ -56,7 +56,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
-h1, h2, p { margin: 0; }
+h1, h2, h3, p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -72,7 +72,19 @@ a { color: inherit; }
   border-radius: var(--radius);
   padding: var(--gap);
 }
-.card h2 { font-size: 1.3rem; margin-bottom: 0.4em; }
+.card h2, .card h3 { font-size: 1.3rem; margin-bottom: 0.4em; }
+/* Settings: a heading for each group of cards */
+.tab-icon { vertical-align: -3px; margin-right: 6px; }
+.settings-group { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 28px 0 -4px; }
+.settings-group:first-of-type { margin-top: 8px; }
+.settings-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.card > .appearance, .card > .people-list { margin-top: 12px; }
+.settings-pc-note { color: var(--muted); }
+.people-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.people-list li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.people-list .person-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--swatch); flex: none; }
+.people-list .person-name { flex: 1; font-weight: 600; }
+.shared-gym { padding: 10px 14px; border-radius: 10px; border: 2px solid var(--line); }
 .hint, .empty p { color: var(--muted); }
 
 .btn {
