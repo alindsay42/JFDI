@@ -2,6 +2,11 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.29.0 · 9 December 2026
+
+- **Bars stay in step with your gyms.** Choosing a bar for your own exercise that no gym has, such as a junior bar, offers to add it to home, with its usual weight to check. Equipment and the programme builder point out a bar a programme uses that the gym hasn't got, and the weight its targets are assuming, with the same one-step **Add**.
+- **A better guess for a bar's weight:** when a programme needs a bar the gym doesn't have, it assumes that bar's usual weight (a junior bar 10kg, say) rather than 20kg.
+
 ## 0.28.0 · 9 December 2026
 
 - **A Settings tab** (the cog) replaces Backup. It gathers everything that isn't training: you, this device, the household, and about.
