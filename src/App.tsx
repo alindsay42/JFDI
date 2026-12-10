@@ -12,7 +12,7 @@ import { UpdateBanner } from "./shared/UpdateBanner.tsx";
 import { WhoIsTraining } from "./shared/WhoIsTraining.tsx";
 import { db, testVersion, isTestCopy } from "./store/db.ts";
 import { loadOwnExercises } from "./store/exercises.ts";
-import { getCurrentProfileId } from "./store/profiles.ts";
+import { getCurrentProfileId, getPeople } from "./store/profiles.ts";
 import { Progress } from "./train/Progress.tsx";
 import { Session } from "./train/Session.tsx";
 import { Today } from "./train/Today.tsx";
@@ -20,7 +20,7 @@ import { Today } from "./train/Today.tsx";
 export function App() {
   const route = useRoute();
   const params = useRouteParams();
-  const profiles = useLiveQuery(() => db.profiles.orderBy("name").toArray());
+  const profiles = useLiveQuery(() => getPeople(db));
   const currentId = useLiveQuery(() => getCurrentProfileId(db));
   // The household's own exercises join the library before anything is shown, and whenever they change
   const own = useLiveQuery(() => loadOwnExercises(db));

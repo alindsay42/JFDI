@@ -1,9 +1,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { backupDue } from "../store/backup.ts";
 import { db } from "../store/db.ts";
-import { addProfile, PROFILE_COLOURS, setCurrentProfileId } from "../store/profiles.ts";
+import { addProfile, PROFILE_COLOURS, setCurrentProfileId, setPeopleOrder } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
 import { youStyle } from "./style.ts";
@@ -21,8 +21,84 @@ async function choose(id: string) {
   go("today");
 }
 
+/**
+ * Dragging people into order: hold a person (on a touch screen) or press and move (with a mouse), then
+ * drag over the others. A tap still chooses. With the keyboard, Shift and an arrow moves the focused person.
+ */
+function useArrange(profiles: JFDIProfile[]) {
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const moved = useRef(false);
+  // A change from elsewhere (another device) wins over an arrangement that's finished
+  useEffect(() => { if (!dragging) setOrder(null); }, [profiles, dragging]);
+  const ids = order ?? profiles.map((p) => p.id);
+
+  const save = (next: string[]) => { setOrder(next); void setPeopleOrder(db, next); };
+  const moveTo = (list: string[], id: string, to: number) => {
+    const next = list.filter((x) => x !== id);
+    next.splice(to, 0, id);
+    return next;
+  };
+
+  const start = (id: string, e: ReactPointerEvent) => {
+    if (e.button !== 0 || profiles.length < 2) return;
+    moved.current = false;
+    const x0 = e.clientX, y0 = e.clientY;
+    let live = false;
+    let current = ids;
+    const begin = () => { live = true; moved.current = true; setDragging(id); };
+    // On touch, a hold starts the drag, so a swipe still scrolls and a tap still chooses
+    const hold = e.pointerType === "mouse" ? undefined : setTimeout(begin, 350);
+    // Once dragging on a touch screen, the page mustn't scroll instead
+    const noScroll = (ev: TouchEvent) => { if (live) ev.preventDefault(); };
+    addEventListener("touchmove", noScroll, { passive: false });
+    const move = (ev: PointerEvent) => {
+      if (!live) {
+        const far = Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8;
+        if (far && e.pointerType === "mouse") begin();
+        else if (far) { clearTimeout(hold); return stop(); }
+        if (!live) return;
+      }
+      ev.preventDefault();
+      const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-person]")?.dataset.person;
+      if (over && over !== id) {
+        current = moveTo(current, id, current.indexOf(over));
+        setOrder(current);
+      }
+    };
+    const stop = () => {
+      clearTimeout(hold);
+      removeEventListener("touchmove", noScroll);
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", end);
+      removeEventListener("pointercancel", stop);
+      setDragging(null);
+    };
+    const end = () => {
+      const wasLive = live;
+      stop();
+      if (wasLive && current.join() !== profiles.map((p) => p.id).join()) save(current);
+    };
+    addEventListener("pointermove", move, { passive: false });
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", stop);
+  };
+
+  const nudge = (id: string, by: -1 | 1) => {
+    const i = ids.indexOf(id);
+    if (i + by < 0 || i + by >= ids.length) return;
+    save(moveTo(ids, id, i + by));
+  };
+
+  const ordered = ids.map((id) => profiles.find((p) => p.id === id)).filter((p): p is JFDIProfile => !!p);
+  /** Whether the last press was a drag, so it shouldn't count as choosing */
+  const wasDrag = () => { const d = moved.current; moved.current = false; return d; };
+  return { ordered, dragging, start, nudge, wasDrag };
+}
+
 export function WhoIsTraining({ profiles, currentId }: Props) {
   const [adding, setAdding] = useState(profiles.length === 0);
+  const arrange = useArrange(profiles);
 
   return (
     <main className="who">
@@ -34,14 +110,22 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
 
       {profiles.length > 0 && (
         <ul className="people" aria-label="People">
-          {profiles.map((p) => (
-            <li key={p.id}>
+          {arrange.ordered.map((p) => (
+            <li key={p.id} data-person={p.id} className={arrange.dragging === p.id ? "is-dragging" : undefined}>
               <button
                 type="button"
                 className="person you"
                 style={youStyle(p.colour)}
                 aria-current={p.id === currentId ? "true" : undefined}
-                onClick={() => void choose(p.id)}
+                aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
+                onPointerDown={(e) => arrange.start(p.id, e)}
+                onClick={() => { if (!arrange.wasDrag()) void choose(p.id); }}
+                onKeyDown={(e) => {
+                  if (!e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+                  e.preventDefault();
+                  arrange.nudge(p.id, e.key === "ArrowLeft" ? -1 : 1);
+                }}
+                onContextMenu={(e) => e.preventDefault()}
               >
                 <PersonBadge profile={p} />
                 <span className="person-name">{p.name}</span>
@@ -58,6 +142,8 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
           )}
         </ul>
       )}
+
+      {profiles.length > 1 && <p className="hint who-hint">Drag a person to change the order (on a touch screen, hold them first). The order is the same on every device.</p>}
 
       {adding && <AddPerson onCancel={profiles.length ? () => setAdding(false) : undefined} />}
 

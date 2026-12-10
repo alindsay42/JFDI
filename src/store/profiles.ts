@@ -83,6 +83,26 @@ export async function setProfilePhoto(db: JfdiDatabase, id: string, photo: strin
   });
 }
 
+const ORDER = "peopleOrder";
+
+/** People in an order: as arranged, then anyone not in it (added since, or on another device) as they come. */
+export function inOrder<T extends { id: string }>(people: T[], order: readonly string[]): T[] {
+  const at = (id: string) => { const i = order.indexOf(id); return i < 0 ? order.length : i; };
+  return [...people].sort((a, b) => at(a.id) - at(b.id));
+}
+
+/** Everyone, in the order they're arranged on Who's training; anyone not arranged yet goes last, by name. */
+export async function getPeople(db: JfdiDatabase): Promise<JFDIProfile[]> {
+  const order = (await db.settings.get(ORDER))?.value;
+  return inOrder(await db.profiles.orderBy("name").toArray(), Array.isArray(order) ? order as string[] : []);
+}
+
+/** Arranges the people, for everyone on every synced device. */
+export async function setPeopleOrder(db: JfdiDatabase, ids: string[]): Promise<void> {
+  await db.settings.put({ key: ORDER, value: ids });
+  await markChanged(db);
+}
+
 const CURRENT = "currentProfile";
 
 export async function getCurrentProfileId(db: JfdiDatabase): Promise<string | null> {

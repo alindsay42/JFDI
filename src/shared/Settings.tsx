@@ -13,7 +13,8 @@ import { go } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
 import { cssVar, youStyle } from "./style.ts";
 import { PersonBadge } from "./PersonBadge.tsx";
-import { shrinkPhoto } from "./photo.ts";
+import { framePhoto, loadPhoto } from "./photo.ts";
+import { centred, pan, zoomOf, zoomTo, type Frame } from "../engine/frame.ts";
 import { Swatches } from "./Swatches.tsx";
 import { APP, AppearancePicker } from "./Version.tsx";
 
@@ -112,29 +113,92 @@ function PersonName({ profile }: { profile: JFDIProfile }) {
 function PersonPhoto({ profile }: { profile: JFDIProfile }) {
   const input = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState("");
+  const [image, setImage] = useState<ImageBitmap | null>(null);
+  const done = () => { image?.close(); setImage(null); };
   return (
     <section className="card" aria-labelledby="photo-heading">
       <h3 id="photo-heading">Picture</h3>
-      <p className="hint">Shown at the top of the screen instead of your initial. It's cropped to a square from the middle.</p>
-      <div className="photo-row">
-        <span style={youStyle(profile.colour)} className="you"><PersonBadge profile={profile} /></span>
-        <button type="button" className="btn" onClick={() => input.current?.click()}>{profile.photo ? "Change picture" : "Choose a picture"}</button>
-        {profile.photo && (
-          <button type="button" className="btn btn-quiet" onClick={() => void setProfilePhoto(db, profile.id, null)}>Remove picture</button>
-        )}
-        <input ref={input} type="file" accept="image/*" hidden data-testid="Choose a picture"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (!file) return;
-            setProblem("");
-            shrinkPhoto(file)
-              .then((photo) => setProfilePhoto(db, profile.id, photo))
-              .catch(() => setProblem("That file couldn't be read as a picture. Try a photo saved as JPEG or PNG."));
-          }} />
-      </div>
+      <p className="hint">Shown at the top of the screen instead of your initial. After choosing one, drag it to frame the part you want.</p>
+      {image ? (
+        <PhotoFramer image={image} onCancel={done} onUse={(f) => { void setProfilePhoto(db, profile.id, framePhoto(image, f)); done(); }} />
+      ) : (
+        <div className="photo-row">
+          <span style={youStyle(profile.colour)} className="you"><PersonBadge profile={profile} /></span>
+          <button type="button" className="btn" onClick={() => input.current?.click()}>{profile.photo ? "Change picture" : "Choose a picture"}</button>
+          {profile.photo && (
+            <button type="button" className="btn btn-quiet" onClick={() => void setProfilePhoto(db, profile.id, null)}>Remove picture</button>
+          )}
+        </div>
+      )}
+      <input ref={input} type="file" accept="image/*" hidden data-testid="Choose a picture"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setProblem("");
+          loadPhoto(file)
+            .then(setImage)
+            .catch(() => setProblem("That file couldn't be read as a picture. Try a photo saved as JPEG or PNG."));
+        }} />
       {problem && <p className="problems" role="alert">{problem}</p>}
     </section>
+  );
+}
+
+const VIEW = 240;
+
+/** Choosing the square of a picture to keep: drag to move it, the slider (or the mouse wheel) to zoom. */
+function PhotoFramer({ image, onUse, onCancel }: { image: ImageBitmap; onUse: (f: Frame) => void; onCancel: () => void }) {
+  const { width: w, height: h } = image;
+  const [frame, setFrame] = useState<Frame>(() => centred(w, h));
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.clearRect(0, 0, VIEW * 2, VIEW * 2);
+    ctx.drawImage(image, frame.x, frame.y, frame.side, frame.side, 0, 0, VIEW * 2, VIEW * 2);
+  }, [image, frame]);
+
+  const drag = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.preventDefault();
+    let x = e.clientX, y = e.clientY;
+    const view = e.currentTarget.getBoundingClientRect().width;
+    const move = (ev: PointerEvent) => {
+      const dx = ev.clientX - x, dy = ev.clientY - y;
+      x = ev.clientX; y = ev.clientY;
+      setFrame((f) => pan(f, dx, dy, view, w, h));
+    };
+    const end = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+  };
+  const zoom = zoomOf(frame, w, h);
+  const step = 16;
+
+  return (
+    <div className="framer">
+      <div className="framer-box">
+      <canvas ref={canvas} className="framer-view" width={VIEW * 2} height={VIEW * 2} role="img" aria-label="The part of the picture to keep" tabIndex={0}
+        onPointerDown={drag}
+        onWheel={(e) => setFrame((f) => zoomTo(f, zoomOf(f, w, h) * (e.deltaY < 0 ? 1.1 : 1 / 1.1), w, h))}
+        onKeyDown={(e) => {
+          const by: Record<string, [number, number]> = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+          const d = by[e.key];
+          if (!d) return;
+          e.preventDefault();
+          setFrame((f) => pan(f, d[0], d[1], VIEW, w, h));
+        }} />
+      </div>
+      <label className="field framer-zoom"><span>Zoom</span>
+        <input type="range" min={1} max={4} step={0.05} value={Math.min(4, zoom)} onChange={(e) => setFrame((f) => zoomTo(f, Number(e.target.value), w, h))} />
+      </label>
+      <p className="hint">Drag the picture to move it; the circle shows what's kept at the top of the screen.</p>
+      <div className="actions actions-start">
+        <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>
+        <button type="button" className="btn btn-you" onClick={() => onUse(frame)}>Use this picture</button>
+      </div>
+    </div>
   );
 }
 
