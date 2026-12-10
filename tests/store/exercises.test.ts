@@ -120,6 +120,13 @@ describe("your own exercises", () => {
     const each = await updateOwnExercise(db, curl.id, { ...inputOf(curl), measure: "load", each: true });
     expect(each).toMatchObject({ measure: "load", loadPer: "each" });
     expect((await db.programmes.get(p.id))!.exercises.find((e) => e.id === curl.id)).toMatchObject({ measure: "load", loadPer: "each" });
+
+    // In someone's history (here a goal) but no programme: the same one change
+    const plank = await addOwnExercise(db, { name: "Weighted hang", pattern: "pull", measure: "reps", implement: "bodyweight", requires: [] });
+    await addProfile(db, "Sam", "#0d9488");
+    await setGoal(db, "sam", { exercise: plank.id, kg: 10 });
+    expect(await usesOf(db, plank.id)).toEqual({ programmes: [], history: true });
+    await expect(updateOwnExercise(db, plank.id, { ...inputOf(plank), measure: "load", implement: "plate" })).resolves.toMatchObject({ measure: "load", implement: "bodyweight" });
   });
 
   it("stays once it's in someone's history or goals, and goes when it isn't", async () => {
