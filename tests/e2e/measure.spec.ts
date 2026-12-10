@@ -69,6 +69,7 @@ test("a Reps exercise already done and in a programme can start taking a weight,
   await press.getByRole("button", { name: "Set 1 done" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
 
   // History has both: the first workout's reps, unchanged, and the weight since
   await page.goto("./#/progress");
