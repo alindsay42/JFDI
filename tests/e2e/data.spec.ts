@@ -480,7 +480,14 @@ test.describe("on a tablet", () => {
     await page.keyboard.press("Shift+ArrowLeft");
     await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
 
-    // Kept: after a reload, and in the dashboard's list of people
+    // Kept on the device (once saved), so after a reload, and in the dashboard's list of people
+    await expect.poll(() => page.evaluate(async () => {
+      const name = (await indexedDB.databases()).map((d) => d.name!).find((n) => n.startsWith("jfdi"))!;
+      const idb = await new Promise<IDBDatabase>((ok, fail) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = fail; });
+      const row = await new Promise<{ value?: string[] } | undefined>((ok) => { const r = idb.transaction("settings").objectStore("settings").get("peopleOrder"); r.onsuccess = () => ok(r.result); });
+      idb.close();
+      return row?.value?.join();
+    })).toBe("diane,brodie,andrew");
     await page.reload();
     await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
     await page.getByRole("button", { name: /Andrew/ }).click();
