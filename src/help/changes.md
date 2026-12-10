@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.34.0 · 10 December 2026
+
+- **Two new exercises for the shoulders:** **Prone Y raise** and **Push-up plus**, for the muscles that hold the shoulder blades in place. They're in the list when choosing exercises.
+
 ## 0.33.0 · 10 December 2026
 
 - **A clock during the workout,** at the top, showing how long it's been going.

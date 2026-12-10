@@ -375,3 +375,21 @@ test("weighted kit: kettlebells in the gym, an exercise done with them builds re
   await expect(page.getByLabel("Double kettlebell front squat reps")).toHaveValue("8-12");
   await expect(page.getByRole("button", { name: /^Double kettlebell front squat progression: Reps to the top of the range, then \+2\.5kg/ })).toBeVisible();
 });
+
+test("the shoulder exercises, prone Y raise and push-up plus, can be chosen for a workout", async ({ page }) => {
+  await start(page);
+  await page.getByLabel("Name").fill("Shoulders");
+  await page.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("link", { name: /Day 1/ }).click();
+
+  const all = page.getByRole("listbox", { name: "All exercises" });
+  await page.getByLabel("Search exercises").fill("prone");
+  await all.getByRole("option", { name: "Prone Y raise", exact: true }).click();
+  await page.getByRole("button", { name: "Add highlighted" }).click();
+  await page.getByLabel("Search exercises").fill("push-up plus");
+  await all.getByRole("option", { name: "Push-up plus", exact: true }).click();
+  await page.getByRole("button", { name: "Add highlighted" }).click();
+  const chosen = page.getByRole("listbox", { name: "In this workout" }).getByRole("option");
+  await expect(chosen).toHaveCount(2);
+  await expect(chosen).toHaveText([/Prone Y raise/, /Push-up plus/]);
+});

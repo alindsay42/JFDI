@@ -1,7 +1,7 @@
 {
  "format": "jfdi-library",
  "formatVersion": 1,
- "updatedAt": "2026-11-06T10:30:00Z",
+ "updatedAt": "2026-12-10T16:00:00Z",
  "families": [
   {
    "id": "squat",
@@ -1400,6 +1400,21 @@
    "notes": "Hands on a bench or bar in the rack. Easier the higher the hands."
   },
   {
+   "id": "push-up-plus",
+   "name": "Push-up plus",
+   "family": "dip",
+   "measure": "reps",
+   "implement": "bodyweight",
+   "pattern": "push",
+   "requires": [],
+   "muscles": [
+    "serratus",
+    "chest",
+    "triceps"
+   ],
+   "notes": "A push-up, then push the floor away at the top so the shoulder blades spread. Hands on a bench to make it easier."
+  },
+  {
    "id": "dip",
    "name": "Dip",
    "family": "dip",
@@ -1950,6 +1965,26 @@
     "upper-back"
    ],
    "restSec": 45
+  },
+  {
+   "id": "prone-y-raise",
+   "name": "Prone Y raise",
+   "family": "upper-back",
+   "measure": "reps",
+   "implement": "bodyweight",
+   "pattern": "isolation",
+   "requires": [
+    "abx-bench"
+   ],
+   "muscles": [
+    "lower-traps",
+    "rear-delts"
+   ],
+   "flags": [
+    "overhead"
+   ],
+   "restSec": 45,
+   "notes": "Face down on the incline bench, arms up and out in a Y, thumbs up, shoulders down away from the ears. Add a light dumbbell in each hand when it's easy."
   },
   {
    "id": "rear-delt-fly",
