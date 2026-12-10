@@ -99,7 +99,7 @@ Add exercises the app doesn't come with, such as an ab wheel rollout. Open **Edi
 - **Needs:** tick the kit it needs, from your gyms. Add new kit, such as an ab wheel, under **Other kit** in Equipment first.
 - **Notes:** how to do it.
 
-Once an exercise is in a programme, or someone has done it, what it counts and what it's done with can't change, and it can't be removed. Its name, movement, kit and notes still can, and programmes using it take the new name.
+Once an exercise is in a programme, or someone has done it, what it counts and what it's done with can't change, and it can't be removed. Its name, movement, kit and notes still can, and programmes using it take the new name. One change is still allowed: **Reps** can become **Weight and reps**, for an exercise that's started taking a weight. Sets already done keep their reps and just have no weight, and programmes using it start setting a weight for it.
 
 ## Gyms and equipment
 

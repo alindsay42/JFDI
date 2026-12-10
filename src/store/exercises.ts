@@ -122,8 +122,16 @@ export async function usesOf(db: JfdiDatabase, id: string): Promise<Uses> {
 export const isUsed = (u: Uses) => u.programmes.length > 0 || u.history;
 
 /**
+ * Whether a used exercise may go from `before` to counting `measure`: only Reps to Weight and reps, which
+ * loses nothing (the sets already done simply have no weight).
+ */
+export const canStartWeighing = (before: Pick<OwnExercise, "measure">, measure: OwnExercise["measure"]) =>
+  before.measure === "reps" && measure === "load";
+
+/**
  * Changes an exercise. Once it's been used, what it counts, what it's done with and its bar stay as they
- * were. Programmes that have it take the new name, movement and notes.
+ * were, except that Reps can become Weight and reps. Programmes that have it take the new name, movement
+ * and notes, and the new measure.
  */
 export async function updateOwnExercise(db: JfdiDatabase, id: string, input: ExerciseInput): Promise<OwnExercise> {
   return changing(db, () => db.transaction("rw", [db.settings, db.programmes, db.sessions, db.profiles], async () => {
@@ -133,7 +141,11 @@ export async function updateOwnExercise(db: JfdiDatabase, id: string, input: Exe
     let next = exerciseOf(id, input);
     if (isUsed(await usesOf(db, id))) {
       const fixed = inputOf(before);
-      next = exerciseOf(id, { ...input, measure: fixed.measure, implement: fixed.implement, barType: fixed.barType, weights: fixed.weights, each: fixed.each });
+      const weighing = canStartWeighing(before, input.measure);
+      next = exerciseOf(id, {
+        ...input, measure: weighing ? "load" : fixed.measure, implement: fixed.implement, barType: fixed.barType, weights: fixed.weights,
+        each: weighing ? input.each : fixed.each,
+      });
     }
     if (own.some((e) => e.id !== id && e.name.toLowerCase() === next.name.toLowerCase())) throw new Error(`There's already an exercise called "${next.name}"`);
     await write(db, own.map((e) => (e.id === id ? next : e)));
@@ -145,6 +157,10 @@ export async function updateOwnExercise(db: JfdiDatabase, id: string, input: Exe
       copy.name = next.name;
       copy.pattern = next.pattern;
       copy.family = next.family;
+      if (copy.measure !== next.measure) {
+        copy.measure = next.measure;
+        if (next.loadPer) copy.loadPer = next.loadPer;
+      }
       if (next.notes) copy.notes = next.notes;
       else delete copy.notes;
       return true;

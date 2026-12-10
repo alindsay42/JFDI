@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.30.0 · 10 December 2026
+
+- **An exercise set up as Reps can start taking a weight,** even once it's in a programme or someone's history. Edit it and change **What it counts** to **Weight and reps**. Sets already done keep their reps with no weight, and the programmes that have it start setting a weight. Other changes to what it counts still wait until it's unused, as they'd lose what's been logged.
+
 ## 0.29.0 · 9 December 2026
 
 - **Bars stay in step with your gyms.** Choosing a bar for your own exercise that no gym has, such as a junior bar, offers to add it to home, with its usual weight to check. Equipment and the programme builder point out a bar a programme uses that the gym hasn't got, and the weight its targets are assuming, with the same one-step **Add**.
