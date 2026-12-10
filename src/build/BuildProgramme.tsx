@@ -9,7 +9,7 @@ import { assignProgramme, localDate, ProfileError, setStartingLoads, stopProgram
 import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
 import { missingBars } from "../engine/bars.ts";
-import { missingKit, unmatched } from "../engine/kit.ts";
+import { missingKit, unmatched, withGuesses } from "../engine/kit.ts";
 import { AddBar, barName } from "../shared/AddBar.tsx";
 import { KitNotes } from "../shared/Equipment.tsx";
 import { library } from "../store/household.ts";
@@ -127,7 +127,7 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
   const home = gyms?.[0];
   const missing = home ? missingBars([p], home.kit) : [];
   // And any other kit its exercises need that home hasn't got
-  const lacking = home ? missingKit([p], library.exercises, home.kit, gyms!.map((g) => g.kit)) : [];
+  const lacking = home ? missingKit([p], library.exercises, { items: withGuesses(home.kit.items) }, gyms!.map((g) => g.kit)) : [];
 
   return (
     <>

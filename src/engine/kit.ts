@@ -69,6 +69,12 @@ export const unmatched = (items: readonly Item[]) =>
     return guess ? [{ item: i, guess }] : [];
   });
 
+/** The kit with each still-unmatched item taken as its guess: what it will be once the matches are saved. */
+export const withGuesses = (items: readonly Item[]): Item[] => {
+  const guesses = new Map(unmatched(items).map((u) => [u.item.id, u.guess]));
+  return items.map((i) => (guesses.has(i.id) ? { ...i, standard: guesses.get(i.id)! } : i));
+};
+
 /** The parts of a programme this needs */
 interface Programme { name: string; exercises: ReadonlyArray<{ id: string; name: string }> }
 

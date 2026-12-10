@@ -7,7 +7,7 @@ import { db } from "../store/db.ts";
 import { addGym, deleteGym, getGymChoice, getGyms, gymFor, saveGym, type Gym } from "../store/gyms.ts";
 import { usePC } from "./device.ts";
 import { missingBars } from "../engine/bars.ts";
-import { missingKit, NONE, STANDARD_KIT, standardName, standardOf, unmatched, type MissingKit } from "../engine/kit.ts";
+import { missingKit, NONE, STANDARD_KIT, standardName, standardOf, unmatched, withGuesses, type MissingKit } from "../engine/kit.ts";
 import { library } from "../store/household.ts";
 import { AddBar, BAR_TYPES, barName } from "./AddBar.tsx";
 import { Confirm } from "./Confirm.tsx";
@@ -75,7 +75,8 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
     return (await db.programmes.bulkGet([...ids])).filter((p) => !!p);
   }, [gyms, gym?.id]) ?? [];
   const missing = gym ? missingBars(programmes, gym.kit) : [];
-  const lacking = gym && gyms ? missingKit(programmes, library.exercises, gym.kit, gyms.map((g) => g.kit)) : [];
+  // Guesses not saved yet count, so these notes are only about kit that's really not here
+  const lacking = gym && gyms ? missingKit(programmes, library.exercises, { items: withGuesses(gym.kit.items) }, gyms.map((g) => g.kit)) : [];
   const toMatch = gym ? unmatched(gym.kit.items) : [];
 
   const save = (items: Item[], name?: string) => {
@@ -229,7 +230,7 @@ export function KitNotes({ gymName, lacking, unmatched: some, title = "Kit the p
           {m.exercises.length === 1 ? "It stays" : "They stay"} in the plan: swap on the day, or change the programme.
         </p>
       ))}
-      {some && <p className="hint">If it's here under another name, match it under <a href="#/equipment">Equipment</a>.</p>}
+      {some && <p className="hint">This counts the guesses under <strong>Match your kit</strong>. If something here is in the gym under another name, match it there.</p>}
     </section>
   );
 }
