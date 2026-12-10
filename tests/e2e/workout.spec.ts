@@ -634,3 +634,32 @@ test("a programme can be copied, to change separately", async ({ page }) => {
   // Diane stays on the original
   await expect(page.locator(".programme-row", { hasText: "(copy)" })).not.toContainText("Diane");
 });
+
+test("building reps at the same weight: the workout says what to beat", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  const rdl = page.getByRole("region", { name: "Romanian deadlift" });
+  await rdl.getByLabel("Set 1 weight").fill("40");
+  for (const [n, reps] of [[1, "7"], [2, "6"], [3, "6"]] as const) {
+    if (n > 1) await rdl.getByLabel(`Set ${n} weight`).fill("40");
+    await rdl.getByLabel(`Set ${n} reps`).fill(reps);
+    await rdl.getByRole("button", { name: `Set ${n} done` }).click();
+  }
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
+
+  await page.clock.setSystemTime(new Date("2027-01-04T10:00:00"));
+  await page.reload();
+  await page.getByRole("button", { name: "Skip to next workout" }).click();
+  await expect(page.locator(".preview-row", { hasText: "Romanian deadlift" })).toContainText("40kg · 3 × 6-8");
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(page.getByRole("region", { name: "Romanian deadlift" }).locator(".ex-title .tag")).toHaveText("beat 19 reps");
+  // Changed to another weight today, there's nothing to beat
+  await page.getByRole("region", { name: "Romanian deadlift" }).getByLabel("Set 1 weight").fill("45");
+  await page.getByRole("region", { name: "Romanian deadlift" }).getByLabel("Set 1 weight").blur();
+  await expect(page.getByRole("region", { name: "Romanian deadlift" }).locator(".ex-title .tag")).toHaveText("build reps");
+});

@@ -8,13 +8,15 @@ export const WHY: Partial<Record<Next["why"], string>> = {
 };
 
 /**
- * The badge for a target. Building reps at the same weight, it says what to beat: the reps done last time
- * at that weight, all sets together ("beat 27 reps").
+ * The badge for a target. Building reps at the same weight as last time, it says what to beat: the reps done
+ * last time at that weight, all sets together ("beat 27 reps"). At another weight today (a deload, or one
+ * changed by hand) that's no target, so it just says it's building reps.
  */
-export function whyBadge(why: Next["why"] | undefined, last: LoggedSet[] | undefined): string | undefined {
+export function whyBadge(why: Next["why"] | undefined, last: LoggedSet[] | undefined, kg?: number): string | undefined {
   if (!why) return undefined;
   if (why === "build reps" && last?.length) {
     const top = Math.max(...last.map((x) => x.kg ?? 0));
+    if ((kg ?? 0) !== top) return WHY[why];
     const reps = last.filter((x) => (x.kg ?? 0) === top).reduce((n, x) => n + (x.reps ?? 0), 0);
     if (reps > 0) return `beat ${reps} reps`;
   }

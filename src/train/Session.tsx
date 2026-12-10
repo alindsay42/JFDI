@@ -289,7 +289,7 @@ function ExerciseCard({ s, p, k, edit, startRest }: { s: SessionRecord; p: Progr
   return (
     <section className={`card ex-card${e.removed ? " is-removed" : ""}`} aria-label={e.name}>
       <ExerciseHead s={s} k={k} edit={edit} sub={e.removed ? `Removed${e.removed.reason ? `: ${e.removed.reason}` : ""}` : undefined}
-        badge={e.removed ? undefined : whyBadge(e.why, lastInfo?.sets)}
+        badge={e.removed ? undefined : whyBadge(e.why, lastInfo?.sets, s.deload ? -1 : e.sets[0]?.kg)}
         extra={canFill && <button type="button" className="btn btn-quiet btn-small" onClick={() => void fillFromLast(edit, [{ k, last, field }])}>Use last time</button>} />
       {!e.removed && (
         <>
@@ -356,7 +356,7 @@ function GroupCard({ s, p, item, entries, edit, startRest }: {
       {live.some((k) => whyBadge(s.exercises[k]!.why, lasts.get(k))) && (
         <p className="group-why">
           {live.map((k) => {
-            const badge = whyBadge(s.exercises[k]!.why, lasts.get(k));
+            const badge = whyBadge(s.exercises[k]!.why, lasts.get(k), s.deload ? -1 : s.exercises[k]!.sets[0]?.kg);
             return badge && <span key={k}>{s.exercises[k]!.name} <span className={`tag why-${s.exercises[k]!.why!.split(":")[0]!.replace(" ", "-")}`}>{badge}</span></span>;
           })}
         </p>
