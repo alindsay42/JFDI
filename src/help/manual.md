@@ -8,7 +8,8 @@ Everyone in the household has their own name and colour. The colour frames every
 
 - **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
-- **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour; it's cropped to a square from the middle and kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
+- **Put people in order:** on Who's training, drag a person to where you want them (on a touch screen, hold them first). With a keyboard, Shift and an arrow moves the one you're on. The order is the same on every synced device, and in the dashboard's list.
+- **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour. After choosing one, drag it to frame the part you want and use **Zoom** to go closer; the circle shows what's kept. It's kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
 - **Remove someone:** on the home PC, in **Settings**, under **People**. This deletes their history, so back up first.
 
 ## Building a programme
@@ -209,6 +210,7 @@ The **Settings** tab (the cog) has everything that isn't training, in four group
 Everything is kept on the device, and on the home PC if you sync, so back up now and then. The app reminds you if it's been a while. Saving a backup is in **Settings** on any device; restoring and importing are on the home PC.
 
 - **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage.
+- **Share a backup:** on a tablet or phone that can share files, such as Android, this sends the backup file straight to another app, such as Google Drive or email, instead of to Downloads.
 - **Restore a backup:** brings back what's in a backup file. Choose the file, then:
   - **Add what's missing** keeps everything on this device and adds only what the backup has that this device doesn't, such as a person or sessions removed by mistake. Nothing already here changes.
   - **Replace everything** makes this device match the backup exactly. It first lists what's on this device but not in the backup, which would be removed, and warns if the backup is older than what's here. Tick **I understand these will be removed** to go ahead.

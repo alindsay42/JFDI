@@ -12,6 +12,7 @@ import { Confirm } from "./Confirm.tsx";
 import { formatDateTime, formatShortDate, plural } from "./format.ts";
 import { APP } from "./Version.tsx";
 import { useSyncStatus } from "../sync/SyncCard.tsx";
+import { usePC } from "./device.ts";
 
 type Outcome = { kind: "ok"; text: ReactNode } | { kind: "error"; text: string; problems?: string[] };
 
@@ -69,6 +70,29 @@ function FileButton({ label, onFile, disabled }: { label: string; onFile: (text:
   );
 }
 
+/** Whether this device can hand a file to another app, such as Drive or email (Android's share sheet). */
+export function canShareFiles(): boolean {
+  try {
+    return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File(["{}"], "x.json", { type: "application/json" })] });
+  } catch {
+    return false;
+  }
+}
+
+/** Shares a backup file through the device's share sheet. False if it was cancelled there. */
+export async function shareBackupFile(now = new Date()): Promise<boolean> {
+  const backup = await buildBackup(db, APP, now);
+  const file = new File([JSON.stringify(backup, null, 1)], backupFileName(now), { type: "application/json" });
+  try {
+    await navigator.share({ files: [file], title: "J.F.D.I. backup" });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") return false;
+    throw err;
+  }
+  await recordBackup(db, now);
+  return true;
+}
+
 /** Saves a backup file of everything on this device. */
 export async function saveBackupFile(now = new Date()): Promise<void> {
   const backup = await buildBackup(db, APP, now);
@@ -79,6 +103,18 @@ export async function saveBackupFile(now = new Date()): Promise<void> {
 export function BackupSection() {
   const last = useLiveQuery(async () => (await db.settings.get("lastBackupAt"))?.value as string | undefined);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  // The tablet and phone hand the file to Drive or email; the PC saves it where it's kept
+  const pc = usePC();
+  const [canShare] = useState(canShareFiles);
+  const sharing = canShare && !pc;
+  async function share() {
+    try {
+      const now = new Date();
+      if (await shareBackupFile(now)) setOutcome({ kind: "ok", text: <>Shared <strong>{backupFileName(now)}</strong>.</> });
+    } catch (err) {
+      setOutcome(failure(err));
+    }
+  }
   async function save() {
     try {
       const now = new Date();
@@ -95,7 +131,9 @@ export function BackupSection() {
       <p className="hint">Last backup: {last ? formatDateTime(last) : "never"}</p>
       <div className="actions actions-start">
         <button type="button" className="btn btn-you" onClick={() => void save()}>Save a backup</button>
+        {sharing && <button type="button" className="btn" onClick={() => void share()}>Share a backup…</button>}
       </div>
+      {sharing && <p className="hint">Share sends the file straight to another app, such as Google Drive or email.</p>}
       <Result outcome={outcome} />
     </section>
   );

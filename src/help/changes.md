@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.32.0 · 10 December 2026
+
+- **Put people in order.** On Who's training, drag a person to where you want them (on a touch screen, hold them first). The order is the same on every device.
+- **Frame your picture.** After choosing a picture, drag it and zoom to choose the part that's shown, instead of it always being the middle.
+- **Share a backup** on a tablet or phone, straight to Google Drive, email or another app, alongside **Save a backup**.
+
 ## 0.31.0 · 10 December 2026
 
 - **Edit kit in place.** Racks, benches, stations and the rest under **Other kit** can be renamed and given a new type without removing them, so exercises that need them keep working.

@@ -288,6 +288,46 @@ test.describe("on a tablet", () => {
     await expect(page.getByText("so they're on the home PC")).toBeVisible();
   });
 
+  test("where the device can share files, a backup can go straight to another app", async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { shared: string[]; cancelNext: boolean };
+      w.shared = [];
+      w.cancelNext = false;
+      Object.assign(navigator, {
+        canShare: () => true,
+        share: async ({ files }: { files: File[] }) => {
+          if (w.cancelNext) { w.cancelNext = false; throw new DOMException("Cancelled", "AbortError"); }
+          w.shared.push(`${files[0]!.name} ${await files[0]!.text()}`);
+        },
+      });
+    });
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await page.goto("./#/settings");
+    await expect(page.getByText("Last backup: never")).toBeVisible();
+    // Cancelled in the share sheet: nothing happens
+    await page.evaluate(() => { (window as unknown as { cancelNext: boolean }).cancelNext = true; });
+    await page.getByRole("button", { name: "Share a backup…" }).click();
+    await expect(page.getByText("Last backup: never")).toBeVisible();
+    await expect(page.getByRole("status")).toHaveCount(0);
+    // Shared: the whole backup, as a file
+    await page.getByRole("button", { name: "Share a backup…" }).click();
+    await expect(page.getByRole("status")).toContainText("Shared jfdi-backup-");
+    const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
+    expect(shared).toHaveLength(1);
+    expect(shared[0]).toMatch(/^jfdi-backup-.*\.json \{/);
+    expect(shared[0]).toContain('"name": "Andrew"');
+    await expect(page.getByText("Last backup: never")).toHaveCount(0);
+  });
+
+  test("without sharing, there's just Save", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await page.goto("./#/settings");
+    await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Share a backup…" })).toHaveCount(0);
+  });
+
   test("an empty tablet can still restore", async ({ page }) => {
     await page.goto("./");
     await page.getByRole("link", { name: "Restore a backup instead" }).click();
@@ -316,14 +356,30 @@ test.describe("on a tablet", () => {
     await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
   });
 
-  test("a picture shows instead of the initial, and can be removed", async ({ page }) => {
+  test("a picture is framed, shows instead of the initial, and can be removed", async ({ page }) => {
     await page.goto("./");
     await addPerson(page, "Andrew", "Blue");
     await page.goto("./#/settings");
     const badge = page.locator(".you-bar .person-initial");
     await expect(badge).toHaveText("A");
+    // Choosing one, then thinking better of it, changes nothing
     await page.getByTestId("Choose a picture").setInputFiles("tests/fixtures/photo.jpg");
+    const view = page.getByRole("img", { name: "The part of the picture to keep" });
+    await expect(view).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(badge).toHaveText("A");
+
+    // Zoomed in and moved: what's kept is that part
+    await page.getByTestId("Choose a picture").setInputFiles("tests/fixtures/photo.jpg");
+    await page.getByLabel("Zoom").fill("2");
+    const box = (await view.boundingBox())!;
+    await page.mouse.move(box.x + 120, box.y + 120);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 200, box.y + 160, { steps: 4 });
+    await page.mouse.up();
+    await page.getByRole("button", { name: "Use this picture" }).click();
     await expect(page.locator(".you-bar img.person-photo")).toBeVisible();
+    await expect(view).toHaveCount(0);
     const photo = (await page.locator(".you-bar img.person-photo").getAttribute("src"))!;
     expect(photo).toMatch(/^data:image\/(webp|jpeg);base64,/);
     expect(photo.length).toBeLessThan(60_000);
@@ -342,6 +398,40 @@ test.describe("on a tablet", () => {
     // Something that isn't a picture is explained
     await page.getByTestId("Choose a picture").setInputFiles({ name: "notes.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a picture") });
     await expect(page.getByRole("alert")).toContainText("couldn't be read as a picture");
+  });
+
+  test("people can be dragged into order on Who's training, and keep it", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Brodie", "Green");
+    await addPerson(page, "Diane", "Purple");
+    await page.goto("./#/who");
+    const names = page.locator(".people .person-name");
+    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+    await expect(page.getByText("Drag a person to change the order")).toBeVisible();
+
+    // Diane dragged to the front; letting go doesn't choose her
+    const from = (await page.getByRole("button", { name: /Diane/ }).boundingBox())!;
+    const to = (await page.getByRole("button", { name: /Andrew/ }).boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+    await page.mouse.up();
+    await expect(names).toHaveText(["Diane", "Andrew", "Brodie", "Add person"]);
+    await expect(page.locator(".who")).toBeVisible();
+
+    // With the keyboard: Shift and an arrow
+    await page.getByRole("button", { name: /Brodie/ }).focus();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
+
+    // Kept: after a reload, and in the dashboard's list of people
+    await page.reload();
+    await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
+    await page.getByRole("button", { name: /Andrew/ }).click();
+    await expect(page.locator(".you-bar")).toContainText("Andrew");
+    await page.goto("./#/dashboard");
+    await expect(page.getByLabel("Who").locator("option")).toHaveText(["Diane", "Brodie", "Andrew"]);
   });
 
   test("changing a gym's kit says who else it affects", async ({ page }) => {
