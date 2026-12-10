@@ -102,6 +102,26 @@ describe("your own exercises", () => {
     await expect(updateOwnExercise(db, other.id, { ...ROLLOUT, name: "rollout" })).rejects.toThrow("already an exercise called");
   });
 
+  it("once used, can still go from Reps to Weight and reps, and the programmes that have it follow", async () => {
+    const press = await addOwnExercise(db, { name: "Junior press", pattern: "push", measure: "reps", implement: "barbell", barType: "junior", requires: [] });
+    const p = addExercises(structuredClone(asProgramme(BLOCK1)), "session-a", [press.id], library, equipment);
+    await saveProgramme(db, p);
+    // Nothing else that's fixed can change along with it, and it can't go anywhere but Weight and reps
+    await expect(updateOwnExercise(db, press.id, { ...inputOf(press), measure: "time" })).resolves.toMatchObject({ measure: "reps" });
+    const weighed = await updateOwnExercise(db, press.id, { ...inputOf(press), measure: "load", implement: "dumbbell", barType: "ez" });
+    expect(weighed).toMatchObject({ measure: "load", implement: "barbell", barTypes: ["junior"] });
+    expect((await db.programmes.get(p.id))!.exercises.find((e) => e.id === press.id)).toMatchObject({ measure: "load" });
+    // And back again is not allowed: weighed sets would lose their weight
+    await expect(updateOwnExercise(db, press.id, { ...inputOf(weighed), measure: "reps" })).resolves.toMatchObject({ measure: "load" });
+
+    // Dumbbells done two at once can say so as they start taking a weight
+    const curl = await addOwnExercise(db, { name: "Curl", pattern: "isolation", measure: "reps", implement: "dumbbell", requires: [] });
+    await saveProgramme(db, addExercises(structuredClone(asProgramme(BLOCK1)), "session-a", [curl.id], library, equipment));
+    const each = await updateOwnExercise(db, curl.id, { ...inputOf(curl), measure: "load", each: true });
+    expect(each).toMatchObject({ measure: "load", loadPer: "each" });
+    expect((await db.programmes.get(p.id))!.exercises.find((e) => e.id === curl.id)).toMatchObject({ measure: "load", loadPer: "each" });
+  });
+
   it("stays once it's in someone's history or goals, and goes when it isn't", async () => {
     const ex = await addOwnExercise(db, ROLLOUT);
     await addProfile(db, "Sam", "#0d9488");

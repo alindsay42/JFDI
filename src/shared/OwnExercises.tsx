@@ -121,6 +121,8 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
   const [error, setError] = useState("");
   const uses = useLiveQuery(async () => (exercise ? usesOf(db, exercise.id) : null), [exercise?.id]);
   const fixed = !!uses && isUsed(uses);
+  // A used exercise that counts reps can still start taking a weight
+  const canWeigh = fixed && !!exercise && exercise.measure === "reps";
   const kit = kitChoices(gyms);
   const sets = weightedKit(gyms);
   const set = (patch: Partial<ExerciseInput>) => setV((x) => ({ ...x, ...patch }));
@@ -153,8 +155,8 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
           </select>
         </label>
         <label className="field"><span>What it counts</span>
-          <select value={v.measure} disabled={fixed} onChange={(e) => set({ measure: e.target.value as ExerciseInput["measure"] })}>
-            {MEASURES.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          <select value={v.measure} disabled={fixed && !canWeigh} onChange={(e) => set({ measure: e.target.value as ExerciseInput["measure"] })}>
+            {MEASURES.filter(([id]) => !canWeigh || id === "reps" || id === "load").map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </select>
         </label>
         <label className="field"><span>Done with</span>
@@ -186,11 +188,13 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
       )}
       {twoAtOnce && (
         <label className="check own-check">
-          <input type="checkbox" checked={!!v.each} disabled={fixed} onChange={(e) => set({ each: e.target.checked })} />
+          <input type="checkbox" checked={!!v.each} disabled={fixed && !canWeigh} onChange={(e) => set({ each: e.target.checked })} />
           <span>Two at once, so the weight is for each</span>
         </label>
       )}
-      {fixed && <p className="hint">It's been used, so what it counts and what it's done with stay as they are.</p>}
+      {fixed && (canWeigh
+        ? <p className="hint">It's been used, so what it's done with stays as it is. It can still go from Reps to Weight and reps: the sets already done just have no weight.</p>
+        : <p className="hint">It's been used, so what it counts and what it's done with stay as they are.</p>)}
       <fieldset className="field">
         <legend>Needs</legend>
         {kit.length === 0 ? <p className="hint">No kit yet. Add it under Equipment.</p> : (

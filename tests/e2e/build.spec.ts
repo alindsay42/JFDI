@@ -310,11 +310,24 @@ test("your own exercises: add one that needs new kit, find it by that kit, make 
   await expect(page.getByRole("dialog")).toContainText("It's in Core day. Take it out of that programme first.");
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
 
-  // The programme took the new name
+  // A used exercise that counts reps can still start taking a weight, and nothing else
+  await page.getByRole("button", { name: "Edit Ab wheel rollout" }).click();
+  const rollout = page.getByRole("form", { name: "Change Ab wheel rollout" });
+  await expect(rollout.getByLabel("Done with")).toBeDisabled();
+  await expect(rollout.getByLabel("What it counts").getByRole("option")).toHaveText(["Weight and reps", "Reps"]);
+  await expect(rollout).toContainText("It can still go from Reps to Weight and reps");
+  await rollout.getByLabel("What it counts").selectOption({ label: "Weight and reps" });
+  await rollout.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Edit Ab wheel rollout" }).click();
+  await expect(rollout.getByLabel("What it counts")).toBeDisabled();
+  await rollout.getByRole("button", { name: "Cancel" }).click();
+
+  // The programme took the new name, and the rollout now takes a weight
   await page.getByRole("link", { name: "Programme", exact: true }).click();
   await page.getByRole("link", { name: "Core day" }).click();
   await page.getByRole("link", { name: /Day 1/ }).click();
   await expect(page.getByRole("listbox", { name: "In this workout" }).getByRole("option")).toHaveText(["Ab wheel rollout", "Russian swing"]);
+  await expect(page.getByLabel("Ab wheel rollout weight")).toBeVisible();
 });
 
 test("weighted kit: kettlebells in the gym, an exercise done with them builds reps first", async ({ page }) => {
