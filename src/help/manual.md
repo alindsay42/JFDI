@@ -112,9 +112,13 @@ Gyms are shared by everyone. If someone else trains at the gym you're changing, 
 - **Plates:** how many of each size, counting every plate (a pair is 2). Plates from every set are used together, and only matching pairs go on a bar.
 - **Dumbbells:** fixed pairs, with a tick for each pair that's there to use (untick one that's lent out), and loadable handles once you've entered a handle's weight.
 - **Weighted kit:** anything that comes in fixed weights, such as kettlebells, sandbags or medicine balls. Name it with **+ Add weighted kit**, then add each weight and how many you have. Exercises done with it (see **Your exercises**) round to those weights. They go up in big steps, so a new one builds reps to the top of the range before moving up to the next weight.
-- **Other kit:** racks, benches, stations and anything else. To train with something new, such as an ab wheel, add it here, then add an exercise that needs it under **Your exercises**.
+- **Other kit:** racks, benches, stations and anything else. Change a name or type in place: the item stays the same one, so exercises that need it keep working. To train with something new, such as an ab wheel, add it here, then add an exercise that needs it under **Your exercises**.
 
 Changes save as you go.
+
+**Counts as:** the app's exercises say what they need in their own words: a rack, a GHD, bumper plates. So each piece of kit (apart from bars, which have a type) says which of those it is, in **counts as**. Kit you've added that looks like something on that list shows under **Match your kit**, with a best guess from its name; check them and save them in one go. Choose **Nothing on the list** for kit that isn't any of them. Swaps on the day only offer what this gym can do, once its kit is matched.
+
+**Kit the programmes need:** if a programme someone trains with here has an exercise needing kit this gym hasn't got, such as a GHD sit-up with no GHD, it says so, naming the exercises. They stay in the plan; swap them on the day or change the programme. The programme builder says the same about home. Any plates or dumbbells will do for this.
 
 **How targets round:** a target going up rounds up to the next weight the gym can make, a drop (after a stall, or a deload) rounds down, and anything else goes to the nearest. Below the empty bar is the bar. So with no 1.25kg plates, a barbell goes up in 5kg steps.
 

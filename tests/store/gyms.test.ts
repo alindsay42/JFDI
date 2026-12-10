@@ -65,4 +65,16 @@ describe("gyms", () => {
     await restoreBackup(third, older);
     expect(await getGyms(third)).toEqual([{ id: "home", kit: equipment }]);
   });
+
+  it("keep what each item counts as, through a backup and back", async () => {
+    const home = (await getGyms(db))[0]!;
+    const items = [...home.kit.items, { id: "station-ghd-primal", kind: "station", name: "GHD Primal", standard: "ghd" }, { id: "station-sled", kind: "station", name: "Sled", standard: "none" }];
+    await saveGym(db, home.id, { ...home.kit, items } as typeof home.kit);
+    const backup = await buildBackup(db, { version: "test" });
+    const other = new JfdiDatabase(`gyms-std-${Math.random()}`);
+    await restoreBackup(other, backup);
+    const back = (await getGyms(other))[0]!.kit.items;
+    expect(back.find((i) => i.id === "station-ghd-primal")?.standard).toBe("ghd");
+    expect(back.find((i) => i.id === "station-sled")?.standard).toBe("none");
+  });
 });

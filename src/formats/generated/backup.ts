@@ -190,6 +190,10 @@ export type Item = {
     | "conditioning"
     | "accessory"
     | "weights";
+  /**
+   * Which item in the app's equipment list (data/equipment.json) this is, such as "rack" or "ghd", so the exercise library knows it can be used. "none" when it's nothing on that list. Kit added in the app has ids of its own, so this is how it links up
+   */
+  standard?: string;
   barType?: "standard" | "junior" | "ez" | "ssb" | "trap" | "log" | "swiss";
   /**
    * Measured weights can be any value, such as a 19.2kg bar or 0.28kg collars

@@ -6,6 +6,7 @@ import { Confirm } from "../shared/Confirm.tsx";
 import { plural } from "../shared/format.ts";
 import { go } from "../shared/route.ts";
 import { Screen } from "../shared/Screen.tsx";
+import { provides } from "../engine/kit.ts";
 import { lastTime, setsText } from "../engine/progress.ts";
 import { swapOptions } from "../engine/swaps.ts";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
@@ -40,7 +41,7 @@ export function Session({ profile }: { profile: JFDIProfile }) {
     const gym = gymFor(gyms, await getGymChoice(db, profile.id));
     return {
       gym: gym?.kit ?? null,
-      known: new Set(gyms.flatMap((g) => g.kit.items.map((i) => i.id))),
+      known: new Set(gyms.flatMap((g) => [...provides(g.kit.items)])),
       excluded: new Set(profile.excludedExercises ?? []),
     };
   }, [profile.id, profile.excludedExercises]);

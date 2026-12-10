@@ -7,6 +7,8 @@ import { db } from "../store/db.ts";
 import { addGym, deleteGym, getGymChoice, getGyms, gymFor, saveGym, type Gym } from "../store/gyms.ts";
 import { usePC } from "./device.ts";
 import { missingBars } from "../engine/bars.ts";
+import { missingKit, NONE, STANDARD_KIT, standardName, standardOf, unmatched, withGuesses, type MissingKit } from "../engine/kit.ts";
+import { library } from "../store/household.ts";
 import { AddBar, BAR_TYPES, barName } from "./AddBar.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { go, useRouteParams } from "./route.ts";
@@ -62,17 +64,20 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
     }
     return names;
   }, [gyms, gym?.id, profile?.id]) ?? [];
-  // Bars that the programmes of people training here use, which this gym doesn't have
-  const missing = useLiveQuery(async () => {
+  // The programmes of people training here: bars and other kit they use that this gym doesn't have
+  const programmes = useLiveQuery(async () => {
     if (!gyms || !gym) return [];
     const ids = new Set<string>();
     for (const p of await db.profiles.toArray()) {
       const active = p.programmes.active?.programme;
       if (active && gymFor(gyms, await getGymChoice(db, p.id))?.id === gym.id) ids.add(active);
     }
-    const programmes = (await db.programmes.bulkGet([...ids])).filter((p) => !!p);
-    return missingBars(programmes, gym.kit);
+    return (await db.programmes.bulkGet([...ids])).filter((p) => !!p);
   }, [gyms, gym?.id]) ?? [];
+  const missing = gym ? missingBars(programmes, gym.kit) : [];
+  // Guesses not saved yet count, so these notes are only about kit that's really not here
+  const lacking = gym && gyms ? missingKit(programmes, library.exercises, { items: withGuesses(gym.kit.items) }, gyms.map((g) => g.kit)) : [];
+  const toMatch = gym ? unmatched(gym.kit.items) : [];
 
   const save = (items: Item[], name?: string) => {
     if (!gym) return;
@@ -120,6 +125,8 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
         )}
       </section>
       {error && <p className="problems" role="alert">{error}</p>}
+      {toMatch.length > 0 && <MatchKit key={gym.id} toMatch={toMatch} save={(picks) => save(gym.kit.items.map((i) => (picks[i.id] ? { ...i, standard: picks[i.id] } : i)))} />}
+      {lacking.length > 0 && <KitNotes gymName={gym.kit.name} lacking={lacking} unmatched={toMatch.length > 0} />}
 
       <Bars items={gym.kit.items} change={change} remove={remove} add={add}>
         {missing.map((m) => (
@@ -130,7 +137,7 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
       <Plates items={gym.kit.items} change={change} remove={remove} add={add} />
       <Dumbbells items={gym.kit.items} change={change} remove={remove} add={add} />
       <WeightedKit items={gym.kit.items} change={change} remove={remove} add={add} />
-      <Other items={gym.kit.items} remove={remove} add={add} />
+      <Other items={gym.kit.items} change={change} remove={remove} add={add} />
 
       <Confirm danger open={removing} title={`Remove ${gym.kit.name}?`} confirmLabel="Remove" onCancel={() => setRemoving(false)}
         onConfirm={() => { setRemoving(false); void deleteGym(db, gym.id).then(() => go("equipment")); }}>
@@ -166,6 +173,76 @@ function AddGym({ gyms, done }: { gyms: Gym[]; done: (id?: string) => void }) {
     </form>
   );
 }
+
+/** Which item on the app's equipment list a piece of kit is, so the library's exercises can use it. */
+function CountsAs({ item, change }: { item: Item; change: Editing["change"] }) {
+  const is = standardOf(item);
+  return (
+    <span className="counts-as">
+      <span className="muted">counts as</span>
+      <select aria-label={`${item.name}: counts as`} value={is ?? ""} onChange={(e) => change(item.id, { standard: e.target.value || undefined })}>
+        {is === undefined && <option value="">Choose…</option>}
+        {kitOptions}
+      </select>
+    </span>
+  );
+}
+
+const kitOptions = (
+  <>
+    {STANDARD_KIT.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+    <option value={NONE}>Nothing on the list</option>
+  </>
+);
+
+/** Kit added in the app that looks like something on the app's list: confirm each, all in one go. */
+function MatchKit({ toMatch, save }: { toMatch: ReturnType<typeof unmatched>; save: (picks: Record<string, string>) => void }) {
+  const [picks, setPicks] = useState<Record<string, string>>(() => Object.fromEntries(toMatch.map((m) => [m.item.id, m.guess])));
+  return (
+    <section className="card match-kit" aria-labelledby="match-heading">
+      <h2 id="match-heading">Match your kit</h2>
+      <p className="hint">Exercises in the app say what they need in their own words: a rack, a GHD. Say what each of these is, so swaps only offer what this gym can do, and anything missing is pointed out. These are best guesses from the names.</p>
+      <ul className="kit-list">
+        {toMatch.map(({ item }) => (
+          <li key={item.id} className="kit-row">
+            <span className="match-name">{item.name}</span>
+            <select aria-label={`${item.name} is`} value={picks[item.id] ?? item.id} onChange={(e) => setPicks({ ...picks, [item.id]: e.target.value })}>{kitOptions}</select>
+          </li>
+        ))}
+      </ul>
+      <div className="actions actions-start">
+        <button type="button" className="btn btn-you" onClick={() => save(picks)}>Save {toMatch.length === 1 ? "this match" : `these ${toMatch.length} matches`}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Kit the programmes of people training here need, that this gym hasn't got. */
+export function KitNotes({ gymName, lacking, unmatched: some, title = "Kit the programmes need" }: {
+  gymName: string; lacking: MissingKit[]; unmatched: boolean; title?: string;
+}) {
+  return (
+    <section className="card" aria-labelledby="lacking-heading">
+      <h2 id="lacking-heading">{title}</h2>
+      {lacking.map((m) => (
+        <p key={m.id} className="add-bar" role="note">
+          <strong>{listNames(m.programmes)} {m.programmes.length === 1 ? "has" : "have"} {listNames(m.exercises)}, which {m.exercises.length === 1 ? "needs" : "need"} {kitPhrase(m)}, and {gymName} hasn't got {!standardName(m.id) && m.id !== "dumbbells" && m.id !== "plates" ? "it" : plural(m) ? "any" : "one"}.</strong>{" "}
+          {m.exercises.length === 1 ? "It stays" : "They stay"} in the plan: swap on the day, or change the programme.
+        </p>
+      ))}
+      {some && <p className="hint">This counts the guesses under <strong>Match your kit</strong>. If something here is in the gym under another name, match it there.</p>}
+    </section>
+  );
+}
+
+/** "a GHD", "an adjustable bench", "battle ropes", or the household's own name for its kit */
+function kitPhrase(m: MissingKit) {
+  if (!standardName(m.id) && m.id !== "dumbbells" && m.id !== "plates") return m.name === "Kit that's been removed" ? "kit that's been removed" : m.name;
+  const name = /^[A-Z]{2,}/.test(m.name) ? m.name : m.name.toLowerCase();
+  if (plural(m)) return name;
+  return `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
+}
+const plural = (m: MissingKit) => /s$/.test(m.name);
 
 interface Editing {
   items: Item[];
@@ -220,6 +297,7 @@ function Plates({ items, change, remove, add }: Editing) {
           <div key={s.id} className="kit-group">
             <div className="kit-row">
               <Name item={s} change={change} label={`${s.name}: name`} />
+              <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
             <ul className="kit-list">
@@ -271,6 +349,7 @@ function WeightedKit({ items, change, remove, add }: Editing) {
           <div key={s.id} className="kit-group">
             <div className="kit-row">
               <Name item={s} change={change} label={`${s.name}: name`} />
+              <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
             {weights.length === 0 && <p className="muted">No weights yet.</p>}
@@ -323,6 +402,7 @@ function Dumbbells({ items, change, remove, add }: Editing) {
             <div key={s.id} className="kit-group">
               <div className="kit-row">
                 <Name item={s} change={change} label={`${s.name}: name`} />
+                <CountsAs item={s} change={change} />
                 <span className="kg-field"><span>Each handle</span>
                   <Kg label={`${s.name}: handle weight`} value={s.kg} blank="to weigh" onCommit={(kg) => change(s.id, { kg })} /><span aria-hidden="true">kg</span></span>
                 <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
@@ -337,6 +417,7 @@ function Dumbbells({ items, change, remove, add }: Editing) {
           <div key={s.id} className="kit-group">
             <div className="kit-row">
               <Name item={s} change={change} label={`${s.name}: name`} />
+              <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
             <ul className="pair-list">
@@ -375,7 +456,7 @@ function Dumbbells({ items, change, remove, add }: Editing) {
   );
 }
 
-function Other({ items, remove, add }: Omit<Editing, "change">) {
+function Other({ items, change, remove, add }: Editing) {
   const others = items.filter((i) => !SHOWN.has(i.kind));
   const [name, setName] = useState("");
   const [kind, setKind] = useState("station");
@@ -388,7 +469,13 @@ function Other({ items, remove, add }: Omit<Editing, "change">) {
       <ul className="kit-list">
         {others.map((o) => (
           <li key={o.id} className="kit-row">
-            <span>{o.name} <span className="muted">· {label(o.kind)}</span></span>
+            <Name item={o} change={change} label={`${o.name}: name`} />
+            {o.kind === "attachment" ? <span className="muted">{label(o.kind)}</span> : (
+              <select aria-label={`${o.name}: type`} value={o.kind} onChange={(e) => change(o.id, { kind: e.target.value as Item["kind"] })}>
+                {OTHER_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            )}
+            <CountsAs item={o} change={change} />
             <button type="button" className="icon-btn set-remove" aria-label={`Remove ${o.name}`} onClick={() => remove(o.id)}>×</button>
           </li>
         ))}

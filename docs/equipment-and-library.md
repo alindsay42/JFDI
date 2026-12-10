@@ -47,6 +47,8 @@ Any item can carry `tbc: true` when details are still to be confirmed, plus free
 
 **Bar types.** Exercises name the *type* of bar they use (`standard`, `junior`, `ez`, `ssb`, `trap`, `log`, `swiss`), not a particular bar. You have two standard 20kg bars, and either works for any standard-bar exercise. When there's a choice, `preferredFor` says which comes first: the non-rotating Beater bar for bench, and the Bastard bar (sharper knurling) for deadlifts and Olympic lifts.
 
+**Kit added in the app.** Kit added on the Equipment screen gets an id of its own (`station-ghd-primal-strength`), so it says which item on this list it is in `standard` (`ghd`), or `none`. The library's `requires` match either an item's own id or its `standard`.
+
 **What the plates and dumbbells mean for planning.**
 
 - **Plates:** 335kg in total across three sets. The smallest plates are 1.25kg, so the smallest barbell jump is **2.5kg**. The four heavy collars weigh 0.28kg each, so a pair adds about 0.5kg and all four about 1kg. That's enough for small jumps on light lifts such as your wife's overhead press. The iron plates aren't calibrated, so real loads may be slightly off.
