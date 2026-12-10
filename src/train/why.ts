@@ -1,0 +1,22 @@
+// Why a target is what it is, in a word or two: shown beside it on Today and during the workout.
+import type { Next } from "../engine/progression.ts";
+import type { LoggedSet } from "../engine/progress.ts";
+
+export const WHY: Partial<Record<Next["why"], string>> = {
+  add: "up", "reduce: stalled": "down 10%", "hold: hard": "held: last time was hard", "hold: sets skipped": "held: sets skipped",
+  "hold: readiness": "held", "build reps": "build reps", "new block": "new block",
+};
+
+/**
+ * The badge for a target. Building reps at the same weight, it says what to beat: the reps done last time
+ * at that weight, all sets together ("beat 27 reps").
+ */
+export function whyBadge(why: Next["why"] | undefined, last: LoggedSet[] | undefined): string | undefined {
+  if (!why) return undefined;
+  if (why === "build reps" && last?.length) {
+    const top = Math.max(...last.map((x) => x.kg ?? 0));
+    const reps = last.filter((x) => (x.kg ?? 0) === top).reduce((n, x) => n + (x.reps ?? 0), 0);
+    if (reps > 0) return `beat ${reps} reps`;
+  }
+  return WHY[why];
+}

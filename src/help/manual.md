@@ -16,6 +16,8 @@ Everyone in the household has their own name and colour. The colour frames every
 
 Programmes are built on the **Programme** tab. Give a new one a name and tap **Create**. You land on its **plan**, where everything about the programme is set. **Save** sits at the top of the plan whenever there are unsaved changes.
 
+**Make a copy**, near the bottom of a programme's plan, starts a new programme just like it, to change separately, such as a version for someone else. Nobody is moved onto the copy.
+
 ### Schedule
 
 - **Set days:** workouts are on fixed weekdays, such as Monday and Thursday. The calendar decides which workout is due, and a missed one stays missed.
@@ -125,7 +127,7 @@ Changes save as you go.
 
 ## Today
 
-Today shows what's next, with the targets for each exercise.
+Today shows what's next, with the targets for each exercise. A tag beside a target says why it is what it is: **up** (the weight's gone up), **down 10%** (after stalling), **held** (last time was hard, sets were skipped, or the check-in held it), **build reps** (more reps before more weight) or **new block**.
 
 - **Training at:** with more than one gym, pick where you're training. Targets round to that gym's kit, and the app remembers your pick until you change it.
 
@@ -141,6 +143,8 @@ Today shows what's next, with the targets for each exercise.
 
 ## During a workout
 
+- **The clock** at the top says how long the workout has been going.
+- **Why each target:** the same tags as on Today sit beside each exercise. When it's building reps at the same weight, it says what to beat instead, such as **beat 27 reps**: all the reps done last time at that weight, added up.
 - **Tick a set** when it's done. The rest timer starts, and beeps and vibrates when rest is over.
 - **Change the weight, reps or RPE** on any set before or after ticking it. RPE is how hard it felt, out of 10.
 - **Last time:** each set shows a faint note such as "last 45kg × 5". Tap it to copy just that set's numbers in. **Use last time** at the top of an exercise (or group) fills every set not yet ticked. If your last workout was a deload, it shows the one before and says so.
@@ -159,7 +163,7 @@ Four weeks at a time, Monday first. Use ‹ and › to move back and forward, an
 
 ### A day's log
 
-Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. **Delete** removes the workout. Walks can be added to or removed from any past day here.
+Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. **Delete** removes the workout. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
 
 ### How you've been
 

@@ -1,3 +1,4 @@
+import { whyBadge } from "./why.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
@@ -128,7 +129,7 @@ function Workout({ s, p, edit, startRest }: { s: SessionRecord; p: Programme | n
     <>
       <div className="session-head">
         <h1 className="page-title">{s.session.name}</h1>
-        <span className="muted">{done} of {plural(planned, "set")} done</span>
+        <span className="muted">{done} of {plural(planned, "set")} done · <SessionClock since={s.startedAt} /></span>
       </div>
 
       {groups.map((g, gi) => {
@@ -254,14 +255,14 @@ function fillFromLast(edit: (fn: Edit) => Promise<void>, fills: Array<{ k: numbe
   });
 }
 
-function ExerciseHead({ s, k, edit, sub, extra }: { s: SessionRecord; k: number; edit: (fn: Edit) => Promise<void>; sub?: string; extra?: React.ReactNode }) {
+function ExerciseHead({ s, k, edit, sub, extra, badge }: { s: SessionRecord; k: number; edit: (fn: Edit) => Promise<void>; sub?: string; extra?: React.ReactNode; badge?: string }) {
   const e = s.exercises[k]!;
   const [removing, setRemoving] = useState(false);
   const [swapping, setSwapping] = useState(false);
   const instead = insteadOf(s.exercises, k);
   return (
     <div className="ex-head">
-      <span className="ex-title">{e.name}{e.added && <span className="tag">Added</span>}</span>
+      <span className="ex-title">{e.name}{e.added && <span className="tag">Added</span>}{badge && <span className={`tag why-${e.why!.split(":")[0]!.replace(" ", "-")}`}>{badge}</span>}</span>
       {sub ? <span className="muted">{sub}</span> : instead && <span className="muted">Instead of {instead}</span>}
       {extra}
       {swappable(s, k) && !swapping && <button type="button" className="btn btn-quiet btn-small" onClick={() => setSwapping(true)}>Swap</button>}
@@ -288,6 +289,7 @@ function ExerciseCard({ s, p, k, edit, startRest }: { s: SessionRecord; p: Progr
   return (
     <section className={`card ex-card${e.removed ? " is-removed" : ""}`} aria-label={e.name}>
       <ExerciseHead s={s} k={k} edit={edit} sub={e.removed ? `Removed${e.removed.reason ? `: ${e.removed.reason}` : ""}` : undefined}
+        badge={e.removed ? undefined : whyBadge(e.why, lastInfo?.sets)}
         extra={canFill && <button type="button" className="btn btn-quiet btn-small" onClick={() => void fillFromLast(edit, [{ k, last, field }])}>Use last time</button>} />
       {!e.removed && (
         <>
@@ -351,6 +353,14 @@ function GroupCard({ s, p, item, entries, edit, startRest }: {
       )}
       {typeof swapping === "number" && <SwapPanel s={s} k={swapping} edit={edit} onClose={() => setSwapping(null)} />}
       {live.map((k) => insteadOf(s.exercises, k) && <p key={k} className="hint">{s.exercises[k]!.name} instead of {insteadOf(s.exercises, k)}</p>)}
+      {live.some((k) => whyBadge(s.exercises[k]!.why, lasts.get(k))) && (
+        <p className="group-why">
+          {live.map((k) => {
+            const badge = whyBadge(s.exercises[k]!.why, lasts.get(k));
+            return badge && <span key={k}>{s.exercises[k]!.name} <span className={`tag why-${s.exercises[k]!.why!.split(":")[0]!.replace(" ", "-")}`}>{badge}</span></span>;
+          })}
+        </p>
+      )}
       {live.length > 0 && <BeforeDeload date={deloadSince} />}
       <ReasonDialog open={removing} title={`Remove this ${kind.toLowerCase()}?`} reasons={REMOVE_REASONS} confirmLabel="Remove"
         note="Every exercise in it goes. Sets already done are kept, and progression isn't affected."
@@ -477,6 +487,23 @@ function AddExercise({ onPick, onCancel }: { onPick: (id: string) => void; onCan
       </ul>
     </div>
   );
+}
+
+/** "12:05" or "1:02:05": how long the workout has been going, ticking each second. */
+function clockText(ms: number): string {
+  const t = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
+}
+
+function SessionClock({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <time className="session-clock" aria-label="Time so far">{clockText(now - Date.parse(since))}</time>;
 }
 
 function RestTimer({ rest, change, stop }: { rest: { until: number; total: number }; change: (d: number) => void; stop: () => void }) {

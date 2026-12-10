@@ -4,6 +4,7 @@ import { validateLog } from "../formats/validate.js";
 import { logFor } from "./backup.ts";
 import { markChanged, type JfdiDatabase, type SessionRecord } from "./db.ts";
 import { library } from "./household.ts";
+import { localDate } from "./programmes.ts";
 
 /** Saves changes to a finished workout. Checked first: nothing is saved if the log would be wrong. */
 export async function saveSession(db: JfdiDatabase, s: SessionRecord): Promise<void> {
@@ -31,9 +32,15 @@ export async function deleteSession(db: JfdiDatabase, profile: string, id: strin
   });
 }
 
+/** Nothing is logged for a day that hasn't happened yet. */
+function notAhead(date: string, today: string) {
+  if (date > today) throw new Error("That date hasn't happened yet. Choose today or an earlier day.");
+}
+
 /** Records a weigh-in. One per day: a second on the same date replaces the first. */
-export async function putWeighIn(db: JfdiDatabase, profile: string, w: { date: string; kg: number; fasted?: boolean }): Promise<void> {
+export async function putWeighIn(db: JfdiDatabase, profile: string, w: { date: string; kg: number; fasted?: boolean }, today = localDate(new Date())): Promise<void> {
   if (!(w.kg >= 20 && w.kg <= 300)) throw new Error("Bodyweight must be between 20 and 300kg");
+  notAhead(w.date, today);
   await db.transaction("rw", db.weighIns, db.settings, async () => {
     await db.weighIns.put({ profile, date: w.date, kg: Math.round(w.kg * 100) / 100, ...(w.fasted ? { fasted: true } : {}) });
     await markChanged(db);
@@ -120,9 +127,10 @@ export async function answerCheck48h(db: JfdiDatabase, profile: string, id: stri
 }
 
 /** Logs a walk on a day. A day can have more than one. */
-export async function addWalk(db: JfdiDatabase, profile: string, date: string, minutes: number): Promise<void> {
+export async function addWalk(db: JfdiDatabase, profile: string, date: string, minutes: number, today = localDate(new Date())): Promise<void> {
   if (!(minutes > 0 && minutes <= 1440)) throw new Error("Minutes must be between 1 and 1440");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("Choose the date of the walk");
+  notAhead(date, today);
   await db.transaction("rw", db.days, db.settings, async () => {
     const day = (await db.days.get([profile, date])) ?? { profile, date };
     await db.days.put({ ...day, activities: [...(day.activities ?? []), { exercise: "walk", minutes: Math.round(minutes) }] });
@@ -145,7 +153,8 @@ export async function removeActivity(db: JfdiDatabase, profile: string, date: st
 }
 
 /** Records the day's check-in (Green, Amber or Red) as soon as it's picked, keeping anything else on the day. */
-export async function setDayReadiness(db: JfdiDatabase, profile: string, date: string, readiness: "green" | "amber" | "red"): Promise<void> {
+export async function setDayReadiness(db: JfdiDatabase, profile: string, date: string, readiness: "green" | "amber" | "red", today = localDate(new Date())): Promise<void> {
+  notAhead(date, today);
   await db.transaction("rw", db.days, db.settings, async () => {
     const day = (await db.days.get([profile, date])) ?? { profile, date };
     if (day.readiness === readiness) return;
