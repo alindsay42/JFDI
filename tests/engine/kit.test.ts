@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guessStandard, missingKit, NONE, provides, STANDARD_KIT, standardName, standardOf, unmatched } from "../../src/engine/kit.ts";
+import { guessStandard, missingKit, NONE, withGuesses, provides, STANDARD_KIT, standardName, standardOf, unmatched } from "../../src/engine/kit.ts";
 import { canDo } from "../../src/engine/swaps.ts";
 import type { JFDIHouseholdEquipment } from "../../src/formats/generated/equipment.ts";
 import type { Exercise } from "../../src/formats/generated/library.ts";
@@ -111,6 +111,8 @@ describe("matching kit to the app's equipment list", () => {
     expect(unmatched(kit).map((u) => [u.item.id, u.guess])).toEqual([["station-ghd", "ghd"]]);
     expect(kit.map(standardOf)).toEqual([undefined, "hyper", undefined, NONE, "rings"]);
     expect([...provides(kit)]).toEqual(["station-ghd", "station-hyper", "hyper", "station-sled", "station-thing", "rings"]);
+    // Before they're saved, the guesses can stand in for matches
+    expect(withGuesses(kit).map((i) => i.standard)).toEqual(["ghd", "hyper", undefined, NONE, undefined]);
   });
 
   it("lets swaps use matched kit, and hold kit some gym has matched against one that hasn't got it", () => {

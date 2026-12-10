@@ -21,14 +21,14 @@ test("kit is matched to the app's list, edited in place, and kit a programme nee
   const needs = page.getByRole("region", { name: "Kit the programmes need" });
   await expect(needs.getByRole("note").filter({ hasText: "cable" })).toHaveText(
     "Demo: two-session strength has Cable triceps pushdown, which needs cable and pulleys, and Home gym hasn't got any. It stays in the plan: swap on the day, or change the programme.");
-  await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" })).toContainText("has Bench press and Chest-supported DB row, which need an adjustable bench");
-
-  // The bench is there, under its own name: matching it clears that note
+  // The bench is there under its own name, and its guess counts before it's saved
   const match = page.getByRole("region", { name: "Match your kit" });
   await expect(match.getByLabel("Bench is")).toHaveValue("abx-bench");
+  await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" })).toHaveCount(0);
+  await expect(needs).toContainText("This counts the guesses under Match your kit.");
   await match.getByRole("button", { name: "Save this match" }).click();
   await expect(match).toHaveCount(0);
-  await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" })).toHaveCount(0);
+  await expect(needs).not.toContainText("This counts the guesses");
   const other = page.getByRole("region", { name: "Other kit" });
   await expect(other.getByLabel("Bench: counts as")).toHaveValue("abx-bench");
 
@@ -36,8 +36,9 @@ test("kit is matched to the app's list, edited in place, and kit a programme nee
   await page.getByLabel("New kit name").fill("Cable machine");
   await other.getByRole("button", { name: "Add" }).click();
   await expect(match.getByLabel("Cable machine is")).toHaveValue("cable-pulleys");
-  await match.getByRole("button", { name: "Save this match" }).click();
   await expect(needs.getByRole("note").filter({ hasText: "cable" })).toHaveCount(0);
+  await match.getByRole("button", { name: "Save this match" }).click();
+  await expect(match).toHaveCount(0);
 
   // Renamed and retyped in place, it keeps its match
   await other.getByLabel("Cable machine: name").fill("Cable tower");
