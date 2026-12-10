@@ -57,3 +57,36 @@ test("kit is matched to the app's list, edited in place, and kit a programme nee
   await expect(page.getByRole("region", { name: "Kit this programme needs" }).getByRole("note").filter({ hasText: "battle ropes" }))
     .toContainText("Demo: two-session strength has Battle ropes, double waves, which needs battle ropes, and Home gym hasn't got any.");
 });
+
+test("removing kit an exercise needs is pointed out, and renaming kit keeps your exercises' link to it", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./#/equipment");
+  await page.getByRole("region", { name: "Match your kit" }).getByRole("button", { name: "Save this match" }).click();
+  const needs = page.getByRole("region", { name: "Kit the programmes need" });
+  await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" })).toHaveCount(0);
+
+  // An exercise of your own that needs the bench
+  await page.goto("./#/exercises");
+  await page.getByRole("button", { name: "+ New exercise" }).click();
+  const form = page.getByRole("form", { name: "New exercise" });
+  await form.getByLabel("Exercise name").fill("Bench hip thrust");
+  await form.getByLabel("Movement").selectOption({ label: "Hinge" });
+  await form.getByRole("checkbox", { name: "Bench" }).check();
+  await form.getByRole("button", { name: "Add exercise" }).click();
+  await expect(page.locator(".kit-row", { hasText: "Bench hip thrust" })).toContainText("needs Bench");
+
+  // Renamed in place: still the same kit, so the exercise still needs it by its new name
+  await page.goto("./#/equipment");
+  const other = page.getByRole("region", { name: "Other kit" });
+  await other.getByLabel("Bench: name").fill("Flat bench");
+  await other.getByLabel("Bench: name").blur();
+  await expect(other.getByLabel("Flat bench: counts as")).toHaveValue("abx-bench");
+  await page.goto("./#/exercises");
+  await expect(page.locator(".kit-row", { hasText: "Bench hip thrust" })).toContainText("needs Flat bench");
+
+  // Removed: the programme's bench work is pointed out
+  await page.goto("./#/equipment");
+  await other.getByRole("button", { name: "Remove Flat bench" }).click();
+  await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" }))
+    .toContainText("Demo: two-session strength has Bench press and Chest-supported DB row, which need an adjustable bench, and Home gym hasn't got one.");
+});
