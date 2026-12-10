@@ -584,3 +584,82 @@ test("swaps: an exercise for a close variation, just for this workout, and back 
   await expect(page.locator(".log-lines")).toContainText("DB bench press (instead of Bench press)");
   await expect(page.locator(".log-lines .log-name", { hasText: /^Bench press$/ })).toHaveCount(0);
 });
+
+test("during a workout: a clock, why each target is what it is, and the workout copied for a chat", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(page.getByLabel("Time so far")).toHaveText("0:00");
+  await page.clock.runFor(65_000);
+  await expect(page.getByLabel("Time so far")).toHaveText("1:05");
+  const squat = page.getByRole("region", { name: "Back squat" });
+  for (const n of [1, 2, 3, 4, 5]) await squat.getByRole("button", { name: `Set ${n} done` }).click();
+  if (await page.getByRole("timer").getByRole("button", { name: "Skip" }).isVisible()) await page.getByRole("timer").getByRole("button", { name: "Skip" }).click();
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
+
+  // Next time the squat goes up, and says so on Today and during the workout
+  await page.clock.setSystemTime(new Date("2027-01-04T10:00:00"));
+  await page.reload();
+  await page.getByRole("button", { name: "Skip to next workout" }).click();
+  await expect(page.locator(".preview-row", { hasText: "Back squat" }).locator(".tag")).toHaveText("up");
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(page.getByRole("region", { name: "Back squat" }).locator(".ex-title .tag")).toHaveText("up");
+
+  // The first workout, copied for a chat from its day in Progress
+  await page.goto("./#/progress");
+  await page.getByRole("gridcell", { name: /Friday, 1 January 2027/ }).click();
+  await page.getByRole("button", { name: "Copy for a chat" }).first().click();
+  await expect(page.getByText("Copied. Paste it into a chat")).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("Workout: Session A, Diane, Fri 1 Jan 2027");
+  expect(text).toContain("Programme: Strength Programme, Block 1");
+  expect(text).toContain("Check-in: Green");
+  expect(text).toContain("- Back squat: 30kg × 5, 5, 5, 5, 5; first time");
+});
+
+test("a programme can be copied, to change separately", async ({ page }) => {
+  await dianeOnBlock1(page);
+  await page.goto("./#/programme/strength-block-1");
+  await page.getByRole("button", { name: "Make a copy" }).click();
+  await expect(page.getByLabel("Programme name")).toHaveValue("Strength Programme, Block 1 (copy)");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.getByRole("link", { name: "Programme", exact: true }).click();
+  await expect(page.locator(".programme-name")).toHaveText(["Strength Programme, Block 1", "Strength Programme, Block 1 (copy)"]);
+  // Diane stays on the original
+  await expect(page.locator(".programme-row", { hasText: "(copy)" })).not.toContainText("Diane");
+});
+
+test("building reps at the same weight: the workout says what to beat", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  const rdl = page.getByRole("region", { name: "Romanian deadlift" });
+  await rdl.getByLabel("Set 1 weight").fill("40");
+  for (const [n, reps] of [[1, "7"], [2, "6"], [3, "6"]] as const) {
+    if (n > 1) await rdl.getByLabel(`Set ${n} weight`).fill("40");
+    await rdl.getByLabel(`Set ${n} reps`).fill(reps);
+    await rdl.getByRole("button", { name: `Set ${n} done` }).click();
+  }
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
+
+  await page.clock.setSystemTime(new Date("2027-01-04T10:00:00"));
+  await page.reload();
+  await page.getByRole("button", { name: "Skip to next workout" }).click();
+  await expect(page.locator(".preview-row", { hasText: "Romanian deadlift" })).toContainText("40kg · 3 × 6-8");
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await expect(page.getByRole("region", { name: "Romanian deadlift" }).locator(".ex-title .tag")).toHaveText("beat 19 reps");
+  // Changed to another weight today, there's nothing to beat
+  await page.getByRole("region", { name: "Romanian deadlift" }).getByLabel("Set 1 weight").fill("45");
+  await page.getByRole("region", { name: "Romanian deadlift" }).getByLabel("Set 1 weight").blur();
+  await expect(page.getByRole("region", { name: "Romanian deadlift" }).locator(".ex-title .tag")).toHaveText("build reps");
+});

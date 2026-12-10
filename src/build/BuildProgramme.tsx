@@ -4,7 +4,7 @@ import { WEEKDAYS, type Day, type Programme, type Weekday } from "../formats/pro
 import { Confirm } from "../shared/Confirm.tsx";
 import { plural } from "../shared/format.ts";
 import { go, href } from "../shared/route.ts";
-import { deleteProgramme } from "../store/build.ts";
+import { deleteProgramme, listDrafts, putDraft } from "../store/build.ts";
 import { assignProgramme, localDate, ProfileError, setStartingLoads, stopProgramme } from "../store/programmes.ts";
 import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
@@ -16,7 +16,7 @@ import { library } from "../store/household.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Frame } from "./Frame.tsx";
 import {
-  addDay, amberChoices, copyWeek, MAX_DAYS, MAX_WEEKS, moveDay, removeDay, setAmber, setCheck48h, setCheckStyle, setDay,
+  addDay, amberChoices, copyOf, copyWeek, MAX_DAYS, MAX_WEEKS, moveDay, removeDay, setAmber, setCheck48h, setCheckStyle, setDay,
   setLevelDescription, setMinRestDays, setMode, setWeekCount, type AmberChoices, type CheckStyle,
   DEFAULT_DELOAD, deloadOf, ownWeights, setDeload, setWeightsMode, startingWeights, type DeloadChoices,
 } from "./model.ts";
@@ -94,6 +94,25 @@ function SaveBar({ draft }: { draft: DraftState }) {
         <p>{draft.isNew ? "It has never been saved, so it will be gone." : "The programme goes back to how it was when last saved."}</p>
       </Confirm>
     </div>
+  );
+}
+
+/** Starts a new programme from this one, to change without touching anyone running it. */
+function CopyProgramme({ p }: { p: Programme }) {
+  const copy = async () => {
+    const taken = [...(await db.programmes.toArray()).map((x) => x.id), ...(await listDrafts(db)).map((d) => d.programme.id)];
+    const next = copyOf(p, taken);
+    await putDraft(db, { programme: next, basedOn: null });
+    go("programme", next.id);
+  };
+  return (
+    <section className="card">
+      <h2>Copy programme</h2>
+      <p className="hint">A new programme just like this one, to change separately, such as for someone else. Nobody is moved onto it.</p>
+      <div className="actions actions-start">
+        <button type="button" className="btn" onClick={() => void copy()}>Make a copy</button>
+      </div>
+    </section>
   );
 }
 
@@ -187,6 +206,8 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
       <Weights draft={draft} />
       <Deloads draft={draft} />
       <DailyCheck draft={draft} />
+
+      {!draft.isNew && <CopyProgramme p={p} />}
 
       {!draft.isNew && (
         <section className="card danger-zone">

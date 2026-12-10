@@ -49,6 +49,7 @@ export async function startSession(
       sets: Array.from({ length: setsIn(item, j) }, () => plannedSet(next, field)),
     };
     if (ex?.loadPer) entry.loadPer = ex.loadPer;
+    if (next) entry.why = next.why;
     exercises.push(entry);
   }));
   const taken = new Set((await db.sessions.where("profile").equals(profile.id).primaryKeys()).map((k) => (k as [string, string])[1]));

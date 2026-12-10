@@ -1,3 +1,4 @@
+import { chatSummary, type ChatSession } from "../engine/chat.ts";
 import { useMemo, useState, type FormEvent } from "react";
 import { addDays, bodyweightView, calendarWeeks, liftSeries, liftsLogged, weeklyChange, type Pace, type PaceStatus } from "../engine/progress.ts";
 import { setDaysOn } from "../engine/schedule.ts";
@@ -201,7 +202,7 @@ export function DayLog({ profile, date, data, close }: { profile: JFDIProfile; d
         <button type="button" className="btn btn-quiet btn-small" onClick={close}>Close</button>
       </div>
       {!sessions.length && !day && !weigh && <p className="hint">Nothing logged on this day.</p>}
-      {sessions.map((s) => <SessionLog key={s.id} s={s} p={data.programme} />)}
+      {sessions.map((s) => <SessionLog key={s.id} s={s} p={data.programme} person={profile.name} history={data.sessions} />)}
       {day && (day.readiness || day.notes) && (
         <div className="day-extra">
           {day.readiness && <p><span className={`dot dot-${day.readiness}`} /> {READINESS[day.readiness]} day</p>}
@@ -214,24 +215,46 @@ export function DayLog({ profile, date, data, close }: { profile: JFDIProfile; d
   );
 }
 
-function SessionLog({ s, p }: { s: SessionRecord; p: Programme | null }) {
+const IMPORTED: Record<string, string> = { "rebuild-log": "Rebuild Log", evernote: "Evernote", joplin: "Joplin" };
+
+type Copied = "copied" | { text: string } | null;
+
+/** The workout as text, to paste into a chat with an AI coach. */
+function chatText(s: SessionRecord, p: Programme | null, person: string, history: SessionRecord[]) {
+  const onIt = p && s.programme?.id === p.id ? p : null;
+  const block = onIt?.phases.flatMap((ph) => ph.blocks).find((b) => b.id === s.programme?.block)?.name;
+  return chatSummary(s as unknown as ChatSession, history, { person, ...(onIt ? { programme: onIt.name } : {}), ...(block ? { block } : {}) });
+}
+
+function SessionLog({ s, p, person, history }: { s: SessionRecord; p: Programme | null; person: string; history: SessionRecord[] }) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [copied, setCopied] = useState<Copied>(null);
+  // Copied to the clipboard where it can be; otherwise shown, to copy by hand
+  const copy = () => {
+    const text = chatText(s, p, person, history);
+    navigator.clipboard.writeText(text).then(() => setCopied("copied"), () => setCopied({ text }));
+  };
   return (
     <article className="session-log" aria-label={s.session.name}>
       <div className="week-head">
         <h3>
           {s.session.name}
-          {s.importedFrom === "rebuild-log" && <span className="tag">Rebuild Log</span>}
+          {s.importedFrom && <span className="tag">{IMPORTED[s.importedFrom] ?? s.importedFrom}</span>}
           {s.endedEarly && <span className="tag">Ended early: {s.endedEarly}</span>}
         </h3>
         {!editing && (
           <span className="cal-nav">
+            <button type="button" className="btn btn-quiet btn-small" onClick={copy}>Copy for a chat</button>
             <button type="button" className="btn btn-quiet btn-small" onClick={() => setEditing(true)}>Edit</button>
             <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setDeleting(true)}>Delete</button>
           </span>
         )}
       </div>
+      {copied === "copied" && <p className="hint" role="status">Copied. Paste it into a chat, such as with an AI coach.</p>}
+      {copied && copied !== "copied" && (
+        <textarea className="chat-text" aria-label="The workout as text" readOnly rows={10} value={copied.text} onFocus={(e) => e.currentTarget.select()} />
+      )}
       {editing ? <SessionEditor s={s} p={p} done={() => setEditing(false)} /> : <SessionSummary s={s} p={p} />}
       <Confirm open={deleting} title={`Delete ${s.session.name}?`} confirmLabel="Delete" danger onCancel={() => setDeleting(false)}
         onConfirm={() => { setDeleting(false); void deleteSession(db, s.profile, s.id); }}>

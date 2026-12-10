@@ -542,6 +542,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .preview-row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
 .preview-name { font-weight: 700; flex: 1; min-width: 10em; }
 .preview-target { font-variant-numeric: tabular-nums; }
+.group-why { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; }
+.session-clock { font-variant-numeric: tabular-nums; }
 .why-add { border-color: #16a34a; color: #15803d; }
 .why-reduce { border-color: #dc2626; color: #b91c1c; }
 .readiness { border: 0; padding: 0; margin: 8px 0 16px; }
@@ -608,6 +610,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* Progress */
 .cal-range { font-size: 0.85rem; font-weight: 700; }
 .cal-nav { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.chat-text { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.9rem; }
 .cal { display: grid; gap: 4px; }
 .cal-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-dow span { text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--muted); }

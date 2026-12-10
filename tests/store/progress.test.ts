@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { today } from "../../src/engine/prescription.ts";
 import { asProgramme } from "../../src/formats/programme.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
@@ -69,6 +69,9 @@ describe("editing a finished workout", () => {
 });
 
 describe("weigh-ins", () => {
+  // These are logged in 2027
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2027-06-01T12:00:00")); });
+  afterEach(() => { vi.useRealTimers(); });
   it("one per day, replaced by a second, and deleted", async () => {
     await putWeighIn(db, "diane", { date: "2027-01-01", kg: 62.456, fasted: true });
     await putWeighIn(db, "diane", { date: "2027-01-01", kg: 62.2 });
@@ -140,6 +143,9 @@ describe("the 48-hour check", () => {
 });
 
 describe("walks", () => {
+  // These are logged in 2027
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2027-06-01T12:00:00")); });
+  afterEach(() => { vi.useRealTimers(); });
   it("adds walks to a day, keeps the rest of the day, and removes them", async () => {
     await db.days.put({ profile: "diane", date: "2027-01-02", readiness: "green" });
     await addWalk(db, "diane", "2027-01-02", 30.4);
@@ -161,10 +167,19 @@ describe("walks", () => {
   it("explains bad input", async () => {
     await expect(addWalk(db, "diane", "2027-01-02", 0)).rejects.toThrow("between 1 and 1440");
     await expect(addWalk(db, "diane", "", 30)).rejects.toThrow("date of the walk");
+    // Not on a day that hasn't happened yet, nor a weigh-in or check-in
+    await expect(addWalk(db, "diane", "2027-06-02", 30)).rejects.toThrow("hasn't happened yet");
+    await expect(addWalk(db, "diane", "2027-06-02", 30, "2027-06-02")).resolves.toBeUndefined();
+    await expect(putWeighIn(db, "diane", { date: "2027-06-02", kg: 60 })).rejects.toThrow("hasn't happened yet");
+    const { setDayReadiness } = await import("../../src/store/progress.ts");
+    await expect(setDayReadiness(db, "diane", "2027-06-02", "green")).rejects.toThrow("hasn't happened yet");
   });
 });
 
 describe("the day's check-in", () => {
+  // These are logged in 2027
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2027-06-01T12:00:00")); });
+  afterEach(() => { vi.useRealTimers(); });
   it("records it straight away, keeps walks, and changes it", async () => {
     const { setDayReadiness } = await import("../../src/store/progress.ts");
     await addWalk(db, "diane", "2027-01-02", 30);

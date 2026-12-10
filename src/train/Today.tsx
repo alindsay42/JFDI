@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { today as planToday, type LoggedSession, type Readiness, type Today as TodayPlan } from "../engine/prescription.ts";
 import type { Next } from "../engine/progression.ts";
+import { WHY } from "./why.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { asProgramme, type Item, type Programme } from "../formats/programme.ts";
 import { daysUntil, formatDayMonth, formatKg, formatLongDate, plural } from "../shared/format.ts";
@@ -319,10 +320,6 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
   );
 }
 
-const WHY: Partial<Record<Next["why"], string>> = {
-  add: "up", "reduce: stalled": "down 10%", "hold: hard": "held: last time was hard", "hold: sets skipped": "held: sets skipped",
-  "hold: readiness": "held", "build reps": "build reps", "new block": "new block",
-};
 
 function targetText(p: Programme, item: Item, j: number, next: Next | undefined): string {
   const slot = item.slots[j]!;

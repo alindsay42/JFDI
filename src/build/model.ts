@@ -58,6 +58,13 @@ export function newProgramme(name: string, takenIds: Iterable<string>, now = new
   return addDay(p, 0);
 }
 
+/** A copy of a programme to change separately: a new id, "(copy)" on the name, and nobody running it. */
+export function copyOf(p: Programme, takenIds: Iterable<string>, now = new Date()): Programme {
+  const name = `${p.name} (copy)`.slice(0, 80);
+  const stamp = now.toISOString();
+  return { ...clone(p), id: slug(name, takenIds, "programme"), name, createdAt: stamp, updatedAt: stamp };
+}
+
 // ----- Plan -----
 
 /** The workout ids in a week, in order: Day 1, Day 2... for ad hoc, Monday to Sunday for set days. */

@@ -154,6 +154,20 @@ export interface ExerciseEntry {
    */
   slot?: string | null;
   loadPer?: "total" | "each";
+  /**
+   * Why the target was what it was when the session started, such as "add" for a weight going up
+   */
+  why?:
+    | "start"
+    | "add"
+    | "repeat"
+    | "build reps"
+    | "hold: hard"
+    | "hold: readiness"
+    | "hold: sets skipped"
+    | "reduce: stalled"
+    | "no change"
+    | "new block";
   added?: boolean;
   swappedFrom?: Id;
   removed?: {

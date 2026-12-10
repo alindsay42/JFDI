@@ -2,6 +2,15 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.33.0 · 10 December 2026
+
+- **A clock during the workout,** at the top, showing how long it's been going.
+- **Why each target, during the workout too.** The tags Today shows (up, down 10%, held, new block) now sit beside each exercise as you lift. When it's building reps at the same weight, it says what to beat: **beat 27 reps**, all the reps you did last time at that weight.
+- **Copy for a chat.** Each workout in Progress can be copied as text, with your check-in, the programme and week, and how each exercise compares with last time, ready to paste into a chat with an AI coach.
+- **Copy a programme** with **Make a copy** on its plan, to change separately.
+- **No logging the future:** walks, weigh-ins and check-ins can't be put on a day that hasn't happened yet.
+- **Imported workouts are labelled** with where they came from, such as Evernote or Joplin.
+
 ## 0.32.0 · 10 December 2026
 
 - **Put people in order.** On Who's training, drag a person to where you want them (on a touch screen, hold them first). The order is the same on every device.
