@@ -246,7 +246,7 @@ test("your own exercises: add one that needs new kit, find it by that kit, make 
   await page.getByLabel("New kit name").fill("Ab wheel");
   await page.getByLabel("New kit type").selectOption({ label: "Accessory" });
   await page.getByRole("region", { name: "Other kit" }).getByRole("button", { name: "Add" }).click();
-  await expect(page.getByRole("region", { name: "Other kit" })).toContainText("Ab wheel");
+  await expect(page.getByRole("region", { name: "Other kit" }).getByLabel("Ab wheel: name")).toHaveValue("Ab wheel");
   await page.getByRole("link", { name: "Your exercises" }).click();
   await expect(page.getByText("None yet.")).toBeVisible();
   await page.getByRole("button", { name: "+ New exercise" }).click();

@@ -24,6 +24,7 @@
         "id": { "$ref": "#/$defs/id" },
         "name": { "type": "string", "minLength": 1 },
         "kind": { "enum": ["bar", "plates", "collars", "chains", "dumbbells", "odd-object", "rack", "attachment", "handle", "cable", "bench", "station", "conditioning", "accessory", "weights"] },
+        "standard": { "$ref": "#/$defs/id", "description": "Which item in the app's equipment list (data/equipment.json) this is, such as \"rack\" or \"ghd\", so the exercise library knows it can be used. \"none\" when it's nothing on that list. Kit added in the app has ids of its own, so this is how it links up" },
         "barType": { "enum": ["standard", "junior", "ez", "ssb", "trap", "log", "swiss"] },
         "kg": { "$ref": "#/$defs/kg" },
         "kgEach": { "$ref": "#/$defs/kg" },

@@ -9,7 +9,10 @@ import { assignProgramme, localDate, ProfileError, setStartingLoads, stopProgram
 import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
 import { missingBars } from "../engine/bars.ts";
+import { missingKit, unmatched } from "../engine/kit.ts";
 import { AddBar, barName } from "../shared/AddBar.tsx";
+import { KitNotes } from "../shared/Equipment.tsx";
+import { library } from "../store/household.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Frame } from "./Frame.tsx";
 import {
@@ -101,8 +104,11 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   // Bars this programme's lifts use that home doesn't have: targets would rest on a guessed weight
-  const home = useLiveQuery(async () => (await getGyms(db))[0]);
+  const gyms = useLiveQuery(() => getGyms(db));
+  const home = gyms?.[0];
   const missing = home ? missingBars([p], home.kit) : [];
+  // And any other kit its exercises need that home hasn't got
+  const lacking = home ? missingKit([p], library.exercises, home.kit, gyms!.map((g) => g.kit)) : [];
 
   return (
     <>
@@ -110,6 +116,7 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
         <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
           lead={<><strong>This programme uses a {barName(m.barType).toLowerCase()}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
       ))}
+      {home && lacking.length > 0 && <KitNotes gymName={home.kit.name} lacking={lacking} unmatched={unmatched(home.kit.items).length > 0} title="Kit this programme needs" />}
       <section className="card" aria-labelledby="plan-heading">
         <h2 id="plan-heading">Plan</h2>
         <label className="field field-narrow">

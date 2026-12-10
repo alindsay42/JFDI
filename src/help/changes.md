@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.31.0 · 10 December 2026
+
+- **Edit kit in place.** Racks, benches, stations and the rest under **Other kit** can be renamed and given a new type without removing them, so exercises that need them keep working.
+- **Match your kit.** Each piece of kit now says which item on the app's equipment list it **counts as** (a rack, a GHD, bumper plates), so the app's exercises know they can use it. Kit you've added shows under **Match your kit** with a best guess from its name, to check and save in one go.
+- **Kit the programmes need.** Equipment, and the programme builder, now point out an exercise that needs kit the gym hasn't got, such as a GHD sit-up with no GHD, and name it. It stays in the plan, to swap on the day or change.
+
 ## 0.30.0 · 10 December 2026
 
 - **An exercise set up as Reps can start taking a weight,** even once it's in a programme or someone's history. Edit it and change **What it counts** to **Weight and reps**. Sets already done keep their reps with no weight, and the programmes that have it start setting a weight. Other changes to what it counts still wait until it's unused, as they'd lose what's been logged.

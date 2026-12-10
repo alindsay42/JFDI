@@ -2,6 +2,7 @@
 // with the same movement. Only what the gym can do is offered.
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 import type { Exercise } from "../formats/generated/library.ts";
+import { provides } from "./kit.ts";
 
 export interface SwapOptions {
   /** Close variations: the same family, such as DB bench for bench press */
@@ -23,7 +24,7 @@ export function canDo(ex: Exercise, gym: JFDIHouseholdEquipment, knownKit: Set<s
   }
   if (ex.implement === "dumbbell" && !items.some((i) => i.kind === "dumbbells")) return false;
   if (ex.implement === "plate" && !items.some((i) => i.kind === "plates")) return false;
-  const here = new Set(items.map((i) => i.id));
+  const here = provides(items);
   return ex.requires.every((r) => here.has(r) || !knownKit.has(r));
 }
 
