@@ -271,6 +271,15 @@ test("on the PC, a gym can be removed, sending anyone there back home", async ({
   await expect(page.getByRole("link", { name: "Hotel" })).toHaveCount(0);
 });
 
+test("on the PC there's no Share, even where the browser could", async ({ page }) => {
+  await page.addInitScript(() => Object.assign(navigator, { canShare: () => true, share: async () => undefined }));
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await page.goto("./#/settings");
+  await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share a backup…" })).toHaveCount(0);
+});
+
 test.describe("on a tablet", () => {
   test.use(TABLET);
 
@@ -318,6 +327,47 @@ test.describe("on a tablet", () => {
     expect(shared[0]).toMatch(/^jfdi-backup-.*\.json \{/);
     expect(shared[0]).toContain('"name": "Andrew"');
     await expect(page.getByText("Last backup: never")).toHaveCount(0);
+  });
+
+  test("on a touch screen: a tap chooses, a quick swipe doesn't move anyone, and hold-then-drag does", async ({ page }) => {
+    await page.goto("./");
+    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Brodie", "Green");
+    await addPerson(page, "Diane", "Purple");
+    await page.goto("./#/who");
+    const names = page.locator(".people .person-name");
+    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+    const centre = async (name: string) => {
+      const b = (await page.getByRole("button", { name: new RegExp(name) }).boundingBox())!;
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    // A finger's pointer events, as the tablet sends them
+    const touch = (type: string, at: { x: number; y: number }, on?: string) => page.evaluate(([type, x, y, on]) => {
+      const init = { pointerType: "touch", pointerId: 7, isPrimary: true, button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true };
+      const target = on ? [...document.querySelectorAll(".people .person")].find((b) => b.textContent?.includes(on as string))! : window;
+      target.dispatchEvent(new PointerEvent(type as string, init));
+    }, [type, at.x, at.y, on] as const);
+
+    // A quick swipe across: no drag
+    const diane = await centre("Diane"), andrew = await centre("Andrew");
+    await touch("pointerdown", diane, "Diane");
+    await touch("pointermove", { x: diane.x - 40, y: diane.y }, undefined);
+    await touch("pointermove", andrew, undefined);
+    await touch("pointerup", andrew, undefined);
+    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+
+    // Held first, then dragged over Andrew: Diane moves to the front
+    await touch("pointerdown", diane, "Diane");
+    await page.waitForTimeout(500);
+    await expect(page.locator(".people .is-dragging")).toContainText("Diane");
+    await touch("pointermove", { x: andrew.x + 5, y: andrew.y }, undefined);
+    await touch("pointermove", andrew, undefined);
+    await touch("pointerup", andrew, undefined);
+    await expect(names).toHaveText(["Diane", "Andrew", "Brodie", "Add person"]);
+
+    // A tap still chooses
+    await page.getByRole("button", { name: /Brodie/ }).tap();
+    await expect(page.locator(".you-bar")).toContainText("Brodie");
   });
 
   test("without sharing, there's just Save", async ({ page }) => {
@@ -380,6 +430,11 @@ test.describe("on a tablet", () => {
     await page.getByRole("button", { name: "Use this picture" }).click();
     await expect(page.locator(".you-bar img.person-photo")).toBeVisible();
     await expect(view).toHaveCount(0);
+    const framed = (await page.locator(".you-bar img.person-photo").getAttribute("src"))!;
+    // Used straight away instead, it's the middle: a different picture
+    await page.getByTestId("Choose a picture").setInputFiles("tests/fixtures/photo.jpg");
+    await page.getByRole("button", { name: "Use this picture" }).click();
+    await expect(page.locator(".you-bar img.person-photo")).not.toHaveAttribute("src", framed);
     const photo = (await page.locator(".you-bar img.person-photo").getAttribute("src"))!;
     expect(photo).toMatch(/^data:image\/(webp|jpeg);base64,/);
     expect(photo.length).toBeLessThan(60_000);
