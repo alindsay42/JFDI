@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-// Brodie's case: a press on the junior bar set up as Reps, in his programme and already done, that now needs a weight.
+// Jamie's case: a press on the junior bar set up as Reps, in his programme and already done, that now needs a weight.
 
-/** Block 1 with a junior bar press (Reps) added to Session A, restored with the exercise, and Brodie on it. */
-async function brodie(page: Page) {
+/** Block 1 with a junior bar press (Reps) added to Session A, restored with the exercise, and Jamie on it. */
+async function jamie(page: Page) {
   const block1 = JSON.parse(readFileSync("examples/programmes/strength-block-1.json", "utf8"));
   block1.updatedAt = "2026-11-07T17:00:00Z";
   block1.exercises.push({ id: "own-junior-press", name: "Junior press", family: "vertical-press", measure: "reps", implement: "barbell", pattern: "push", bar: "bar-junior" });
@@ -17,19 +17,19 @@ async function brodie(page: Page) {
   await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Restored");
   await page.getByRole("link", { name: "Back" }).click();
-  await page.getByLabel("Name").fill("Brodie");
+  await page.getByLabel("Name").fill("Jamie");
   await page.getByRole("radio", { name: "Green" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Brodie");
+  await expect(page.locator(".you-bar")).toContainText("Jamie");
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("button", { name: "Use this programme" }).click();
-  await expect(page.getByRole("heading", { name: "Brodie is on this programme" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jamie is on this programme" })).toBeVisible();
   await page.getByRole("link", { name: "Today" }).click();
 }
 
 test("a Reps exercise already done and in a programme can start taking a weight, and history keeps its reps", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await brodie(page);
+  await jamie(page);
 
   // Done once as Reps: no weight box
   await expect(page.locator(".preview-row", { hasText: "Junior press" })).toContainText("3 × 8");
@@ -80,7 +80,7 @@ test("a Reps exercise already done and in a programme can start taking a weight,
 });
 
 test("an exercise that already takes a weight stays as it is once used", async ({ page }) => {
-  await brodie(page);
+  await jamie(page);
   await page.goto("./#/exercises");
   await page.getByRole("button", { name: "Edit Junior press" }).click();
   const form = page.getByRole("form", { name: "Change Junior press" });

@@ -1,6 +1,6 @@
 // Data that comes with the app: the household equipment list and the exercise library. The library also
 // holds the household's own exercises, kept up to date by store/exercises.ts.
-// No programmes come with the app: everyone builds their own (Andrew, 7 November 2026).
+// No programmes come with the app: everyone builds their own (agreed 7 November 2026).
 import equipmentJson from "../../data/equipment.json" with { type: "json" };
 import libraryJson from "../../data/library.json" with { type: "json" };
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";

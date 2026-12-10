@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-// Why each target is what it is: every case, on Today and during the workout. Diane runs Block 1's
+// Why each target is what it is: every case, on Today and during the workout. Robin runs Block 1's
 // Session A: back squat 5 × 5 (adds 2.5kg; held at RPE 9; down 10% after two misses) and Romanian
 // deadlift 3 × 6-8 (builds reps to 8, then adds 2.5kg).
 
@@ -19,10 +19,10 @@ async function setUp(page: Page, amberHolds = false, deloadFromToday = false) {
   await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Restored");
   await page.getByRole("link", { name: "Back" }).click();
-  await page.getByLabel("Name").fill("Diane");
+  await page.getByLabel("Name").fill("Robin");
   await page.getByRole("radio", { name: "Purple" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
   await page.goto("./#/programme/strength-block-1");
   if (deloadFromToday) {
     await page.getByRole("checkbox", { name: "Let me start a deload week from Today" }).check();
@@ -30,7 +30,7 @@ async function setUp(page: Page, amberHolds = false, deloadFromToday = false) {
     await expect(page.getByRole("status")).toHaveText("Saved.");
   }
   await page.getByRole("button", { name: "Use this programme" }).click();
-  await expect(page.getByRole("heading", { name: "Diane is on this programme" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Robin is on this programme" })).toBeVisible();
   await page.getByRole("link", { name: "Today" }).click();
 }
 

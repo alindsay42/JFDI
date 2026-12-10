@@ -55,7 +55,7 @@ if (selfTest) {
   // The Rebuild Log importer must turn the sample backup into a valid log with nothing dropped
   const { convertRebuildLog } = await import("../src/formats/rebuild-log.js");
   const backup = readJson("tests/fixtures/rebuild-log-backup-sample.json");
-  const { log, problems } = convertRebuildLog(backup, "andrew", library);
+  const { log, problems } = convertRebuildLog(backup, "alex", library);
   const importErrors = [...problems, ...validateLog(log, { ...context, profiles: null })];
   const doneInBackup = Object.values(backup.sessions).filter(s => s.status === "done").length;
   if (log.sessions.length !== doneInBackup) importErrors.push(`imported ${log.sessions.length} sessions, but the backup has ${doneInBackup}`);

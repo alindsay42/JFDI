@@ -1,6 +1,6 @@
 // Command-line version of the app's Rebuild Log import (src/formats/rebuild-log.js).
 //
-//   node scripts/import-rebuild-log.mjs backup.json --profile andrew [--out log.json]
+//   node scripts/import-rebuild-log.mjs backup.json --profile alex [--out log.json]
 import { readFileSync, writeFileSync } from "node:fs";
 import { convertRebuildLog } from "../src/formats/rebuild-log.js";
 

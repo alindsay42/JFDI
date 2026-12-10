@@ -1,5 +1,5 @@
 // The PC dashboard: the views down the left, one filter bar for who and when, and a side panel with the day
-// or session clicked. What's shown lives in the address (#/dashboard/sessions?who=andrew&when=12w), so any
+// or session clicked. What's shown lives in the address (#/dashboard/sessions?who=alex&when=12w), so any
 // view can be bookmarked or reopened as it was.
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useRef, useState } from "react";

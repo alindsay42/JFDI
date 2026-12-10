@@ -37,26 +37,26 @@ const backup = (exportedAt, profiles, logs) => ({
   format: "jfdi-backup", formatVersion: 2, exportedAt, app: { version: "restore-test" }, profiles, programmes: [], gyms, logs,
 });
 
-const andrew = person("andrew", "Andrew", "#2563eb");
-const diane = person("diane", "Diane", "#7c3aed");
+const alex = person("alex", "Alex", "#2563eb");
+const robin = person("robin", "Robin", "#7c3aed");
 
 const files = {
-  "1-andrew-start.json": backup("2026-12-04T09:00:00.000Z", [andrew], [log("andrew",
+  "1-alex-start.json": backup("2026-12-04T09:00:00.000Z", [alex], [log("alex",
     [session("s1", "2026-12-01", 40, "S1, from file 1"), session("s2", "2026-12-03", 40, "S2, from file 1")],
     [day("2026-12-01", "green", "Green, from file 1")],
     [weighIn("2026-12-01", 90)],
   )]),
-  "2-andrew-more.json": backup("2026-12-06T09:00:00.000Z", [{ ...andrew, colour: "#dc2626" }], [log("andrew",
+  "2-alex-more.json": backup("2026-12-06T09:00:00.000Z", [{ ...alex, colour: "#dc2626" }], [log("alex",
     [session("s2", "2026-12-03", 45, "S2, file 2's different version"), session("s3", "2026-12-05", 42.5, "S3, from file 2")],
     [day("2026-12-01", "red", "Red, file 2's different version"), day("2026-12-05", "amber", "Amber, from file 2")],
     [weighIn("2026-12-01", 85), weighIn("2026-12-05", 89)],
   )]),
-  "3-diane.json": backup("2026-12-06T10:00:00.000Z", [diane], [log("diane",
-    [session("d1", "2026-12-02", 20, "D1, Diane's, from file 3")],
-    [day("2026-12-02", "green", "Green, Diane's, from file 3")],
+  "3-robin.json": backup("2026-12-06T10:00:00.000Z", [robin], [log("robin",
+    [session("d1", "2026-12-02", 20, "D1, Robin's, from file 3")],
+    [day("2026-12-02", "green", "Green, Robin's, from file 3")],
     [weighIn("2026-12-02", 60)],
   )]),
-  "4-andrew-old.json": backup("2026-12-02T09:00:00.000Z", [andrew], [log("andrew",
+  "4-alex-old.json": backup("2026-12-02T09:00:00.000Z", [alex], [log("alex",
     [session("s1", "2026-12-01", 40, "S1, from file 4")],
     [],
     [weighIn("2026-12-01", 90)],

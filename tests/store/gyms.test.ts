@@ -42,14 +42,14 @@ describe("gyms", () => {
     await expect(saveGym(db, "hotel", { ...gyms[1]!.kit, items: [bar, bar] })).rejects.toThrow('duplicate equipment id "bar"');
     await expect(saveGym(db, "gone", gyms[1]!.kit)).rejects.toThrow("isn't here");
 
-    await chooseGym(db, "andrew", "hotel");
-    expect(gymFor(await getGyms(db), await getGymChoice(db, "andrew"))?.id).toBe("hotel");
+    await chooseGym(db, "alex", "hotel");
+    expect(gymFor(await getGyms(db), await getGymChoice(db, "alex"))?.id).toBe("hotel");
     await deleteGym(db, "hotel");
-    expect(await getGymChoice(db, "andrew")).toBeUndefined();
+    expect(await getGymChoice(db, "alex")).toBeUndefined();
     expect(gymFor(await getGyms(db), undefined)?.id).toBe("home");
-    await chooseGym(db, "diane", "gym");
+    await chooseGym(db, "robin", "gym");
     await deleteGym(db, "hotel-2");
-    expect(await getGymChoice(db, "diane")).toBe("gym");
+    expect(await getGymChoice(db, "robin")).toBe("gym");
     await expect(deleteGym(db, "home")).rejects.toThrow("Home can't be removed");
   });
 

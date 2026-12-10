@@ -1,7 +1,7 @@
 {
   "format": "jfdi-log",
-  "formatVersion": 2,
-  "profile": "diane",
+  "formatVersion": 1,
+  "profile": "robin",
   "description": "Illustrative example of a first week on Block 1. Not real training.",
   "sessions": [
     {
@@ -12,7 +12,7 @@
       "status": "done",
       "programme": {
         "id": "strength-block-1",
-        "updatedAt": "2026-11-07T16:00:00Z",
+        "updatedAt": "2026-11-06T23:30:00Z",
         "phase": "return-to-bests",
         "block": "block-1",
         "week": 1
@@ -29,118 +29,121 @@
         "name": "Session A",
         "subtitle": "Squat, bench and rows",
         "estimatedMinutes": 65,
-        "items": [
-          {
-            "type": "single",
-            "tier": "primary",
-            "restSec": 180,
-            "slots": [
-              {
-                "exercise": "back-squat",
-                "sets": 5,
-                "reps": {
-                  "min": 5,
-                  "max": 5
-                },
-                "progression": "linear-2-5",
-                "start": {
-                  "kg": 30
+        "tiers": {
+          "primary": [
+            {
+              "type": "straight",
+              "restSec": 180,
+              "slots": [
+                {
+                  "exercise": "back-squat",
+                  "sets": 5,
+                  "reps": {
+                    "min": 5,
+                    "max": 5
+                  },
+                  "progression": "linear-2-5",
+                  "start": {
+                    "kg": 30
+                  }
                 }
-              }
-            ]
-          },
-          {
-            "type": "superset",
-            "tier": "secondary",
-            "rounds": 5,
-            "restSec": 120,
-            "slots": [
-              {
-                "exercise": "bench-press",
-                "reps": {
-                  "min": 5,
-                  "max": 5
+              ]
+            }
+          ],
+          "secondary": [
+            {
+              "type": "superset",
+              "restSec": 120,
+              "slots": [
+                {
+                  "exercise": "bench-press",
+                  "sets": 5,
+                  "reps": {
+                    "min": 5,
+                    "max": 5
+                  },
+                  "progression": "linear-2-5",
+                  "start": {
+                    "kg": 25
+                  }
                 },
-                "progression": "linear-2-5",
-                "start": {
-                  "kg": 25
+                {
+                  "exercise": "barbell-row",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 8
+                  },
+                  "progression": "double-2-5",
+                  "start": {
+                    "kg": 15
+                  }
                 }
-              },
-              {
-                "exercise": "barbell-row",
-                "reps": {
-                  "min": 6,
-                  "max": 8
-                },
-                "progression": "double-2-5",
-                "start": {
-                  "kg": 15
+              ]
+            },
+            {
+              "type": "straight",
+              "restSec": 120,
+              "slots": [
+                {
+                  "exercise": "romanian-deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 8
+                  },
+                  "progression": "double-2-5",
+                  "start": {
+                    "kg": 30
+                  }
                 }
-              }
-            ]
-          },
-          {
-            "type": "single",
-            "tier": "secondary",
-            "restSec": 120,
-            "slots": [
-              {
-                "exercise": "romanian-deadlift",
-                "sets": 3,
-                "reps": {
-                  "min": 6,
-                  "max": 8
+              ]
+            }
+          ],
+          "tertiary": [
+            {
+              "type": "giant",
+              "rounds": 3,
+              "transitionSec": 0,
+              "restSec": 90,
+              "slots": [
+                {
+                  "exercise": "db-lateral-raise",
+                  "reps": {
+                    "min": 12,
+                    "max": 15
+                  },
+                  "progression": "accessory",
+                  "start": {
+                    "note": "Light"
+                  }
                 },
-                "progression": "double-2-5",
-                "start": {
-                  "kg": 30
+                {
+                  "exercise": "plank",
+                  "seconds": {
+                    "min": 30,
+                    "max": 45
+                  },
+                  "progression": "accessory"
+                },
+                {
+                  "exercise": "battle-ropes",
+                  "seconds": {
+                    "min": 20,
+                    "max": 30
+                  },
+                  "progression": "accessory"
                 }
-              }
-            ]
-          },
-          {
-            "type": "giant",
-            "tier": "tertiary",
-            "rounds": 3,
-            "transitionSec": 0,
-            "restSec": 90,
-            "slots": [
-              {
-                "exercise": "db-lateral-raise",
-                "reps": {
-                  "min": 12,
-                  "max": 15
-                },
-                "progression": "accessory",
-                "start": {
-                  "note": "Light"
-                }
-              },
-              {
-                "exercise": "plank",
-                "seconds": {
-                  "min": 30,
-                  "max": 45
-                },
-                "progression": "accessory"
-              },
-              {
-                "exercise": "battle-ropes",
-                "seconds": {
-                  "min": 20,
-                  "max": 30
-                },
-                "progression": "accessory"
-              }
-            ]
-          }
-        ]
+              ]
+            }
+          ]
+        }
       },
       "exercises": [
         {
           "exercise": "back-squat",
           "name": "Back squat",
-          "slot": "0.0",
+          "slot": "primary.0.0",
           "sets": [
             {
               "done": true,
@@ -173,7 +176,7 @@
         {
           "exercise": "bench-press",
           "name": "Bench press",
-          "slot": "1.0",
+          "slot": "secondary.0.0",
           "sets": [
             {
               "done": true,
@@ -206,7 +209,7 @@
         {
           "exercise": "barbell-row",
           "name": "Barbell row",
-          "slot": "1.1",
+          "slot": "secondary.0.1",
           "sets": [
             {
               "done": true,
@@ -228,7 +231,7 @@
         {
           "exercise": "romanian-deadlift",
           "name": "Romanian deadlift",
-          "slot": "2.0",
+          "slot": "secondary.1.0",
           "sets": [
             {
               "done": true,
@@ -250,7 +253,7 @@
         {
           "exercise": "db-lateral-raise",
           "name": "DB lateral raise",
-          "slot": "3.0",
+          "slot": "tertiary.0.0",
           "loadPer": "each",
           "sets": [
             {
@@ -273,7 +276,7 @@
         {
           "exercise": "plank",
           "name": "Plank",
-          "slot": "3.1",
+          "slot": "tertiary.0.1",
           "sets": [
             {
               "done": true,
@@ -292,7 +295,7 @@
         {
           "exercise": "battle-ropes",
           "name": "Battle ropes, double waves",
-          "slot": "3.2",
+          "slot": "tertiary.0.2",
           "sets": [
             {
               "done": true,
@@ -321,7 +324,7 @@
       "status": "done",
       "programme": {
         "id": "strength-block-1",
-        "updatedAt": "2026-11-07T16:00:00Z",
+        "updatedAt": "2026-11-06T23:30:00Z",
         "phase": "return-to-bests",
         "block": "block-1",
         "week": 1
@@ -338,87 +341,89 @@
         "name": "Session B",
         "subtitle": "Deadlift and overhead press",
         "estimatedMinutes": 65,
-        "items": [
-          {
-            "type": "single",
-            "tier": "primary",
-            "restSec": 180,
-            "slots": [
-              {
-                "exercise": "deadlift",
-                "sets": 3,
-                "reps": {
-                  "min": 5,
-                  "max": 5
-                },
-                "progression": "linear-2-5",
-                "start": {
-                  "kg": 55
+        "tiers": {
+          "primary": [
+            {
+              "type": "straight",
+              "restSec": 180,
+              "slots": [
+                {
+                  "exercise": "deadlift",
+                  "sets": 3,
+                  "reps": {
+                    "min": 5,
+                    "max": 5
+                  },
+                  "progression": "linear-2-5",
+                  "start": {
+                    "kg": 55
+                  }
                 }
-              }
-            ]
-          },
-          {
-            "type": "superset",
-            "tier": "secondary",
-            "rounds": 5,
-            "restSec": 120,
-            "slots": [
-              {
-                "exercise": "overhead-press-ez",
-                "reps": {
-                  "min": 5,
-                  "max": 5
+              ]
+            }
+          ],
+          "secondary": [
+            {
+              "type": "superset",
+              "restSec": 120,
+              "slots": [
+                {
+                  "exercise": "overhead-press-ez",
+                  "sets": 5,
+                  "reps": {
+                    "min": 5,
+                    "max": 5
+                  },
+                  "progression": "linear-2-5",
+                  "incrementKg": 1,
+                  "start": {
+                    "kg": 15.5
+                  },
+                  "notes": "1kg jumps using all four collars (0.28kg each). Two collars add about 0.5kg."
                 },
-                "progression": "linear-2-5",
-                "incrementKg": 1,
-                "start": {
-                  "kg": 15.5
-                },
-                "notes": "1kg jumps using all four collars (0.28kg each). Two collars add about 0.5kg."
-              },
-              {
-                "exercise": "band-pull-up",
-                "reps": {
-                  "min": 6,
-                  "max": 10
-                },
-                "progression": "accessory",
-                "alternatives": [
-                  "chest-supported-db-row"
-                ],
-                "start": {
-                  "note": "Choose a band that leaves 2 reps in reserve"
+                {
+                  "exercise": "band-pull-up",
+                  "sets": 3,
+                  "reps": {
+                    "min": 6,
+                    "max": 10
+                  },
+                  "progression": "accessory",
+                  "alternatives": [
+                    "chest-supported-db-row"
+                  ],
+                  "start": {
+                    "note": "Choose a band that leaves 2 reps in reserve"
+                  }
                 }
-              }
-            ]
-          },
-          {
-            "type": "single",
-            "tier": "secondary",
-            "restSec": 90,
-            "slots": [
-              {
-                "exercise": "goblet-squat",
-                "sets": 2,
-                "reps": {
-                  "min": 10,
-                  "max": 12
-                },
-                "progression": "double-2-5",
-                "start": {
-                  "kg": 12.5
+              ]
+            },
+            {
+              "type": "straight",
+              "restSec": 90,
+              "slots": [
+                {
+                  "exercise": "goblet-squat",
+                  "sets": 2,
+                  "reps": {
+                    "min": 10,
+                    "max": 12
+                  },
+                  "progression": "double-2-5",
+                  "start": {
+                    "kg": 12.5
+                  }
                 }
-              }
-            ]
-          }
-        ]
+              ]
+            }
+          ]
+        }
       },
       "exercises": [
         {
           "exercise": "deadlift",
           "name": "Deadlift",
-          "slot": "0.0",
+          "slot": "primary.0.0",
           "sets": [
             {
               "done": true,
@@ -441,7 +446,7 @@
         {
           "exercise": "overhead-press-ez",
           "name": "Overhead press (EZ bar)",
-          "slot": "1.0",
+          "slot": "secondary.0.0",
           "sets": [
             {
               "done": true,
@@ -474,7 +479,7 @@
         {
           "exercise": "chest-supported-db-row",
           "name": "Chest-supported DB row",
-          "slot": "1.1",
+          "slot": "secondary.0.1",
           "sets": [
             {
               "done": true,
@@ -498,7 +503,7 @@
         {
           "exercise": "goblet-squat",
           "name": "Goblet squat",
-          "slot": "2.0",
+          "slot": "secondary.1.0",
           "sets": [
             {
               "done": true,

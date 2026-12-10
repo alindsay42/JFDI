@@ -18,8 +18,8 @@ const shape = (p: Programme, w: string) =>
 
 describe("a new programme", () => {
   it("starts with one week and an empty Day 1, and is valid once it has an exercise", () => {
-    let p = newProgramme("Andrew's strength", ["strength-block-1"], now);
-    expect(p.id).toBe("andrew-s-strength");
+    let p = newProgramme("Alex's strength", ["strength-block-1"], now);
+    expect(p.id).toBe("alex-s-strength");
     expect(p.plan).toEqual({ mode: "adhoc", weeks: [{ workouts: ["day-1"] }] });
     expect(problems(p).join()).toContain("/exercises must NOT have fewer than 1 items");
     p = add(p, "day-1", ["back-squat", "plank", "farmers-carry"]);

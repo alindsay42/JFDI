@@ -16,10 +16,10 @@ const validProfile = ajv.compile(schema("profile"));
 
 describe("profile ids", () => {
   it.each([
-    ["Diane", [], "diane"],
+    ["Robin", [], "robin"],
     ["  Zoë Lindsay ", [], "zoe-lindsay"],
-    ["Diane", ["diane"], "diane-2"],
-    ["Diane", ["diane", "diane-2"], "diane-3"],
+    ["Robin", ["robin"], "robin-2"],
+    ["Robin", ["robin", "robin-2"], "robin-3"],
     ["!!!", [], "person"],
   ])("%j with %j taken gives %j", (name, taken, id) => {
     expect(profileId(name, taken)).toBe(id);
@@ -28,9 +28,9 @@ describe("profile ids", () => {
 
 describe("new profiles", () => {
   it("pass the profile schema", () => {
-    const p = newProfile("Diane", "#7C3AED", [], new Date("2026-11-07T10:00:00Z"));
+    const p = newProfile("Robin", "#7C3AED", [], new Date("2026-11-07T10:00:00Z"));
     expect(validProfile(p), JSON.stringify(validProfile.errors)).toBe(true);
-    expect(p).toMatchObject({ id: "diane", colour: "#7c3aed", createdAt: "2026-11-07T10:00:00.000Z" });
+    expect(p).toMatchObject({ id: "robin", colour: "#7c3aed", createdAt: "2026-11-07T10:00:00.000Z" });
   });
 
   it("every offered colour is a valid profile colour", () => {
@@ -39,7 +39,7 @@ describe("new profiles", () => {
 
   it("need a name and a real colour", () => {
     expect(() => newProfile("   ", "#7c3aed", [])).toThrow("A name is needed");
-    expect(() => newProfile("Diane", "purple", [])).toThrow("Not a colour");
+    expect(() => newProfile("Robin", "purple", [])).toThrow("Not a colour");
   });
 });
 
@@ -49,11 +49,11 @@ describe("profiles on the device", () => {
 
   it("are added with unique ids and remembered as the current person", async () => {
     db = new JfdiDatabase(`test-${Math.random()}`);
-    const a = await addProfile(db, "Diane", "#7c3aed");
-    const b = await addProfile(db, "Diane", "#2563eb");
-    expect([a.id, b.id]).toEqual(["diane", "diane-2"]);
+    const a = await addProfile(db, "Robin", "#7c3aed");
+    const b = await addProfile(db, "Robin", "#2563eb");
+    expect([a.id, b.id]).toEqual(["robin", "robin-2"]);
     expect(await getCurrentProfileId(db)).toBeNull();
-    await setCurrentProfileId(db, "diane-2");
-    expect(await getCurrentProfileId(db)).toBe("diane-2");
+    await setCurrentProfileId(db, "robin-2");
+    expect(await getCurrentProfileId(db)).toBe("robin-2");
   });
 });

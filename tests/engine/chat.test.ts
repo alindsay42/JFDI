@@ -32,8 +32,8 @@ describe("a workout to paste into a chat", () => {
       earlier("c", "2026-12-10", [{ exercise: "bench", name: "Bench press", sets: [set(60, 5)] }]),
       earlier("z", "2026-12-20", [{ exercise: "pull", name: "Pull-up", sets: [set(undefined, 20)] }]),
     ];
-    expect(chatSummary(s, history, { person: "Andy", programme: "Full body", block: "Block 1" })).toBe([
-      "Workout: Day 1, Andy, Thu 10 Dec 2026",
+    expect(chatSummary(s, history, { person: "Alex", programme: "Full body", block: "Block 1" })).toBe([
+      "Workout: Day 1, Alex, Thu 10 Dec 2026",
       "Programme: Full body, Block 1, week 3 (deload week)",
       "Check-in: Amber",
       "Took: 1 h 5 min",

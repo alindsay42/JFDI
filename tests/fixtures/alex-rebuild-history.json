@@ -9,8 +9,8 @@
   {
    "format": "jfdi-profile",
    "formatVersion": 1,
-   "id": "andrew",
-   "name": "Andrew",
+   "id": "alex",
+   "name": "Alex",
    "colour": "#2563eb",
    "createdAt": "2026-11-05T10:00:00.464Z",
    "updatedAt": "2026-11-05T10:00:00.464Z",
@@ -116,7 +116,7 @@
   {
    "format": "jfdi-log",
    "formatVersion": 2,
-   "profile": "andrew",
+   "profile": "alex",
    "sessions": [
     {
      "id": "2026-09-07-mock01",

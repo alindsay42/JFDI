@@ -8,7 +8,7 @@ export const bodyweightPaceRules: RuleTable<{ start: number; goal: number; weeks
     "A goal within 0.5kg of the start is holding, with 1kg either side. A month is 30.44 days; edges are rounded to 0.1kg.",
   columns: { given: { start: "Start (kg)", goal: "Goal (kg)", weeks: "Weeks since start", latest: "Latest (kg)" }, expected: "Range then, and where the latest sits" },
   rows: [
-    { case: "Andrew's Phase 1: 4 weeks in, up 0.6kg", given: { start: 75.7, goal: 77, weeks: 4, latest: 76.3 }, expected: "76.2 to 76.6kg: within" },
+    { case: "Alex's Phase 1: 4 weeks in, up 0.6kg", given: { start: 75.7, goal: 77, weeks: 4, latest: 76.3 }, expected: "76.2 to 76.6kg: within" },
     { case: "Gaining, but faster than +1kg a month", given: { start: 75.7, goal: 77, weeks: 4, latest: 77 }, expected: "76.2 to 76.6kg: above" },
     { case: "Gaining, but nothing on yet", given: { start: 75.7, goal: 77, weeks: 4, latest: 75.7 }, expected: "76.2 to 76.6kg: below" },
     { case: "8 weeks of gaining", given: { start: 75.7, goal: 79.5, weeks: 8, latest: 77 }, expected: "76.6 to 77.5kg: within" },

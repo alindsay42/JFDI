@@ -6,8 +6,8 @@ These are the last two pieces of the data model. With programmes, equipment and 
 
 | File | One per | Holds | Schema | Example |
 | --- | --- | --- | --- | --- |
-| Profile | person | Who they are, what they're running, their own limits and starting loads | [`profile.schema.json`](../schema/profile.schema.json) | [`examples/profiles/diane.json`](../examples/profiles/diane.json) |
-| Training log | person | Sessions as performed, daily check-ins and activities, bodyweight | [`log.schema.json`](../schema/log.schema.json) | [`examples/logs/diane-week-1.json`](../examples/logs/diane-week-1.json) |
+| Profile | person | Who they are, what they're running, their own limits and starting loads | [`profile.schema.json`](../schema/profile.schema.json) | [`examples/profiles/robin.json`](../examples/profiles/robin.json) |
+| Training log | person | Sessions as performed, daily check-ins and activities, bodyweight | [`log.schema.json`](../schema/log.schema.json) | [`examples/logs/robin-week-1.json`](../examples/logs/robin-week-1.json) |
 
 ```
 household:  equipment.json, library.json, programme files
@@ -21,11 +21,11 @@ The example log is **made up** to show the format: an illustrative first week on
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `id`, `name` | yes | `name` is what the profile switcher shows, such as "Diane" |
+| `id`, `name` | yes | `name` is what the profile switcher shows, such as "Robin" |
 | `colour` | yes | Shown on every Train screen, so nobody logs into the wrong profile on the shared tablet (PF-3) |
 | `photo` | no | A small square picture as a data URL (WebP, JPEG or PNG, at most 200,000 characters), shown instead of the initial. Made on the device from a chosen photo, cropped to the middle and shrunk to about 256 pixels |
 | `display` | no | `weightUnits` (`kg` or `kg-and-lb`) and `theme` (`device`, `light`, `dark`). Everything is stored in kg |
-| `unavailableEquipment` | no | Household equipment this person can't use. Diane's lists `bar-ssb` |
+| `unavailableEquipment` | no | Household equipment this person can't use. Robin's lists `bar-ssb` |
 | `excludedExercises` | no | Library exercises this person doesn't want offered, for any reason |
 | `readiness` | no | Overrides the active programme's daily check, in the same shape as a programme's `readiness` |
 | `programmes.active` | no | The programme being run now (see below) |
@@ -44,7 +44,7 @@ Everything about one person lives here, never in the programme, so two people ca
 | `startDate` | Week 1 starts here |
 | `startingLoads` | Exercise id to `{ kg, reps, sets }`. Used for the first session of each exercise, then the log takes over. These win over a programme slot's own `start` |
 
-Diane's profile is purple and starts Block 1 on Friday 1 January 2027. Her starting loads are the lowest of her recent numbers: squat 30kg, bench 25kg, overhead press 15.5kg, deadlift 55kg, Romanian deadlift 30kg and row 15kg.
+Robin's profile is purple and starts Block 1 on Friday 1 January 2027. Her starting loads are the lowest of her recent numbers: squat 30kg, bench 25kg, overhead press 15.5kg, deadlift 55kg, Romanian deadlift 30kg and row 15kg.
 
 ### Profile checks
 
@@ -117,7 +117,7 @@ A **weigh-in** is `{ date, kg, fasted }`. `fasted` means morning, before food an
 [`scripts/import-rebuild-log.mjs`](../scripts/import-rebuild-log.mjs) turns a Rebuild Log backup into a J.F.D.I. log (DA-1):
 
 ```
-node scripts/import-rebuild-log.mjs rebuild-log-backup.json --profile andrew --out andrew-log.json
+node scripts/import-rebuild-log.mjs rebuild-log-backup.json --profile alex --out alex-log.json
 ```
 
 | Rebuild Log | J.F.D.I. |
@@ -145,7 +145,7 @@ The full table is at the top of the script. An exercise with no mapping is repor
 
 Settled on 6 Nov:
 
-1. **Diane's profile:** name "Diane", colour purple.
+1. **Robin's profile:** name "Robin", colour purple.
 2. **Start date:** Friday 1 January 2027, so J.F.D.I. can be built first. If she wants to start sooner, a copy of Rebuild Log can run Block 1 in the meantime.
 3. **Your history:** all of Rebuild Log comes across when you move to J.F.D.I., so the lift charts show the whole recovery.
 

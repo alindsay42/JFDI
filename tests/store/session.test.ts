@@ -21,13 +21,13 @@ const at = (d: string, t = "18:00") => new Date(`${d}T${t}:00`);
 beforeEach(async () => {
   db = new JfdiDatabase(`session-${Math.random()}`);
   await db.programmes.put(structuredClone(BLOCK1));
-  await addProfile(db, "Diane", "#7c3aed");
-  await assignProgramme(db, "diane", { programme: p.id, startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] }, at("2026-12-01"));
+  await addProfile(db, "Robin", "#7c3aed");
+  await assignProgramme(db, "robin", { programme: p.id, startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] }, at("2026-12-01"));
 });
 afterEach(async () => { await db.delete(); });
 
-const profile = async () => (await db.profiles.get("diane"))!;
-const sessions = async () => (await db.sessions.where("profile").equals("diane").toArray()) as unknown as LoggedSession[];
+const profile = async () => (await db.profiles.get("robin"))!;
+const sessions = async () => (await db.sessions.where("profile").equals("robin").toArray()) as unknown as LoggedSession[];
 const plan = async (date: string) => {
   const t = today({ programme: p, assignment: (await profile()).programmes.active!, sessions: (await sessions()).map(toLogged), date, readiness: "green" });
   if (t.kind !== "workout") throw new Error(t.kind);
@@ -37,7 +37,7 @@ function toLogged(s: unknown): LoggedSession {
   const r = s as SessionRecord;
   return { date: r.date, status: r.status, readiness: r.readiness, programme: r.programme as LoggedSession["programme"], workout: r.session.id, exercises: r.exercises };
 }
-const valid = async () => validateLog(await logFor(db, "diane"), { profiles: new Map([["diane", await profile()]]), programmes: new Map([[p.id, BLOCK1]]), library });
+const valid = async () => validateLog(await logFor(db, "robin"), { profiles: new Map([["robin", await profile()]]), programmes: new Map([[p.id, BLOCK1]]), library });
 
 describe("starting a workout", () => {
   it("lays out every set as planned, with the target weight and reps filled in, nothing ticked", async () => {
@@ -51,7 +51,7 @@ describe("starting a workout", () => {
     expect(s.exercises[2]!.sets[0]).toEqual({ done: false, kg: 15, reps: 6 });
     expect(s.exercises[5]!.sets[0]).toEqual({ done: false, seconds: 30 });
     expect(s.exercises[4]).toMatchObject({ loadPer: "each" });
-    expect(await activeSession(db, "diane")).toEqual(s);
+    expect(await activeSession(db, "robin")).toEqual(s);
     expect(await valid()).toEqual([]);
   });
 
@@ -189,7 +189,7 @@ describe("finishing", () => {
     for (let i = 0; i < 5; i++) s = await updateSet(db, s, 0, i, { done: true });
     s = await finishSession(db, s, null, at("2027-01-01", "19:00"));
     expect(s).toMatchObject({ status: "done", finishedAt: at("2027-01-01", "19:00").toISOString(), endedEarly: null });
-    expect(await activeSession(db, "diane")).toBeUndefined();
+    expect(await activeSession(db, "robin")).toBeUndefined();
     expect(await valid()).toEqual([]);
     const b = await startSession(db, await profile(), p, await plan("2027-01-04"), "green", at("2027-01-04"));
     expect(b.session.id).toBe("session-b");
@@ -231,8 +231,8 @@ describe("rest between sets", () => {
 
 describe("skipping (ad hoc)", () => {
   it("is in force until a workout is done after it, and only for its programme", async () => {
-    await skipWorkout(db, "diane", p.id, { week: 0, day: 0 }, at("2027-01-01"));
-    const skip = await getSkip(db, "diane");
+    await skipWorkout(db, "robin", p.id, { week: 0, day: 0 }, at("2027-01-01"));
+    const skip = await getSkip(db, "robin");
     expect(skipInForce(skip, p.id, null)).toEqual({ week: 0, day: 0 });
     expect(skipInForce(skip, p.id, "2027-01-01")).toEqual({ week: 0, day: 0 });
     expect(skipInForce(skip, p.id, "2027-01-02")).toBeNull();
@@ -241,33 +241,33 @@ describe("skipping (ad hoc)", () => {
   });
 
   it("is cleared when a workout starts", async () => {
-    await skipWorkout(db, "diane", p.id, { week: 0, day: 0 }, at("2027-01-01"));
+    await skipWorkout(db, "robin", p.id, { week: 0, day: 0 }, at("2027-01-01"));
     await startSession(db, await profile(), p, await plan("2027-01-01"), "green", at("2027-01-01"));
-    expect(await getSkip(db, "diane")).toBeUndefined();
+    expect(await getSkip(db, "robin")).toBeUndefined();
   });
 });
 
 describe("deload weeks started from Today", () => {
   it("lasts 7 days for that programme, and can be ended early", async () => {
     const { startDeloadWeek, endDeloadWeek, getDeloadWeek, deloadInForce } = await import("../../src/store/session.ts");
-    await startDeloadWeek(db, "diane", "strength-block-1", new Date("2026-12-28T09:00:00"));
-    const w = await getDeloadWeek(db, "diane");
+    await startDeloadWeek(db, "robin", "strength-block-1", new Date("2026-12-28T09:00:00"));
+    const w = await getDeloadWeek(db, "robin");
     expect(w).toEqual({ programme: "strength-block-1", from: "2026-12-28", until: "2027-01-03" });
     expect(deloadInForce(w, "strength-block-1", "2027-01-03")).toBe(true);
     expect(deloadInForce(w, "strength-block-1", "2027-01-04")).toBe(false);
     expect(deloadInForce(w, "strength-block-1", "2026-12-27")).toBe(false);
     expect(deloadInForce(w, "other", "2026-12-30")).toBe(false);
-    await endDeloadWeek(db, "diane");
-    expect(deloadInForce(await getDeloadWeek(db, "diane"), "strength-block-1", "2026-12-30")).toBe(false);
+    await endDeloadWeek(db, "robin");
+    expect(deloadInForce(await getDeloadWeek(db, "robin"), "strength-block-1", "2026-12-30")).toBe(false);
   });
 });
 
 describe("skipping to next week's numbers in a new block", () => {
   it("is kept per programme and block", async () => {
     const { setRestartSkip, getRestartSkip, restartSkipFor } = await import("../../src/store/session.ts");
-    expect(restartSkipFor(await getRestartSkip(db, "diane"), "p", 2)).toBe(0);
-    await setRestartSkip(db, "diane", { programme: "p", block: 2, skip: 1 });
-    const v = await getRestartSkip(db, "diane");
+    expect(restartSkipFor(await getRestartSkip(db, "robin"), "p", 2)).toBe(0);
+    await setRestartSkip(db, "robin", { programme: "p", block: 2, skip: 1 });
+    const v = await getRestartSkip(db, "robin");
     expect(restartSkipFor(v, "p", 2)).toBe(1);
     expect(restartSkipFor(v, "p", 3)).toBe(0);
     expect(restartSkipFor(v, "q", 2)).toBe(0);

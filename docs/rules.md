@@ -10,7 +10,7 @@ The cone on the bodyweight chart: a reasonable range to land in, starting from t
 
 | Case | Start (kg) | Goal (kg) | Weeks since start | Latest (kg) | Range then, and where the latest sits |
 | --- | --- | --- | --- | --- | --- |
-| Andrew's Phase 1: 4 weeks in, up 0.6kg | 75.7 | 77 | 4 | 76.3 | 76.2 to 76.6kg: within |
+| Alex's Phase 1: 4 weeks in, up 0.6kg | 75.7 | 77 | 4 | 76.3 | 76.2 to 76.6kg: within |
 | Gaining, but faster than +1kg a month | 75.7 | 77 | 4 | 77 | 76.2 to 76.6kg: above |
 | Gaining, but nothing on yet | 75.7 | 77 | 4 | 75.7 | 76.2 to 76.6kg: below |
 | 8 weeks of gaining | 75.7 | 79.5 | 8 | 77 | 76.6 to 77.5kg: within |
@@ -30,8 +30,8 @@ Turns a set into an estimated one-rep max, so sets of different reps can share o
 | 5 reps is 85% of max | 100 | 5 | 117.6 |
 | 7 reps falls between 6 (82%) and 8 (75%), so 78.5% | 100 | 7 | 127.4 |
 | 15 reps is 60%, the last row | 60 | 15 | 100.0 |
-| Diane's starting squat: 30kg for 5 | 30 | 5 | 35.3 |
-| Diane's best squat set: 40kg for 7 | 40 | 7 | 51.0 |
+| Robin's starting squat: 30kg for 5 | 30 | 5 | 35.3 |
+| Robin's best squat set: 40kg for 7 | 40 | 7 | 51.0 |
 | More than 15 reps isn't estimated | 20 | 16 | no estimate |
 | No reps, no estimate | 100 | 0 | no estimate |
 | No weight (bodyweight only), no estimate | 0 | 5 | no estimate |
@@ -103,8 +103,8 @@ On Amber and Red days, a programme's readiness rules change the workout before i
 | Case | Rules | Workout (sets or rounds) |
 | --- | --- | --- |
 | No rules: as planned |  | squat 5 · bench+row 5 · rdl 3 · lateral+plank+ropes 3 |
-| Diane's Amber: main lifts to 3 sets, extras dropped, 2 more reps in reserve | setsTo primary 3; dropTier tertiary; addRir 2 | squat 3 · bench+row 5 · rdl 3 · RIR +2 |
-| Diane's Red: no lifting | noLifting | no lifting |
+| Robin's Amber: main lifts to 3 sets, extras dropped, 2 more reps in reserve | setsTo primary 3; dropTier tertiary; addRir 2 | squat 3 · bench+row 5 · rdl 3 · RIR +2 |
+| Robin's Red: no lifting | noLifting | no lifting |
 | Sets to 60%, rounding up | setsPercent 60 | squat 3 · bench+row 3 · rdl 2 · lateral+plank+ropes 2 |
 | Sets to 60% for supporting work only | setsPercent 60 secondary | squat 5 · bench+row 3 · rdl 2 · lateral+plank+ropes 3 |
 | Never fewer than 1 set | setsPercent 1 | squat 1 · bench+row 1 · rdl 1 · lateral+plank+ropes 1 |

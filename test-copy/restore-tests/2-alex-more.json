@@ -1,7 +1,7 @@
 {
  "format": "jfdi-backup",
  "formatVersion": 2,
- "exportedAt": "2026-12-04T09:00:00.000Z",
+ "exportedAt": "2026-12-06T09:00:00.000Z",
  "app": {
   "version": "restore-test"
  },
@@ -9,9 +9,9 @@
   {
    "format": "jfdi-profile",
    "formatVersion": 1,
-   "id": "andrew",
-   "name": "Andrew",
-   "colour": "#2563eb",
+   "id": "alex",
+   "name": "Alex",
+   "colour": "#dc2626",
    "createdAt": "2026-11-30T09:00:00.000Z",
    "updatedAt": "2026-11-30T09:00:00.000Z",
    "programmes": {
@@ -116,44 +116,8 @@
   {
    "format": "jfdi-log",
    "formatVersion": 2,
-   "profile": "andrew",
+   "profile": "alex",
    "sessions": [
-    {
-     "id": "s1",
-     "date": "2026-12-01",
-     "startedAt": "2026-12-01T18:00:00.000Z",
-     "finishedAt": "2026-12-01T18:40:00.000Z",
-     "status": "done",
-     "session": {
-      "id": "test",
-      "name": "Test session"
-     },
-     "readiness": "green",
-     "exercises": [
-      {
-       "exercise": "bench-press",
-       "name": "Bench press",
-       "sets": [
-        {
-         "done": true,
-         "kg": 40,
-         "reps": 5
-        },
-        {
-         "done": true,
-         "kg": 40,
-         "reps": 5
-        },
-        {
-         "done": true,
-         "kg": 40,
-         "reps": 5
-        }
-       ]
-      }
-     ],
-     "notes": "S1, from file 1"
-    },
     {
      "id": "s2",
      "date": "2026-12-03",
@@ -172,36 +136,81 @@
        "sets": [
         {
          "done": true,
-         "kg": 40,
+         "kg": 45,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 40,
+         "kg": 45,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 40,
+         "kg": 45,
          "reps": 5
         }
        ]
       }
      ],
-     "notes": "S2, from file 1"
+     "notes": "S2, file 2's different version"
+    },
+    {
+     "id": "s3",
+     "date": "2026-12-05",
+     "startedAt": "2026-12-05T18:00:00.000Z",
+     "finishedAt": "2026-12-05T18:40:00.000Z",
+     "status": "done",
+     "session": {
+      "id": "test",
+      "name": "Test session"
+     },
+     "readiness": "green",
+     "exercises": [
+      {
+       "exercise": "bench-press",
+       "name": "Bench press",
+       "sets": [
+        {
+         "done": true,
+         "kg": 42.5,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "kg": 42.5,
+         "reps": 5
+        },
+        {
+         "done": true,
+         "kg": 42.5,
+         "reps": 5
+        }
+       ]
+      }
+     ],
+     "notes": "S3, from file 2"
     }
    ],
    "days": [
     {
      "date": "2026-12-01",
-     "readiness": "green",
-     "notes": "Green, from file 1"
+     "readiness": "red",
+     "notes": "Red, file 2's different version"
+    },
+    {
+     "date": "2026-12-05",
+     "readiness": "amber",
+     "notes": "Amber, from file 2"
     }
    ],
    "bodyweight": [
     {
      "date": "2026-12-01",
-     "kg": 90
+     "kg": 85
+    },
+    {
+     "date": "2026-12-05",
+     "kg": 89
     }
    ]
   }
