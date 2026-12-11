@@ -44,8 +44,7 @@ test("do a workout: tick sets, change a weight, rest timer, remove and add exerc
   await expect(page.getByRole("heading", { name: "Session A" })).toBeVisible();
 
   const squat = page.getByRole("region", { name: "Back squat" });
-  // A lighter first set: the weight held next time is the lighter one, so set 2 differs from last time
-  await squat.getByLabel("Set 1 weight").fill("27.5");
+  await squat.getByLabel("Set 1 weight").fill("32.5");
   await squat.getByRole("button", { name: "Set 1 done" }).click();
   await expect(page.getByRole("timer")).toContainText("Rest 3:00");
   await page.getByRole("timer").getByRole("button", { name: "Skip" }).click();
