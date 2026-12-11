@@ -19,7 +19,7 @@ export interface DashSession {
   exercises: Array<{
     exercise: string;
     name: string;
-    loadPer?: "total" | "each";
+    loadPer?: "total" | "each" | "plates";
     swappedFrom?: string;
     removed?: unknown;
     sets: Array<{ kg?: number; reps?: number; done: boolean }>;

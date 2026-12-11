@@ -87,6 +87,8 @@ function startKg(p: Programme, a: Assignment, slot: Slot, kit: Kit | undefined):
   const kg = slot.start?.kg;
   if (kg === "bar") {
     const ex = p.exercises.find((e) => e.id === slot.exercise);
+    // Only the plates count, so the empty bar is nothing
+    if (ex?.loadPer === "plates") return 0;
     const bar = p.equipment.find((b) => b.id === ex?.bar);
     // The gym's own bar, if it has one of that type
     const gymBar = kit && bar ? barFor(kit, slot.exercise, bar.barType as BarType) : null;
@@ -196,7 +198,10 @@ export function today(input: {
     const ex = exercises.get(slot.exercise);
     const field = ex?.measure === "time" ? "seconds" : ex?.measure === "distance" ? "metres" : ex?.measure === "calories" ? "calories" : "reps";
     const target = slot[field] ?? { min: 1, max: 1 };
-    let next = nextTarget(rule, target, historyOf(p, a, sessions, slot.exercise), startKg(p, a, slot, input.kit));
+    // Timed and other sets count their own field, not reps
+    const history = historyOf(p, a, sessions, slot.exercise)
+      .map((h) => (field === "reps" ? h : { ...h, sets: h.sets.map((x) => ({ ...x, reps: (x as unknown as Record<string, unknown>)[field] as number | undefined })) }));
+    let next = nextTarget(rule, target, history, startKg(p, a, slot, input.kit), field);
     // A new block: start from what was lifted in the chosen week of the last one
     const restart = restartFrom ? restartKg(info, slot.exercise, restartFrom) : null;
     if (restart) {
@@ -212,6 +217,7 @@ export function today(input: {
       ? loadsFor(input.kit, {
         id: ex.id, implement: ex.implement, ...(bar ? { barType: bar.barType as BarType, barKg: bar.kg } : {}),
         ...(ex.weights ? { weights: ex.weights, each: ex.loadPer === "each" } : {}),
+        ...(ex.loadPer === "plates" ? { platesOnly: true } : {}),
       })
       : null;
     if (loads && next.kg !== null) {

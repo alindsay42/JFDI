@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.35.0 · 11 December 2026
+
+- **Landmines count only the plates.** A landmine press, row, squat or Romanian deadlift now asks for the plates on the bar, not the bar as well, starting at 0kg with the empty bar, and goes up by single plates.
+- **One heavier set is a try.** A session's weight is the one most of its sets were done at, so one heavier set no longer counts as the new weight, or as a miss that brings the weight down.
+- **Bodyweight and timed targets rise.** Ring rows, planks, sit-ups and the like now go up once every set reaches the target: to the fewest done in a set, by at least a rep or two, or 5 seconds. Today tags it **target up**.
+
 ## 0.33.0 · 10 December 2026
 
 - **A clock during the workout,** at the top, showing how long it's been going.

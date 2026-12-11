@@ -83,7 +83,7 @@ Families are what make swaps easy. When an exercise is removed in a session, or 
 | `barTypes` | for barbell exercises | Bars it can be done with, default first. Straight-bar lifts allow `standard` and `junior`, so the kids can use the same exercises |
 | `requires` | yes | Equipment ids needed apart from the bar, such as `["rack", "rack-safeties"]`. Empty for things that need nothing |
 | `pattern` | yes | `squat`, `hinge`, `push`, `pull`, `lunge`, `carry`, `core`, `isolation`, `conditioning`, `mobility` |
-| `loadPer` | no | `each` when the weight is per hand, such as dumbbells in a farmer's carry |
+| `loadPer` | no | `each` when the weight is per hand, such as dumbbells in a farmer's carry; `plates` when it's only the plates on the bar, such as a landmine |
 | `perSide` | no | `true` when reps or time are counted per side |
 | `muscles` | no | Used later for weekly volume |
 | `flags` | no | `spineLoading`, `rotation`, `overhead`, `impact`. Readiness rules can act on these |

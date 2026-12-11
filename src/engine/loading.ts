@@ -1,8 +1,8 @@
 // What weights a gym can actually make, and snapping targets to them.
-// A barbell is its bar plus matching plates on each side; dumbbells are fixed pairs, or loadable handles
-// with plates on both ends of both dumbbells; a plate exercise is one of the gym's plate sizes; an exercise done
-// with weighted kit (kettlebells, sandbags...) is one of that kit's weights. Anything else (machines, cables)
-// isn't snapped.
+// A barbell is its bar plus matching plates on each side, or just the plates on one sleeve for a landmine;
+// dumbbells are fixed pairs, or loadable handles with plates on both ends of both dumbbells; a plate exercise
+// is one of the gym's plate sizes; an exercise done with weighted kit (kettlebells, sandbags...) is one of that
+// kit's weights. Anything else (machines, cables) isn't snapped.
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 
 export type BarType = "standard" | "junior" | "ez" | "ssb" | "trap" | "log" | "swiss";
@@ -69,6 +69,9 @@ export function barbellLoads(barKg: number, plates: Kit["plates"]): number[] {
   return sideLoads(plates, (c) => Math.floor(c / 2)).map((s) => barKg + 2 * s);
 }
 
+/** Every weight the plates alone can make on one sleeve, such as a landmine: any plates, not only pairs. */
+export const plateLoads = (plates: Kit["plates"]): number[] => sideLoads(plates, (c) => c);
+
 /** Every weight one dumbbell can be: fixed pairs, plus loadable handles with matching plates on both ends of both. */
 export function dumbbellLoads(kit: Kit): number[] {
   const all = new Set(kit.dumbbellPairs);
@@ -99,16 +102,18 @@ export function barFor(kit: Kit, exercise: string, barType: BarType) {
 
 /**
  * The weights an exercise can be done at in this gym, or null when it isn't snapped (not a barbell, dumbbell,
- * plate or weighted kit exercise, or the gym has nothing to make it with). A plate exercise, such as a plate
- * front raise, is held as one plate, so it's one of the plate sizes. Weighted kit, such as kettlebells, is one
+ * plate or weighted kit exercise, or the gym has nothing to make it with). When only the plates count (a
+ * landmine), it's any mix of the gym's plates, starting from none: single plates, not pairs. A plate exercise,
+ * such as a plate front raise, is held as one plate, so it's one of the plate sizes. Weighted kit, such as kettlebells, is one
  * of its weights; done with two at once (`each`), only weights there are two of.
  */
-export function loadsFor(kit: Kit, exercise: { id: string; implement: string; barType?: BarType; barKg?: number; weights?: string; each?: boolean }): number[] | null {
+export function loadsFor(kit: Kit, exercise: { id: string; implement: string; barType?: BarType; barKg?: number; weights?: string; each?: boolean; platesOnly?: boolean }): number[] | null {
   if (exercise.weights) {
     const need = exercise.each ? 2 : 1;
     const loads = (kit.weights.find((w) => w.id === exercise.weights)?.loads ?? []).filter((l) => l.count >= need).map((l) => l.kg);
     return loads.length ? [...new Set(loads)].sort((a, b) => a - b) : null;
   }
+  if (exercise.platesOnly) return kit.plates.length ? plateLoads(kit.plates) : null;
   if (exercise.implement === "barbell" && exercise.barType) {
     const bar = barFor(kit, exercise.id, exercise.barType);
     const barKg = bar?.kg ?? exercise.barKg;

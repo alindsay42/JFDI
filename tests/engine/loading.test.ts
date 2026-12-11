@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { barbellLoads, barFor, dumbbellLoads, kitOf, loadsFor, snapKg, type Kit } from "../../src/engine/loading.ts";
+import { barbellLoads, barFor, dumbbellLoads, kitOf, loadsFor, plateLoads, snapKg, type Kit } from "../../src/engine/loading.ts";
 import type { JFDIHouseholdEquipment } from "../../src/formats/generated/equipment.ts";
-import { loadingRules, weightedKitRules } from "./loading.rules.ts";
+import { loadingRules, platesOnlyRules, weightedKitRules } from "./loading.rules.ts";
 
 const platesOf = (s: string) => s.split(", ").map((x) => { const [kg, count] = x.split("×").map(Number); return { kg: kg!, count: count! }; });
 
@@ -12,6 +12,21 @@ describe(loadingRules.title, () => {
       expect(snapKg(loads, r.given.target, r.given.going as "up" | "down" | "nearest")).toBe(r.expected);
     });
   }
+});
+
+describe(platesOnlyRules.title, () => {
+  for (const r of platesOnlyRules.rows) {
+    it(r.case, () => {
+      const kit: Kit = { bars: [], plates: platesOf(r.given.plates).sort((a, b) => b.kg - a.kg), dumbbellPairs: [], handleKg: null, weights: [] };
+      const loads = loadsFor(kit, { id: "landmine-press", implement: "barbell", barType: "standard", barKg: 20, platesOnly: true })!;
+      expect(loads).toEqual(plateLoads(kit.plates));
+      expect(snapKg(loads, r.given.target, r.given.going as "up" | "down" | "nearest")).toBe(r.expected);
+    });
+  }
+
+  it("is nothing to snap to with no plates", () => {
+    expect(loadsFor({ bars: [], plates: [], dumbbellPairs: [], handleKg: null, weights: [] }, { id: "landmine-press", implement: "barbell", platesOnly: true })).toBeNull();
+  });
 });
 
 describe(weightedKitRules.title, () => {

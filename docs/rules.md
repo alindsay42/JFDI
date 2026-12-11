@@ -52,6 +52,18 @@ Targets snap to what the gym can actually load. A barbell is its bar plus matchi
 | More than the plates can make is the most it can | 20 | 20×2 | 100 | up | 60kg |
 | A trap bar at its own weight | 25 | 20×2, 10×2, 1.25×2 | 47 | nearest | 47.5kg |
 
+## Only the plates count: landmines
+
+For a landmine, the weight is the plates on the bar, not the bar. One end is loaded, so any of the gym's plates can go on, single plates rather than pairs. Targets round as for a barbell, and the empty bar is 0kg.
+
+| Case | Plates (kg × how many) | Target (kg) | Going | Loaded (kg) |
+| --- | --- | --- | --- | --- |
+| Single plates, not pairs | 20×8, 15×4, 10×4, 5×10, 2.5×8, 1.25×8 | 12.5 | up | 12.5kg |
+| The smallest step is one small plate | 20×8, 15×4, 10×4, 5×10, 2.5×8, 1.25×8 | 1 | up | 1.25kg |
+| An odd plate can go on | 10×1, 2.5×1 | 12 | nearest | 12.5kg |
+| The empty bar is nothing | 5×2 | 0 | nearest | 0kg |
+| More than the plates can make is the most it can | 5×2 | 20 | up | 10kg |
+
 ## Weighted kit: kettlebells, sandbags and the like
 
 Kit that comes in fixed weights rounds to the weights there are, the same way as a barbell: up for an increase, down for a drop, otherwise the nearest. Done with two at once, only weights there are two of count.
@@ -64,9 +76,30 @@ Kit that comes in fixed weights rounds to the weights there are, the same way as
 | Two at once: only weights there are two of | 8×1, 12×2, 16×2, 24×1 | Yes | 20 | up | 16kg |
 | Two at once, and below the lightest pair | 8×1, 12×2, 16×2, 24×1 | Yes | 8 | down | 12kg |
 
+## Targets with no weight
+
+Bodyweight and timed exercises have no weight to add, so the target rises instead. Each session where every set reached the top of the target raises it to the fewest done in a set, and by at least a step: 1 rep under 6 reps, otherwise 2, or 5 seconds. A range moves up as a whole. A set short, skipped sets, a hard set or a readiness hold keep it where it is. Exercises with no progression (None) stay as set.
+
+| Case | Progression | Target | Counts | Last sessions (most recent first) | Next time |
+| --- | --- | --- | --- | --- | --- |
+| Every set reached: up 2 reps | linear 2.5 | 8 | reps | x: 8,8,8 | 10 · more reps |
+| Under 6 reps: up 1 | double 1 | 2 | reps | x: 3,2,2 | 3 · more reps |
+| Well past the target: up to the fewest done | double 1 | 8 | reps | x: 16,20,20 | 16 · more reps |
+| A set short: same target | double 1 | 8 | reps | x: 8,8,7 | 8 · repeat |
+| It keeps rising, session by session | double 1 | 8 | reps | x: 10,11 \| x: 8,8 | 12 · more reps |
+| A risen target stays when the last session fell short | double 1 | 8 | reps | x: 10,9 \| x: 8,8 | 10 · repeat |
+| A range moves up as a whole | double 1 | 8-12 | reps | x: 12,12,12 | 10-14 · more reps |
+| Timed: up 5 seconds | double 1 | 30 | seconds | x: 30,32 | 35s · more reps |
+| Timed, well past: up to the shortest hold | double 1 | 30 | seconds | x: 40,67 | 40s · more reps |
+| A hard set holds it | linear 2.5 hold 9 | 8 | reps | x: 8,8@9 | 8 · repeat |
+| A readiness hold holds it | double 1 | 8 | reps | hold: x: 8,8,8 | 8 · repeat |
+| Sets skipped: same target | double 1 | 8 | reps | x: 8,- | 8 · repeat |
+| No progression: stays as set | none | 8 | reps | x: 12,12 | 8 · no change |
+| Distance doesn't grow | double 1 | 400 | metres | x: 500,500 | 400m · repeat |
+
 ## Next weight and reps
 
-What each exercise asks for next time, from its last sessions in this programme. Linear adds weight when every set hits the reps; double builds reps to the top of the range first. Two misses in a row at the same weight drop it 10%. A hard set (RPE at or above the hold level), skipped sets, or a readiness hold keep the weight where it is.
+What each exercise asks for next time, from its last sessions in this programme. Linear adds weight when every set hits the reps; double builds reps to the top of the range first. Two misses in a row at the same weight drop it 10%. A hard set (RPE at or above the hold level), skipped sets, or a readiness hold keep the weight where it is. A session's weight is the one most of its sets were done at (the lighter on a tie): a single heavier set is a try, and doesn't count as a hit or a miss. Top set and back-off goes by the top set.
 
 | Case | Progression | Reps | Last sessions (most recent first) | Starting weight | Next time |
 | --- | --- | --- | --- | --- | --- |
@@ -89,7 +122,10 @@ What each exercise asks for next time, from its last sessions in this programme.
 | Double: sets skipped: hold | double 2.5 | 8-12 | 20: 10,9,- | 20 | 20kg · hold: sets skipped |
 | Slot's own increment: 1kg on the press | linear 1 | 5 | 15.5: 5,5,5 | 15.5 | 16.5kg · add |
 | None: stays where it was | none | 10 | 12.5: 10,10 | 10 | 12.5kg · no change |
-| Bodyweight sets: nothing to add | linear 2.5 | 8 | x: 8,8,8 | none | no weight · repeat |
+| One heavier set is a try: the weight is the one most sets were at | linear 2.5 stall 2 | 8 | 15: 17.5x6,8,8 \| 15: 6,17.5x7,5 | 15 | 17.5kg · add |
+| A try doesn't stop a stall at the working weight | linear 2.5 stall 2 | 5 | 40: 45x2,5,5,4 \| 40: 5,4,4 | 30 | 36kg · reduce: stalled |
+| As many sets at each weight: the lighter | linear 2.5 | 5 | 20: 5,22.5x4 | 20 | 22.5kg · add |
+| A lighter set still counts | linear 2.5 | 5 | 40: 5,5,35x4 | 30 | 40kg · repeat |
 | Top set at RPE 8 or less: add to top and back-off | top 2.5 @8 85% | 3 | 100: 3@8,3,3 | 90 | 102.5kg, back-off 87kg · add |
 | Top set harder than planned: hold | top 2.5 @8 85% | 3 | 100: 3@9,3,3 | 90 | 100kg, back-off 85kg · hold: hard |
 | Top set missed twice: drop 10% | top 2.5 @8 85% stall 2 | 3 | 100: 2,3,3 \| 100: 2,3,3 | 90 | 90kg, back-off 76.5kg · reduce: stalled |

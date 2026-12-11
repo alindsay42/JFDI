@@ -68,7 +68,7 @@ Varies by: Bar type, bar position, depth target (box), pause, heel elevation, ha
 | Hatfield squat (`hatfield-squat`) | kg × reps | ssb bar, Strength Shop Riot cage, Cage safety arms | spineLoading |
 | Goblet squat (`goblet-squat`) | kg × reps | Dumbbells (fixed pairs) |  |
 | Goblet squat to box (`goblet-squat-to-box`) | kg × reps | Dumbbells (fixed pairs) |  |
-| Landmine squat (`landmine-squat`) | kg × reps | standard bar, Landmine attachment |  |
+| Landmine squat (`landmine-squat`) | kg of plates × reps | standard bar, Landmine attachment |  |
 | Bodyweight squat (`bodyweight-squat`) | reps | None |  |
 | Sandbag bear-hug squat (`sandbag-bear-hug-squat`) | kg × reps | Sandbag | spineLoading |
 
@@ -116,7 +116,7 @@ Varies by: Barbell or dumbbells, both legs or one, landmine.
 | Romanian deadlift (`romanian-deadlift`) | kg × reps | standard bar or junior bar | spineLoading |
 | DB Romanian deadlift (`db-romanian-deadlift`) | kg each × reps | Dumbbells (fixed pairs) | spineLoading |
 | Single-leg DB Romanian deadlift (`single-leg-db-rdl`) | kg × reps, per side | Dumbbells (fixed pairs) |  |
-| Landmine Romanian deadlift (`landmine-rdl`) | kg × reps | standard bar, Landmine attachment | spineLoading |
+| Landmine Romanian deadlift (`landmine-rdl`) | kg of plates × reps | standard bar, Landmine attachment | spineLoading |
 
 ### Good morning
 
@@ -214,8 +214,8 @@ Varies by: Bar type (barbell, EZ, Swiss, log), seated or standing, strict or pus
 | Log clean and press (`log-clean-and-press`) | kg × reps | log bar | overhead, spineLoading |
 | Seated DB shoulder press (`seated-db-shoulder-press`) | kg each × reps | Dumbbells (fixed pairs), Freak Athletes ABX bench (flat, incline, decline) | overhead |
 | Standing DB press (`standing-db-press`) | kg each × reps | Dumbbells (fixed pairs) | overhead |
-| Landmine press (`landmine-press`) | kg × reps | standard bar, Landmine attachment |  |
-| Landmine press, parallel handle (`landmine-press-parallel`) | kg × reps | standard bar, Landmine attachment, Mirafit M3 parallel landmine handle |  |
+| Landmine press (`landmine-press`) | kg of plates × reps | standard bar, Landmine attachment |  |
+| Landmine press, parallel handle (`landmine-press-parallel`) | kg of plates × reps | standard bar, Landmine attachment, Mirafit M3 parallel landmine handle |  |
 
 ### Vertical pull
 
@@ -242,7 +242,7 @@ Varies by: Barbell, dumbbells, cable or landmine, chest-supported or free-standi
 | Chest-supported DB row (`chest-supported-db-row`) | kg each × reps | Dumbbells (fixed pairs), Freak Athletes ABX bench (flat, incline, decline) |  |
 | Single-arm DB row (`single-arm-db-row`) | kg × reps, per side | Dumbbells (fixed pairs), Freak Athletes ABX bench (flat, incline, decline) |  |
 | Seated cable row (`seated-cable-row`) | kg × reps | Cable and pulley set (hung from the cage or pull-up bar) |  |
-| Landmine row (T-bar) (`landmine-row`) | kg × reps | standard bar, Landmine attachment, Mirafit M3 parallel landmine handle | spineLoading |
+| Landmine row (T-bar) (`landmine-row`) | kg of plates × reps | standard bar, Landmine attachment, Mirafit M3 parallel landmine handle | spineLoading |
 | Inverted row (`inverted-row`) | reps | Strength Shop Riot cage |  |
 
 ### Upper back and rear delts

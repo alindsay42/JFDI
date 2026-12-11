@@ -71,7 +71,7 @@ When a file is imported, its bars are matched to the household's bars by `barTyp
 | `measure` | yes | How a set is recorded: `load` (kg and reps), `reps` (reps only, optional kg), `time` (seconds), `distance` (metres, optional kg), `calories` |
 | `implement` | yes | `barbell`, `dumbbell`, `kettlebell`, `cable`, `machine`, `band`, `bodyweight`, `other` |
 | `bar` | if barbell | Equipment `id`. Suggested loads never go below this bar's weight |
-| `loadPer` | no | `total` (default) or `each` for a pair of dumbbells or carry handles, so "20kg each" is clear |
+| `loadPer` | no | `total` (default), `each` for a pair of dumbbells or carry handles, so "20kg each" is clear, or `plates` when only the plates count, as on a landmine: its targets start at 0kg and round to single plates |
 | `perSide` | no | `true` when reps or time are counted per side, such as side planks |
 | `pattern` | yes | `squat`, `hinge`, `push`, `pull`, `lunge`, `carry`, `core`, `isolation`, `conditioning`, `mobility` |
 | `muscles` | no | For weekly volume later, such as `["quads", "glutes"]` |

@@ -153,7 +153,10 @@ export interface ExerciseEntry {
    * Where it sits in the prescription, as item.slot (both counted from 0). null for an exercise added during the session
    */
   slot?: string | null;
-  loadPer?: "total" | "each";
+  /**
+   * What the weight counts: the total (default), each hand, or only the plates on the bar (a landmine)
+   */
+  loadPer?: "total" | "each" | "plates";
   /**
    * Why the target was what it was when the session started, such as "add" for a weight going up
    */
@@ -167,7 +170,8 @@ export interface ExerciseEntry {
     | "hold: sets skipped"
     | "reduce: stalled"
     | "no change"
-    | "new block";
+    | "new block"
+    | "more reps";
   added?: boolean;
   swappedFrom?: Id;
   removed?: {

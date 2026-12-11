@@ -153,6 +153,28 @@ describe("today, ad hoc (Diane's Block 1)", () => {
     expect(target(t, "bench-press").kg).toBeNull();
   });
 
+  it("a landmine counts only the plates: the empty bar is 0kg, and targets round to single plates", () => {
+    const p = block1();
+    p.exercises.find((e) => e.id === "romanian-deadlift")!.loadPer = "plates";
+    p.workouts[0]!.items[2]!.slots[0]!.start = { kg: "bar" };
+    const start = today({ programme: p, assignment: { startDate: "2027-01-01" }, sessions: [], date: "2027-01-01", readiness: null });
+    expect(target(start, "romanian-deadlift").kg).toBe(0);
+    const kit = { bars: [{ id: "bar", barType: "standard" as const, kg: 20, preferredFor: [] }], plates: [{ kg: 5, count: 1 }, { kg: 2.5, count: 1 }, { kg: 1.25, count: 1 }], dumbbellPairs: [], handleKg: null, weights: [] };
+    const sessions = [done("2027-01-01", "session-a", { "romanian-deadlift": [6.25, [10, 10, 10]] })];
+    const t = today({ programme: p, assignment: { startDate: "2027-01-01" }, sessions, date: "2027-01-05", readiness: null, kit, skippedTo: { week: 0, day: 1 } });
+    // 6.25 + 2.5 = 8.75, which the plates alone can make; on a bar it would be at least 20kg
+    expect(target(t, "romanian-deadlift")).toMatchObject({ kg: 8.75, why: "add" });
+  });
+
+  it("a timed exercise goes by its seconds, and its target rises once every set reaches the top", () => {
+    const held: LoggedSession = {
+      date: "2027-01-01", status: "done", readiness: "green", programme: { id: "strength-block-1", week: 1 }, workout: "session-a",
+      exercises: [{ exercise: "plank", sets: [{ done: true, seconds: 45 }, { done: true, seconds: 50 }] as never }],
+    };
+    const t = today({ programme: block1(), assignment: diane, sessions: [held], date: "2027-01-05", readiness: null, skippedTo: { week: 0, day: 1 } });
+    expect(target(t, "plank")).toMatchObject({ kg: null, reps: { min: 35, max: 50 }, why: "more reps" });
+  });
+
   it("an exercise measured by distance or calories aims for its metres or calories", () => {
     const p = block1();
     p.exercises.find((e) => e.id === "plank")!.measure = "calories";

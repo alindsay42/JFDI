@@ -62,7 +62,10 @@ export interface Exercise {
     "standard" | "junior" | "ez" | "ssb" | "trap" | "log" | "swiss",
     ...("standard" | "junior" | "ez" | "ssb" | "trap" | "log" | "swiss")[]
   ];
-  loadPer?: "total" | "each";
+  /**
+   * What the weight counts: the total (default), each hand, or only the plates on the bar (a landmine)
+   */
+  loadPer?: "total" | "each" | "plates";
   /**
    * The household's weighted kit it's done with, such as kettlebells, by equipment id. Its targets round to the weights in that kit
    */

@@ -46,8 +46,8 @@
         "exercise": { "$ref": "#/$defs/id" },
         "name": { "type": "string", "minLength": 1, "description": "Copied at the time, so history reads correctly even if the library renames it" },
         "slot": { "type": ["string", "null"], "pattern": "^[0-9]+\\.[0-9]+$", "description": "Where it sits in the prescription, as item.slot (both counted from 0). null for an exercise added during the session" },
-        "loadPer": { "enum": ["total", "each"] },
-        "why": { "enum": ["start", "add", "repeat", "build reps", "hold: hard", "hold: readiness", "hold: sets skipped", "reduce: stalled", "no change", "new block"], "description": "Why the target was what it was when the session started, such as \"add\" for a weight going up" },
+        "loadPer": { "enum": ["total", "each", "plates"], "description": "What the weight counts: the total (default), each hand, or only the plates on the bar (a landmine)" },
+        "why": { "enum": ["start", "add", "repeat", "build reps", "hold: hard", "hold: readiness", "hold: sets skipped", "reduce: stalled", "no change", "new block", "more reps"], "description": "Why the target was what it was when the session started, such as \"add\" for a weight going up" },
         "added": { "type": "boolean" },
         "swappedFrom": { "$ref": "#/$defs/id" },
         "removed": {
