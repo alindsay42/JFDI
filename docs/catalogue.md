@@ -2,7 +2,7 @@
 
 Generated from `data/equipment.json` and `data/library.json` by `npm run catalogue`. Don't edit this file by hand.
 
-39 pieces of equipment, 26 exercise families, 147 exercises.
+39 pieces of equipment, 26 exercise families, 149 exercises.
 
 ## Equipment
 
@@ -196,6 +196,7 @@ Varies by: Bodyweight, band-assisted or belt-loaded, push-up elevation.
 | --- | --- | --- | --- |
 | Push-up (`push-up`) | reps | None |  |
 | Push-up, hands raised (`elevated-push-up`) | reps | None |  |
+| Push-up plus (`push-up-plus`) | reps | None |  |
 | Dip (`dip`) | reps | Dip bars (adjustable height) |  |
 | Weighted dip (`weighted-dip`) | kg × reps | Dip bars (adjustable height), Dip and pull-up loading belt |  |
 | Band-assisted dip (`band-assisted-dip`) | reps | Dip bars (adjustable height), Resistance bands (various) |  |
@@ -253,6 +254,7 @@ Varies by: Cable or band face pulls, pull-aparts, rear-delt fly.
 | --- | --- | --- | --- |
 | Face pull (`face-pull`) | kg × reps | Cable and pulley set (hung from the cage or pull-up bar) |  |
 | Band pull-apart (`band-pull-apart`) | reps | Resistance bands (various) |  |
+| Prone Y raise (`prone-y-raise`) | reps | Freak Athletes ABX bench (flat, incline, decline) | overhead |
 | Rear-delt fly (`rear-delt-fly`) | kg each × reps | Dumbbells (fixed pairs) |  |
 
 ### Lateral raise

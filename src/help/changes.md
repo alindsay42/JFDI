@@ -8,6 +8,10 @@ The newest version is first. The version you're running is at the bottom of ever
 - **One heavier set is a try.** A session's weight is the one most of its sets were done at, so one heavier set no longer counts as the new weight, or as a miss that brings the weight down.
 - **Bodyweight and timed targets rise.** Ring rows, planks, sit-ups and the like now go up once every set reaches the target: to the fewest done in a set, by at least a rep or two, or 5 seconds. Today tags it **target up**.
 
+## 0.34.0 · 10 December 2026
+
+- **Two new exercises for the shoulders:** **Prone Y raise** and **Push-up plus**, for the muscles that hold the shoulder blades in place. They're in the list when choosing exercises.
+
 ## 0.33.0 · 10 December 2026
 
 - **A clock during the workout,** at the top, showing how long it's been going.
