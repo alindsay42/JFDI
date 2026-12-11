@@ -6,14 +6,25 @@ import { expect, test, type Page } from "@playwright/test";
 // copied the exercise before the library said only the plates count.
 
 let day = 1;
-async function setUp(page: Page) {
+async function setUp(page: Page, { plates }: { plates?: number[] } = {}) {
   day = 1;
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
   const block1 = JSON.parse(readFileSync("examples/programmes/strength-block-1.json", "utf8"));
   block1.updatedAt = "2026-11-07T17:00:00Z";
   block1.exercises.push({ id: "landmine-press", name: "Landmine press", family: "vertical-press", measure: "load", implement: "barbell", pattern: "push", bar: "bar-standard" });
   block1.workouts[0].items.splice(1, 0, { type: "single", tier: "secondary", slots: [{ exercise: "landmine-press", sets: 3, reps: { min: 8, max: 8 }, progression: "linear-2-5", start: { kg: "bar" } }] });
-  const backup = { format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-11-07T17:00:00Z", app: { version: "test" }, profiles: [], programmes: [block1], logs: [] };
+  // From the test thread: ring rows grow, and a deep squat hold is on Stays the same
+  block1.exercises.push(
+    { id: "ring-row", name: "Ring row", measure: "reps", implement: "bodyweight", pattern: "pull" },
+    { id: "deep-squat-hold", name: "Deep squat hold", measure: "time", implement: "bodyweight", pattern: "squat" });
+  block1.workouts[0].items.push(
+    { type: "single", tier: "tertiary", slots: [{ exercise: "ring-row", sets: 3, reps: { min: 8, max: 8 }, progression: "accessory" }] },
+    { type: "single", tier: "tertiary", slots: [{ exercise: "deep-squat-hold", sets: 3, seconds: { min: 20, max: 20 }, progression: "none" }] });
+  const backup: Record<string, unknown> = { format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-11-07T17:00:00Z", app: { version: "test" }, profiles: [], programmes: [block1], logs: [] };
+  if (plates) backup.gyms = [{ id: "home", kit: { format: "jfdi-equipment", formatVersion: 1, name: "Home gym", updatedAt: "2026-12-02T12:00:00Z", items: [
+    { id: "barbell", name: "Barbell", kind: "bar", barType: "standard", kg: 20 },
+    { id: "plates", name: "Plates", kind: "plates", plates: plates.map((kg) => ({ kg, count: 2 })) },
+    { id: "rack", name: "Squat rack", kind: "rack" }, { id: "bench", name: "Bench", kind: "bench" }] } }];
   await page.goto("./");
   await page.getByRole("link", { name: "Restore a backup instead" }).click();
   await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
@@ -100,4 +111,60 @@ test("a landmine counts only the plates: the empty bar is 0kg, even in a program
   await nextA(page);
   // 10kg of plates plus 2.5kg; the bar isn't added
   await expect(today(page, "Landmine press")).toContainText("12.5kg of plates · 3 × 8");
+});
+
+// From the test thread
+
+async function sets(page: Page, name: string, list: Array<{ kg?: number; reps?: number; sec?: number }>) {
+  const region = page.getByRole("region", { name, exact: true });
+  for (const [i, set] of list.entries()) {
+    const n = i + 1;
+    if (set.kg !== undefined) await region.getByLabel(`Set ${n} weight`).fill(String(set.kg));
+    if (set.reps !== undefined) await region.getByLabel(`Set ${n} reps`).fill(String(set.reps));
+    if (set.sec !== undefined) await region.getByLabel(`Set ${n} sec`).fill(String(set.sec));
+    await region.getByRole("button", { name: `Set ${n} done` }).click();
+  }
+}
+
+test("most sets at a heavier weight make it the new weight", async ({ page }) => {
+  await setUp(page);
+  await start(page);
+  await sets(page, "Back squat", [{ kg: 35, reps: 5 }, { kg: 35, reps: 5 }, { kg: 35, reps: 5 }, { kg: 30, reps: 5 }, { kg: 30, reps: 5 }]);
+  await finish(page);
+  await nextA(page);
+  await expect(today(page, "Back squat")).toContainText("37.5kg · 5 × 5");
+});
+
+test("a reps target rises to the fewest done, a short set holds it, and Stays the same never moves", async ({ page }) => {
+  await setUp(page);
+  await expect(today(page, "Ring row")).toContainText("3 × 8");
+  await start(page);
+  // The manual's example: 16, 20 and 20 on a target of 8
+  await sets(page, "Ring row", [{ reps: 16 }, { reps: 20 }, { reps: 20 }]);
+  await sets(page, "Deep squat hold", [{ sec: 40 }, { sec: 40 }, { sec: 40 }]);
+  await finish(page);
+  await nextA(page);
+  await expect(today(page, "Ring row")).toContainText("3 × 16");
+  await expect(today(page, "Ring row").locator(".tag")).toHaveText("target up");
+  await expect(today(page, "Deep squat hold")).toContainText("3 × 20s");
+  await expect(today(page, "Deep squat hold").locator(".tag")).toHaveCount(0);
+
+  // One set short of 16 keeps it at 16
+  await start(page);
+  await sets(page, "Ring row", [{ reps: 16 }, { reps: 16 }, { reps: 15 }]);
+  await finish(page);
+  await nextA(page);
+  await expect(today(page, "Ring row")).toContainText("3 × 16");
+  await expect(today(page, "Ring row").locator(".tag")).toHaveCount(0);
+});
+
+test("a landmine goes up by one plate, not a pair, when the smallest plate is 5kg", async ({ page }) => {
+  await setUp(page, { plates: [20, 10, 5] });
+  await expect(today(page, "Landmine press")).toContainText("0kg of plates · 3 × 8");
+  await start(page);
+  await sets(page, "Landmine press", [{ kg: 10, reps: 8 }, { kg: 10, reps: 8 }, { kg: 10, reps: 8 }]);
+  await finish(page);
+  await nextA(page);
+  // One 5kg plate on, not two
+  await expect(today(page, "Landmine press")).toContainText("15kg of plates · 3 × 8");
 });
