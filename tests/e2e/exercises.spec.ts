@@ -156,7 +156,7 @@ test("your exercises round to the gym's kit: plates to a plate size, weighted ki
     await kit.getByRole("button", { name: "Add a weight" }).click();
     await expect(kit.getByText(`${kg}kg`, { exact: true })).toBeVisible();
   }
-  for (const [kg, count] of [["12", "2"], ["16", "1"], ["24", "2"]]) {
+  for (const [kg, count] of [["12", "2"], ["16", "1"], ["24", "2"]] as const) {
     await kit.getByLabel(`Kettlebells: how many ${kg}kg`).fill(count);
     await kit.getByLabel(`Kettlebells: how many ${kg}kg`).blur();
   }
