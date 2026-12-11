@@ -36,6 +36,7 @@ Inside a workout, **Choose exercises** shows two lists: every exercise on the le
 - Highlight exercises on the left and press **>** to add them, or **>>** to add everything shown.
 - Highlight exercises on the right and press **<** to take them out, or **<<** to clear the workout.
 - Search, or pick a movement or kit, to narrow the left-hand list. **Any kit** can be changed to what an exercise is done with, such as Dumbbells, or kit it needs, such as Rings.
+- **For the shoulders:** **Prone Y raise** (face down on the incline bench, arms up in a Y) and **Push-up plus** (a push-up that pushes the floor away at the top) train the muscles that hold the shoulder blades in place, so the upper traps don't take over.
 - **Not in the list?** Tap **+ New exercise** below the lists to add your own. It goes straight into the workout.
 
 ### The workout list
