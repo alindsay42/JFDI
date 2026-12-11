@@ -90,3 +90,210 @@ test("removing kit an exercise needs is pointed out, and renaming kit keeps your
   await expect(needs.getByRole("note").filter({ hasText: "adjustable bench" }))
     .toContainText("Demo: two-session strength has Bench press and Chest-supported DB row, which need an adjustable bench, and Home gym hasn't got one.");
 });
+
+// From the whole-app test, chunk 8 (gyms and equipment). Sam (and Alex) on Block 1, from 1 January 2027.
+async function onBlock1(page: Page, name = "Sam", tweak?: (p: Record<string, any>) => void) {
+  await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
+  const block1 = JSON.parse(readFileSync("examples/programmes/strength-block-1.json", "utf8"));
+  block1.updatedAt = "2026-11-07T17:00:00Z";
+  tweak?.(block1);
+  const backup = { format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-11-07T17:00:00Z", app: { version: "test" }, profiles: [], programmes: [block1], logs: [] };
+  await page.goto("./");
+  await page.getByRole("link", { name: "Restore a backup instead" }).click();
+  await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "b.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)) });
+  await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Restored");
+  await page.getByRole("link", { name: "Back" }).click();
+  await addOnBlock1(page, name);
+}
+
+async function addOnBlock1(page: Page, name: string) {
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("radio", { name: "Purple" }).check();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".you-bar")).toContainText(name);
+  await page.goto("./#/programme/strength-block-1");
+  await page.getByRole("button", { name: "Use this programme" }).click();
+  await expect(page.getByRole("heading", { name: `${name} is on this programme` })).toBeVisible();
+  await page.getByRole("link", { name: "Today" }).click();
+}
+
+async function addGym(page: Page, name: string, from: string) {
+  await page.getByRole("button", { name: "+ Add a gym" }).click();
+  await page.getByLabel("New gym name").fill(name);
+  await page.getByLabel("Start the new gym from").selectOption({ label: from });
+  await page.getByRole("button", { name: "Add gym" }).click();
+  await expect(page.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
+}
+
+const target = (page: Page, exercise: string) => page.locator(".preview-row", { hasText: exercise }).locator(".preview-target");
+
+test("a gym copied from home has its own kit, and a gym started from nothing says what it's missing", async ({ page }) => {
+  await onBlock1(page);
+  await page.goto("./#/equipment");
+  await addGym(page, "Hotel", "A copy of Home gym");
+  const plates = "Bodymax iron plates (carry cut-outs)";
+  await expect(page.getByLabel(`${plates}: how many 1.25kg`)).toHaveValue("4");
+  await page.getByRole("button", { name: `Remove 1.25kg plates from ${plates}` }).click();
+  await expect(page.getByLabel(`${plates}: how many 1.25kg`)).toHaveCount(0);
+  // Home keeps its 1.25s
+  await page.getByRole("link", { name: "Home gym (home)" }).click();
+  await expect(page.getByLabel(`${plates}: how many 1.25kg`)).toHaveValue("4");
+
+  await addGym(page, "Empty", "Nothing");
+  await expect(page.getByRole("region", { name: "Bars" })).toContainText("No bars.");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.getByLabel("Training at").locator("option")).toHaveText(["Home gym", "Hotel", "Empty"]);
+  await page.getByLabel("Training at").selectOption({ label: "Empty" });
+  await page.goto("./#/equipment/empty");
+  await expect(page.getByRole("region", { name: "Kit the programmes need" }).getByRole("note").filter({ hasText: "dumbbells" }))
+    .toContainText("which need dumbbells, and Empty hasn't got any.");
+  await expect(page.getByRole("region", { name: "Bars" }).getByRole("note").filter({ hasText: "uses a barbell" }))
+    .toContainText("Until it's added, targets assume it weighs 20kg.");
+  // Only what a bare gym can do is offered as a swap
+  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await page.getByRole("button", { name: "Swap" }).first().click();
+  await expect(page.getByRole("button", { name: "Bodyweight squat" })).toBeVisible();
+});
+
+test("dumbbells: an unticked pair is skipped, and loadable handles with enough plates fill the gaps", async ({ page }) => {
+  await onBlock1(page, "Sam", (p) => p.workouts[0].items.unshift(
+    { type: "single", tier: "secondary", slots: [{ exercise: "goblet-squat", sets: 3, reps: { min: 10, max: 12 }, progression: "double-2-5", start: { kg: 12.5 } }] }));
+  await page.goto("./#/equipment");
+  await addGym(page, "DB", "Nothing");
+  await page.getByRole("button", { name: "+ Add fixed dumbbells" }).click();
+  for (const kg of ["10", "12", "16"]) {
+    await page.getByLabel("Dumbbells: new pair").fill(kg);
+    await page.getByLabel("Dumbbells: new pair").press("Enter");
+    await expect(page.getByRole("checkbox", { name: `${kg}kg`, exact: true })).toBeChecked();
+  }
+  await page.getByRole("link", { name: "Today" }).click();
+  await page.getByLabel("Training at").selectOption({ label: "DB" });
+  await expect(target(page, "Goblet squat")).toContainText("12kg");
+
+  // The 12s are lent out
+  await page.goto("./#/equipment/db");
+  await page.getByRole("checkbox", { name: "12kg", exact: true }).click();
+  await expect(page.getByRole("checkbox", { name: "12kg", exact: true })).not.toBeChecked();
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "Goblet squat")).toContainText("10kg");
+
+  // Handles of 2.5kg, with 4 of each small plate, can make 12.5kg
+  await page.goto("./#/equipment/db");
+  await page.getByRole("button", { name: "+ Add a plate set" }).click();
+  for (const kg of ["1.25", "2.5", "5"]) {
+    await page.getByLabel("Plates: new plate size").fill(kg);
+    await page.getByLabel("Plates: new plate size").press("Enter");
+    await page.getByLabel(`Plates: how many ${kg}kg`).fill("4");
+    await page.getByLabel(`Plates: how many ${kg}kg`).blur();
+    await expect(page.getByLabel(`Plates: how many ${kg}kg`)).toHaveValue("4");
+  }
+  await page.getByRole("button", { name: "+ Add loadable handles" }).click();
+  await page.getByLabel(/handle weight/).fill("2.5");
+  await page.getByLabel(/handle weight/).blur();
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "Goblet squat")).toContainText("12.5kg");
+});
+
+test("weighted kit done two at once rounds only to weights there are two of", async ({ page }) => {
+  await onBlock1(page);
+  await page.goto("./#/equipment");
+  const kit = page.getByRole("region", { name: "Weighted kit" });
+  await kit.getByLabel("New weighted kit name").fill("Kettlebells");
+  await kit.getByRole("button", { name: "+ Add weighted kit" }).click();
+  for (const kg of ["12", "16", "24"]) {
+    await kit.getByLabel("Kettlebells: new weight").fill(kg);
+    await kit.getByRole("button", { name: "Add a weight" }).click();
+  }
+  await kit.getByLabel("Kettlebells: how many 16kg").fill("2");
+  await kit.getByLabel("Kettlebells: how many 16kg").blur();
+  await expect(kit.getByLabel("Kettlebells: how many 16kg")).toHaveValue("2");
+
+  for (const [name, two] of [["KB swing", false], ["Double KB front squat", true]] as const) {
+    await page.goto("./#/exercises");
+    await page.getByRole("button", { name: "+ New exercise" }).click();
+    const form = page.getByRole("form", { name: "New exercise" });
+    await form.getByLabel("Exercise name").fill(name);
+    await form.getByLabel("Movement").selectOption({ label: two ? "Squat" : "Hinge" });
+    await form.getByLabel("What it counts").selectOption({ label: "Weight and reps" });
+    await form.getByLabel("Done with").selectOption({ label: "Kettlebells" });
+    if (two) await form.getByRole("checkbox", { name: "Two at once, so the weight is for each" }).check();
+    await form.getByRole("button", { name: "Add exercise" }).click();
+    await expect(page.locator(".kit-row", { hasText: name })).toBeVisible();
+  }
+  await page.goto("./#/programme/strength-block-1");
+  await page.getByRole("link", { name: /Session A/ }).first().click();
+  await page.getByLabel("Kit").selectOption({ label: "Kettlebells" });
+  await page.getByRole("button", { name: "Add everything shown" }).click();
+  for (const name of ["KB swing", "Double KB front squat"]) {
+    await page.getByLabel(`${name} weight`).fill("22");
+    await page.getByLabel(`${name} weight`).blur();
+  }
+  await page.getByRole("link", { name: "Done" }).first().click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+
+  // One 24kg bell: a single 22kg swing goes up to it, a pair of 22s comes down to the 16s
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "KB swing")).toContainText("24kg");
+  await expect(target(page, "Double KB front squat")).toContainText("16kg each");
+  await page.goto("./#/equipment");
+  await kit.getByLabel("Kettlebells: how many 24kg").fill("2");
+  await kit.getByLabel("Kettlebells: how many 24kg").blur();
+  await expect(kit.getByLabel("Kettlebells: how many 24kg")).toHaveValue("2");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "Double KB front squat")).toContainText("24kg each");
+});
+
+test.describe("on the PC", () => {
+  test.use({ viewport: { width: 1440, height: 900 }, hasTouch: false, isMobile: false, deviceScaleFactor: 1 });
+
+  test("removing a gym someone is training at sends them home, and their workout there carries on and is kept", async ({ page }) => {
+    await onBlock1(page);
+    await page.goto("./#/equipment");
+    await addGym(page, "Hotel", "Nothing");
+    await page.getByRole("button", { name: "+ Add a bar" }).click();
+    await page.getByRole("button", { name: "+ Add a plate set" }).click();
+    await page.getByLabel("Plates: new plate size").fill("10");
+    await page.getByLabel("Plates: new plate size").press("Enter");
+    await expect(page.getByLabel("Plates: how many 10kg")).toHaveValue("2");
+
+    // Alex trains at the hotel and starts a workout there; Sam stays home
+    await page.getByRole("button", { name: "Sam. Change person" }).click();
+    await page.getByRole("button", { name: "Add person" }).click();
+    await addOnBlock1(page, "Alex");
+    await page.getByLabel("Training at").selectOption({ label: "Hotel" });
+    await page.getByRole("radio", { name: /Green/ }).check();
+    // 30kg can't be made from a 20kg bar and a pair of 10s: 20 or 40, and a tie goes down
+    await expect(target(page, "Back squat")).toContainText("20kg");
+    await page.getByRole("button", { name: "Start workout" }).click();
+    await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
+    await expect(page.getByText("1 of 27 sets done")).toBeVisible();
+
+    await page.getByRole("button", { name: "Alex. Change person" }).click();
+    await page.getByRole("button", { name: "Sam", exact: true }).click();
+    await page.getByRole("link", { name: "Today" }).click();
+    await expect(page.getByLabel("Training at")).toHaveValue("home");
+    await page.goto("./#/equipment/hotel");
+    await expect(page.getByText("Alex also trains at Hotel.")).toBeVisible();
+    await page.getByRole("button", { name: "Remove this gym" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Anyone training there goes back to Home gym. Workouts already done aren't affected.");
+    await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+    await expect(page.getByRole("link", { name: "Hotel" })).toHaveCount(0);
+    // Home can't be removed
+    await expect(page.getByRole("button", { name: "Remove this gym" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Sam. Change person" }).click();
+    await page.getByRole("button", { name: "Alex", exact: true }).click();
+    await page.getByRole("link", { name: "Today" }).click();
+    await expect(page.getByText("Session A is under way")).toBeVisible();
+    await page.getByRole("link", { name: "Carry on" }).click();
+    await expect(page.getByRole("region", { name: "Back squat" }).getByLabel("Set 2 weight")).toHaveValue("20");
+    await page.getByRole("button", { name: "End early" }).click();
+    await page.getByRole("dialog").getByRole("radio", { name: "Out of time" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "End workout" }).click();
+    await page.getByRole("link", { name: "Progress" }).click();
+    await expect(page.locator(".history-row")).toContainText("Ended early");
+  });
+});
