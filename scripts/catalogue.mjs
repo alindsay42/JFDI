@@ -46,6 +46,7 @@ for (const f of lib.families) {
   for (const e of lib.exercises.filter(x => x.family === f.id)) {
     let m = MEASURE[e.measure];
     if (e.loadPer === "each") m = e.measure === "load" ? "kg each × reps" : `${m}, kg each`;
+    if (e.loadPer === "plates") m = "kg of plates × reps";
     if (e.perSide) m += ", per side";
     const equip = [];
     if (e.barTypes) equip.push(e.barTypes.map(b => `${b} bar`).join(" or "));

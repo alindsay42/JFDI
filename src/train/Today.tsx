@@ -5,6 +5,7 @@ import type { Next } from "../engine/progression.ts";
 import { WHY } from "./why.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { asProgramme, type Item, type Programme } from "../formats/programme.ts";
+import { withLibraryLoads } from "../store/household.ts";
 import { daysUntil, formatDayMonth, formatKg, formatLongDate, plural } from "../shared/format.ts";
 import { go, href } from "../shared/route.ts";
 import { Check48h } from "./Check48h.tsx";
@@ -92,7 +93,7 @@ export function Today({ profile, now = new Date() }: { profile: JFDIProfile; now
       ) : (
         <>
           <Check48h p={asProgramme(data.programme)} sessions={data.sessions} now={now} />
-          <Plan profile={profile} p={asProgramme(data.programme)} sessions={data.sessions} skipped={data.skip} now={now} checkedIn={data.day?.readiness ?? null} deloadWeek={data.deloadWeek} restartSkip={data.restartSkip}
+          <Plan profile={profile} p={withLibraryLoads(asProgramme(data.programme))} sessions={data.sessions} skipped={data.skip} now={now} checkedIn={data.day?.readiness ?? null} deloadWeek={data.deloadWeek} restartSkip={data.restartSkip}
             kit={gym ? kitOf(gym.kit) : undefined} />
         </>
       )}
@@ -328,7 +329,7 @@ function targetText(p: Programme, item: Item, j: number, next: Next | undefined)
   const r = next?.reps ?? { min: 0, max: 0 };
   const reps = r.min === r.max ? `${r.max}${unit}` : `${r.min}-${r.max}${unit}`;
   const ex = p.exercises.find((e) => e.id === slot.exercise);
-  const kg = next?.kg != null ? `${formatKg(next.kg)}${ex?.loadPer === "each" ? " each" : ""} · ` : "";
+  const kg = next?.kg != null ? `${formatKg(next.kg)}${ex?.loadPer === "each" ? " each" : ex?.loadPer === "plates" ? " of plates" : ""} · ` : "";
   return item.type === "single" ? `${kg}${slot.sets} × ${reps}` : `${kg}${reps}`;
 }
 

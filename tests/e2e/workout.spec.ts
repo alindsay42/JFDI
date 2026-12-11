@@ -256,7 +256,8 @@ test("last time: each set can copy its numbers from last time, or all of them at
   await page.getByRole("button", { name: "Start workout" }).click();
   const squat = page.getByRole("region", { name: "Back squat" });
   await expect(squat.locator(".last-chip")).toHaveCount(0);
-  await squat.getByLabel("Set 1 weight").fill("32.5");
+  // A lighter first set: the weight held next time is the lighter one, so set 2 differs from last time
+  await squat.getByLabel("Set 1 weight").fill("27.5");
   await squat.getByLabel("Set 1 reps").fill("6");
   await squat.getByRole("button", { name: "Set 1 done" }).click();
   await squat.getByRole("button", { name: "Set 2 done" }).click();
@@ -273,7 +274,7 @@ test("last time: each set can copy its numbers from last time, or all of them at
   const again = page.getByRole("region", { name: "Back squat" });
   // Set 3 wasn't done last time, so it has nothing to show
   await expect(again.getByRole("button", { name: /Set 3: use last time/ })).toHaveCount(0);
-  const chip1 = again.getByRole("button", { name: "Set 1: use last time, 32.5kg × 6" });
+  const chip1 = again.getByRole("button", { name: "Set 1: use last time, 27.5kg × 6" });
   await chip1.click();
   await expect(again.getByLabel("Set 1 reps")).toHaveValue("6");
   // Once a set matches last time, its note stays as a reminder but there's nothing to copy

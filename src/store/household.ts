@@ -30,3 +30,14 @@ export const BUNDLED_PROGRAMMES: JFDIProgrammeFile[] = [];
 export const RETIRED_PROGRAMMES: Record<string, string[]> = {
   "strength-block-1": ["2026-11-06T23:30:00Z", "2026-11-07T16:00:00Z"],
 };
+
+/**
+ * A programme with each exercise's "plates only" weight from the library, for programmes that copied an
+ * exercise before the library said so (landmines before 0.34.0). Programmes keep their own copy of each
+ * exercise, so this fills in what the copy lacks and changes nothing else.
+ */
+export function withLibraryLoads<P extends { exercises: Array<{ id: string; loadPer?: string }> }>(p: P): P {
+  const plates = new Set(library.exercises.filter((e) => e.loadPer === "plates").map((e) => e.id));
+  if (!p.exercises.some((e) => !e.loadPer && plates.has(e.id))) return p;
+  return { ...p, exercises: p.exercises.map((e) => (!e.loadPer && plates.has(e.id) ? { ...e, loadPer: "plates" } : e)) };
+}

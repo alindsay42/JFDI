@@ -13,3 +13,9 @@ it("says why a target is what it is, and what to beat when building reps", () =>
   expect(whyBadge("build reps", [{ seconds: 30, done: true }])).toBe("build reps");
   expect(whyBadge("build reps", undefined)).toBe("build reps");
 });
+
+it("goes by the weight most sets were at, so a single heavier set doesn't change what to beat", () => {
+  const last = [{ kg: 17.5, reps: 6, done: true }, { kg: 15, reps: 8, done: true }, { kg: 15, reps: 7, done: true }];
+  expect(whyBadge("build reps", last, 15)).toBe("beat 15 reps");
+  expect(whyBadge("more reps", last)).toBe("target up");
+});

@@ -452,6 +452,7 @@
    "barTypes": [
     "standard"
    ],
+   "loadPer": "plates",
    "pattern": "squat",
    "requires": [
     "rack-landmine"
@@ -461,7 +462,8 @@
     "glutes",
     "adductors"
    ],
-   "restSec": 120
+   "restSec": 120,
+   "notes": "Load is the plates on the bar."
   },
   {
    "id": "bodyweight-squat",
@@ -836,6 +838,7 @@
    "barTypes": [
     "standard"
    ],
+   "loadPer": "plates",
    "pattern": "hinge",
    "requires": [
     "rack-landmine"
@@ -847,7 +850,8 @@
    "flags": [
     "spineLoading"
    ],
-   "restSec": 120
+   "restSec": 120,
+   "notes": "Load is the plates on the bar."
   },
   {
    "id": "good-morning",
@@ -1647,6 +1651,7 @@
    "barTypes": [
     "standard"
    ],
+   "loadPer": "plates",
    "pattern": "push",
    "requires": [
     "rack-landmine"
@@ -1667,6 +1672,7 @@
    "barTypes": [
     "standard"
    ],
+   "loadPer": "plates",
    "pattern": "push",
    "requires": [
     "rack-landmine",
@@ -1901,6 +1907,7 @@
    "barTypes": [
     "standard"
    ],
+   "loadPer": "plates",
    "pattern": "pull",
    "requires": [
     "rack-landmine",

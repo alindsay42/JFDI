@@ -11,7 +11,7 @@ export interface LiftSessionIn {
   status: "active" | "done";
   session: { name: string; subtitle?: string };
   notes?: string;
-  exercises: Array<{ exercise: string; name: string; loadPer?: "total" | "each"; swappedFrom?: string; removed?: unknown; sets: Set[] }>;
+  exercises: Array<{ exercise: string; name: string; loadPer?: "total" | "each" | "plates"; swappedFrom?: string; removed?: unknown; sets: Set[] }>;
 }
 
 /** One session's sets of one exercise */
@@ -23,7 +23,7 @@ export interface LiftSession {
   sets: Set[];
   /** Sets not done */
   skipped: number;
-  loadPer: "total" | "each";
+  loadPer: "total" | "each" | "plates";
   /** The exercise it stood in for, when swapped */
   swappedFrom: string | null;
   notes: string;

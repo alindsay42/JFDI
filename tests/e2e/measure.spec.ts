@@ -65,6 +65,7 @@ test("a Reps exercise already done and in a programme can start taking a weight,
   await page.getByRole("button", { name: "Start workout" }).click();
   await expect(press.getByLabel("Set 1 weight")).toBeVisible();
   await expect(press.getByRole("button", { name: /Set 1: use last time, 8 reps/ })).toBeVisible();
+  // Every set reached 8 with no weight, so the target rose to 10
   await press.getByLabel("Set 1 weight").fill("12.5");
   await press.getByRole("button", { name: "Set 1 done" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
@@ -76,7 +77,7 @@ test("a Reps exercise already done and in a programme can start taking a weight,
   await page.getByRole("gridcell", { name: /Friday, 1 January 2027/ }).click();
   await expect(page.locator(".log-lines li", { hasText: "Junior press" })).toContainText("8, 8, 8");
   await page.getByRole("gridcell", { name: /Monday, 4 January 2027/ }).click();
-  await expect(page.locator(".log-lines li", { hasText: "Junior press" })).toContainText("12.5kg × 8");
+  await expect(page.locator(".log-lines li", { hasText: "Junior press" })).toContainText("12.5kg × 10");
 });
 
 test("an exercise that already takes a weight stays as it is once used", async ({ page }) => {

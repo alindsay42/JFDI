@@ -36,3 +36,19 @@ export const weightedKitRules: RuleTable<{ weights: string; twoAtOnce: string; t
     { case: "Two at once, and below the lightest pair", given: { weights: "8×1, 12×2, 16×2, 24×1", twoAtOnce: "Yes", target: 8, going: "down" }, expected: 12 },
   ],
 };
+
+export const platesOnlyRules: RuleTable<{ plates: string; target: number; going: string }, number> = {
+  title: "Only the plates count: landmines",
+  summary:
+    "For a landmine, the weight is the plates on the bar, not the bar. One end is loaded, so any of the gym's plates " +
+    "can go on, single plates rather than pairs. Targets round as for a barbell, and the empty bar is 0kg.",
+  columns: { given: { plates: "Plates (kg × how many)", target: "Target (kg)", going: "Going" }, expected: "Loaded (kg)" },
+  show: (kg) => `${kg}kg`,
+  rows: [
+    { case: "Single plates, not pairs", given: { plates: "20×8, 15×4, 10×4, 5×10, 2.5×8, 1.25×8", target: 12.5, going: "up" }, expected: 12.5 },
+    { case: "The smallest step is one small plate", given: { plates: "20×8, 15×4, 10×4, 5×10, 2.5×8, 1.25×8", target: 1, going: "up" }, expected: 1.25 },
+    { case: "An odd plate can go on", given: { plates: "10×1, 2.5×1", target: 12, going: "nearest" }, expected: 12.5 },
+    { case: "The empty bar is nothing", given: { plates: "5×2", target: 0, going: "nearest" }, expected: 0 },
+    { case: "More than the plates can make is the most it can", given: { plates: "5×2", target: 20, going: "up" }, expected: 10 },
+  ],
+};

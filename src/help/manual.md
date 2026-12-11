@@ -55,6 +55,10 @@ Under each weighted exercise is a line saying what happens next time, such as "+
 - **Jump:** how much it goes up, from 0.5kg to 10kg.
 - **After a number of misses, drop a percentage:** what happens when it stalls. Untick it to never drop.
 
+A session's weight is the one most of its sets were done at. A single heavier set is a try: it doesn't move the weight up, and falling short on it isn't a miss.
+
+Bodyweight and timed exercises (pull-ups, ring rows, planks) have no weight to add, so their target rises instead. Once every set reaches the top of the target, next time it goes up to the fewest done in a set, and by at least a step: 1 rep when the target is under 6 reps, otherwise 2 reps, or 5 seconds. So someone who did 16, 20 and 20 ring rows on a target of 8 is asked for 16 next time. A set short keeps the target where it is.
+
 When you're done with a workout, tap **Done** to go back to the plan.
 
 ### Weights
@@ -124,11 +128,11 @@ Changes save as you go.
 
 **Kit the programmes need:** if a programme someone trains with here has an exercise needing kit this gym hasn't got, such as a GHD sit-up with no GHD, it says so, naming the exercises. They stay in the plan; swap them on the day or change the programme. The programme builder says the same about home. Any plates or dumbbells will do for this.
 
-**How targets round:** a target going up rounds up to the next weight the gym can make, a drop (after a stall, or a deload) rounds down, and anything else goes to the nearest. Below the empty bar is the bar. So with no 1.25kg plates, a barbell goes up in 5kg steps.
+**How targets round:** a target going up rounds up to the next weight the gym can make, a drop (after a stall, or a deload) rounds down, and anything else goes to the nearest. Below the empty bar is the bar. So with no 1.25kg plates, a barbell goes up in 5kg steps. A landmine counts only the plates on the bar, not the bar, so its weight starts at 0kg with the empty bar, and rounds to any plates you have, single plates rather than pairs.
 
 ## Today
 
-Today shows what's next, with the targets for each exercise. A tag beside a target says why it is what it is: **up** (the weight's gone up), **down 10%** (after stalling), **held** (last time was hard, sets were skipped, or the check-in held it), **build reps** (more reps before more weight) or **new block**.
+Today shows what's next, with the targets for each exercise. A tag beside a target says why it is what it is: **up** (the weight's gone up), **down 10%** (after stalling), **held** (last time was hard, sets were skipped, or the check-in held it), **build reps** (more reps before more weight), **target up** (more reps or a longer hold, with no weight to add) or **new block**.
 
 - **Training at:** with more than one gym, pick where you're training. Targets round to that gym's kit, and the app remembers your pick until you change it.
 

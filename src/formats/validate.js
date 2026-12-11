@@ -144,7 +144,8 @@ export function validateProgramme(p) {
         const field = MEASURE_FIELD[ex.measure];
         if (b.type !== "finisher" && !slot[field]) errors.push(`${where}: "${ex.id}" is measured by ${ex.measure}, so it needs ${field}`);
         for (const f of Object.values(MEASURE_FIELD)) if (f !== field && slot[f]) errors.push(`${where}: ${f} doesn't apply to a ${ex.measure} exercise`);
-        if (ex.bar && typeof slot.start?.kg === "number") {
+        // A landmine counts only the plates, so it can start below the bar
+        if (ex.bar && ex.loadPer !== "plates" && typeof slot.start?.kg === "number") {
           const bar = equipment.get(ex.bar);
           if (bar && slot.start.kg < bar.kg) errors.push(`${where}: start ${slot.start.kg}kg is lighter than the ${bar.name} (${bar.kg}kg)`);
         }

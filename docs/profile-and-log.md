@@ -80,7 +80,7 @@ A log has three lists: `sessions`, `days` and `bodyweight`.
 | --- | --- |
 | `exercise`, `name` | Library id, plus the name at the time, so history still reads correctly if the library renames something |
 | `slot` | Where it sits in `prescribed`, as `item.slot` counted from 0, such as `1.1` for the rows in the bench superset. `null` for an exercise added during the session |
-| `loadPer` | `each` when kg is per hand |
+| `loadPer` | `each` when kg is per hand; `plates` when it's only the plates on the bar (a landmine) |
 | `added` | `true` if added during the session (LG-4) |
 | `removed` | `{ reason }` if removed during the session. Sets already done stay; the rest are dropped. Removal never affects progression |
 | `swappedFrom` | The prescribed exercise it replaced, such as `band-pull-up` swapped for `chest-supported-db-row`. A swap made in the app keeps the prescribed entry too, removed with the reason "Swapped for …" and no sets, so the swap can be undone and the record is complete |
