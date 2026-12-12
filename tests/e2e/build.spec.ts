@@ -393,3 +393,220 @@ test("the shoulder exercises, prone Y raise and push-up plus, can be chosen for 
   await expect(chosen).toHaveCount(2);
   await expect(chosen).toHaveText([/Prone Y raise/, /Push-up plus/]);
 });
+
+// From the whole-app test of building a programme (chunk 7)
+
+async function startAs(page: Page, name: string) {
+  await page.goto("./");
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("radio", { name: "Teal" }).check();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".you-bar")).toContainText(name);
+}
+
+async function createProgramme(page: Page, name: string) {
+  await page.getByRole("link", { name: "Programme", exact: true }).click();
+  await page.getByLabel("Name").fill(name);
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Not saved yet.")).toBeVisible();
+}
+
+/** Opens a workout from the plan (in one week's section if given), names it, gives it these exercises, and goes back. */
+async function fillWorkout(page: Page, link: RegExp, name: string, exercises: string[], week?: string) {
+  const scope = week ? page.getByRole("region", { name: week }) : page.locator("main");
+  await scope.getByRole("link", { name: link }).click();
+  await page.getByLabel("Workout name").fill(name);
+  const all = page.getByRole("listbox", { name: "All exercises" });
+  for (const exercise of exercises) {
+    await page.getByLabel("Search exercises").fill(exercise);
+    await all.getByRole("option", { name: exercise, exact: true }).click();
+    await page.getByRole("button", { name: "Add highlighted" }).click();
+  }
+  await page.getByRole("link", { name: "Done" }).first().click();
+  await expect(page.getByRole("heading", { name: "Plan" })).toBeVisible();
+}
+
+async function saveAndUse(page: Page, startOn?: string) {
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  if (startOn) await page.getByLabel("Start on").fill(startOn);
+  await page.getByRole("button", { name: "Use this programme" }).click();
+  await expect(page.getByRole("heading", { name: /is on this programme/ })).toBeVisible();
+}
+
+async function onDay(page: Page, date: string) {
+  await page.clock.setSystemTime(new Date(`${date}T10:00:00`));
+  await page.goto("./#/today");
+  await page.reload();
+}
+
+async function doTodaysWorkout(page: Page) {
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await page.getByRole("button", { name: /Set 1 done/ }).first().click();
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+}
+
+test("ad hoc every 2 weeks with rest days: Today waits out the rest days and runs A, B, C, D, then A again", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-04T10:00:00") }); // a Monday
+  await startAs(page, "Sam");
+  await createProgramme(page, "Two-week cycle");
+  await fillWorkout(page, /Day 1/, "A", ["Back squat"]);
+  await page.getByRole("button", { name: "+ Add day" }).click();
+  await fillWorkout(page, /Day 2/, "B", ["Deadlift"]);
+  await page.getByLabel("Rest days between workouts").selectOption({ label: "At least 2" });
+  await page.getByRole("radio", { name: "2 weeks", exact: true }).check();
+  // Week 2 starts as a copy of week 1, to change
+  await expect(page.getByRole("region", { name: "Week 2" })).toContainText("A");
+  await fillWorkout(page, /^Day 1/, "C", ["Bench press"], "Week 2");
+  await fillWorkout(page, /^Day 2/, "D", ["Pull-up"], "Week 2");
+  await expect(page.getByRole("region", { name: "Week 1" })).not.toContainText("Bench press");
+  await saveAndUse(page);
+
+  const expected: [string, string][] = [
+    ["2027-01-04", "A"],
+    ["2027-01-07", "B"],
+    ["2027-01-10", "C"],
+    ["2027-01-13", "D"],
+    ["2027-01-16", "A"],
+  ];
+  for (const [date, workout] of expected) {
+    await onDay(page, date);
+    await expect(page.getByRole("heading", { name: workout, exact: true })).toBeVisible();
+    await doTodaysWorkout(page);
+    // The next day is a rest day, with the count down to the next workout
+    const dayAfter = new Date(`${date}T10:00:00`);
+    dayAfter.setDate(dayAfter.getDate() + 1);
+    await onDay(page, dayAfter.toISOString().slice(0, 10));
+    await expect(page.locator("main")).toContainText("2 more rest days before");
+    await expect(page.getByRole("button", { name: "Train today anyway" })).toBeVisible();
+  }
+});
+
+test("set days every 3 weeks: a missed workout stays missed, walk and rest days show, and week 1 comes round again", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-06T10:00:00") }); // a Wednesday
+  await startAs(page, "Sam");
+  await createProgramme(page, "Three-week cycle");
+  await page.getByRole("radio", { name: "Set days" }).check();
+  await page.getByRole("combobox", { name: "Thu is" }).selectOption("workout");
+  await page.getByRole("combobox", { name: "Sat is" }).selectOption({ label: "Walk" });
+  await page.getByRole("combobox", { name: "Sun is" }).selectOption({ label: "Rest" });
+  await page.getByRole("radio", { name: "3 weeks", exact: true }).check();
+  const workouts: [string, string, string, string, string][] = [
+    ["Week 1", "A", "Back squat", "B", "Deadlift"],
+    ["Week 2", "C", "Bench press", "D", "Pull-up"],
+    ["Week 3", "E", "Front squat", "F", "Overhead press"],
+  ];
+  for (const [week, mon, monEx, thu, thuEx] of workouts) {
+    await fillWorkout(page, /^Mon/, mon, [monEx], week);
+    await fillWorkout(page, /^Thu/, thu, [thuEx], week);
+  }
+  await saveAndUse(page);
+
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.getByText("Nothing planned today")).toBeVisible();
+  await onDay(page, "2027-01-07");
+  await expect(page.getByRole("heading", { name: "B", exact: true })).toBeVisible();
+  await doTodaysWorkout(page);
+  await onDay(page, "2027-01-09");
+  await expect(page.getByRole("heading", { name: "Walk", exact: true })).toBeVisible();
+  await onDay(page, "2027-01-10");
+  await expect(page.getByRole("heading", { name: "Rest day", exact: true })).toBeVisible();
+  await onDay(page, "2027-01-11");
+  await expect(page.getByRole("heading", { name: "C", exact: true })).toBeVisible();
+  // Thursday 14th's D is missed: the calendar moves on to week 3
+  await onDay(page, "2027-01-18");
+  await expect(page.getByRole("heading", { name: "E", exact: true })).toBeVisible();
+  await onDay(page, "2027-01-25");
+  await expect(page.getByRole("heading", { name: "A", exact: true })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Week 1");
+});
+
+test("make a copy to change by itself, and move a start date later without losing history", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-04T10:00:00") }); // a Monday
+  await startAs(page, "Sam");
+  await createProgramme(page, "Base");
+  await fillWorkout(page, /Day 1/, "A", ["Back squat"]);
+  await page.getByRole("button", { name: "+ Add day" }).click();
+  await fillWorkout(page, /Day 2/, "B", ["Deadlift"]);
+  await saveAndUse(page);
+  await page.getByRole("link", { name: "Today" }).click();
+  await doTodaysWorkout(page);
+
+  // The copy changes by itself, and nobody moves onto it
+  await expect(page.getByRole("heading", { name: "B", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Base", exact: true }).click();
+  await page.getByRole("button", { name: "Make a copy" }).click();
+  await expect(page.getByRole("heading", { name: /Use this programme for Sam/ })).toBeVisible();
+  await page.getByLabel("Programme name").fill("Base, lighter");
+  await page.getByRole("button", { name: "Remove day 2" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await page.getByRole("link", { name: "Programmes", exact: true }).click();
+  await expect(page.locator(".programme-row", { hasText: "Base, lighter" })).toContainText("1 workout a week");
+  await expect(page.locator(".programme-row", { hasText: "Base, lighter" })).not.toContainText("Sam");
+  await expect(page.locator(".programme-row").filter({ hasNotText: "lighter" })).toContainText("2 workouts a week · Sam");
+
+  // Start date moved a week later: Monday's workout stays in the log, and Today says when it starts
+  await page.getByRole("link", { name: "Base Ad hoc · 2 workouts a week · Sam" }).click();
+  await page.getByLabel("Started on").fill("2027-01-11");
+  await page.getByRole("button", { name: "Change start date" }).click();
+  await expect(page.getByRole("button", { name: "Change start date" })).toBeHidden();
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.locator("main")).toContainText("Starts Monday, 11 January 2027");
+  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("gridcell", { name: /Monday, 4 January 2027/ }).click();
+  await expect(page.locator(".day-log")).toContainText("Back squat");
+  await onDay(page, "2027-01-11");
+  await expect(page.getByRole("heading", { name: "B", exact: true })).toBeVisible();
+});
+
+test("choosing exercises: add everything shown, filters, take out, a reps range, and leaving a giant set", async ({ page }) => {
+  await startAs(page, "Sam");
+  await createProgramme(page, "Chooser");
+  await page.getByRole("link", { name: /Day 1/ }).click();
+  const all = page.getByRole("listbox", { name: "All exercises" });
+  const chosen = page.getByRole("listbox", { name: "In this workout" });
+
+  await page.getByLabel("Kit").selectOption({ label: "Dumbbells" });
+  await page.getByLabel("Movement").selectOption({ label: "Isolation" });
+  const shown = await all.getByRole("option").count();
+  expect(shown).toBeGreaterThan(3);
+  await page.getByRole("button", { name: "Add everything shown" }).click();
+  await expect(chosen.getByRole("option")).toHaveCount(shown);
+  await expect(all.getByRole("option")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove all" }).click();
+  await expect(chosen.getByRole("option")).toHaveCount(0);
+
+  await page.getByLabel("Kit").selectOption({ label: "Any kit" });
+  await page.getByLabel("Movement").selectOption({ label: "All movements" });
+  await page.getByLabel("Search exercises").fill("zzz");
+  await expect(page.getByText("Nothing matches")).toBeVisible();
+  await page.getByLabel("Search exercises").fill("");
+  for (const exercise of ["Back squat", "Barbell row", "Plank", "Dip"]) {
+    await all.getByRole("option", { name: exercise, exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Add highlighted" }).click();
+  await chosen.getByRole("option", { name: "Dip", exact: true }).click();
+  await page.getByRole("button", { name: "Remove highlighted" }).click();
+  await expect(chosen.getByRole("option")).toHaveCount(3);
+
+  // A range, typed with spaces or a dash from another keyboard, is tidied
+  const reps = page.getByLabel("Back squat reps", { exact: true });
+  await reps.fill("8 – 12");
+  await reps.blur();
+  await expect(reps).toHaveValue("8-12");
+
+  await page.getByRole("button", { name: "Pair exercises" }).click();
+  for (const exercise of ["Back squat", "Barbell row", "Plank"]) await page.getByRole("checkbox", { name: exercise }).click();
+  await expect(page.getByText("3 chosen: a giant set.")).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).last().click();
+  await expect(page.locator(".group-giant")).toHaveCount(1);
+  // Taking one out of the workout leaves a superset of the other two
+  await chosen.getByRole("option", { name: "Barbell row", exact: true }).click();
+  await page.getByRole("button", { name: "Remove highlighted" }).click();
+  await expect(page.locator(".group-giant")).toHaveCount(0);
+  await expect(page.locator(".group-superset")).toContainText("Back squat");
+  await expect(page.locator(".group-superset")).toContainText("Plank");
+  await expect(reps).toHaveValue("8-12");
+});
