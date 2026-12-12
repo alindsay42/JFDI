@@ -18,10 +18,10 @@ async function start(page: Page, { withBlock1 = false } = {}) {
     await expect(page.getByRole("status")).toContainText("Restored");
     await page.getByRole("link", { name: "Back" }).click();
   }
-  await page.getByLabel("Name").fill("Diane");
+  await page.getByLabel("Name").fill("Robin");
   await page.getByRole("radio", { name: "Purple" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
   await page.getByRole("link", { name: "Programme", exact: true }).click();
 }
 
@@ -29,7 +29,7 @@ const rowNames = (page: Page) => page.locator(".workout-items .ex-name").allInne
 
 test("build a new programme from scratch, pair exercises, save it and set someone up on it", async ({ page }) => {
   await start(page);
-  await page.getByLabel("Name").fill("Andrew's strength");
+  await page.getByLabel("Name").fill("Alex's strength");
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Not saved yet.")).toBeVisible();
   await page.getByRole("link", { name: /Day 1/ }).click();
@@ -65,12 +65,12 @@ test("build a new programme from scratch, pair exercises, save it and set someon
   await expect(page.getByRole("link", { name: /Day 1/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Use this programme" }).click();
-  await expect(page.getByRole("heading", { name: "Diane is on this programme" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Robin is on this programme" })).toBeVisible();
   await page.getByRole("link", { name: "Today" }).click();
-  await expect(page.getByRole("link", { name: "Andrew's strength" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Alex's strength" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Day 1", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Programme", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Diane's programme" }).or(page.locator(".card", { hasText: "Diane's programme" }))).toContainText("Andrew's strength");
+  await expect(page.getByRole("region", { name: "Robin's programme" }).or(page.locator(".card", { hasText: "Robin's programme" }))).toContainText("Alex's strength");
 });
 
 test("no programmes come with the app", async ({ page }) => {

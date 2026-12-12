@@ -1,7 +1,7 @@
 {
  "format": "jfdi-backup",
  "formatVersion": 2,
- "exportedAt": "2026-12-06T09:00:00.000Z",
+ "exportedAt": "2026-12-06T10:00:00.000Z",
  "app": {
   "version": "restore-test"
  },
@@ -9,9 +9,9 @@
   {
    "format": "jfdi-profile",
    "formatVersion": 1,
-   "id": "andrew",
-   "name": "Andrew",
-   "colour": "#dc2626",
+   "id": "robin",
+   "name": "Robin",
+   "colour": "#7c3aed",
    "createdAt": "2026-11-30T09:00:00.000Z",
    "updatedAt": "2026-11-30T09:00:00.000Z",
    "programmes": {
@@ -116,13 +116,13 @@
   {
    "format": "jfdi-log",
    "formatVersion": 2,
-   "profile": "andrew",
+   "profile": "robin",
    "sessions": [
     {
-     "id": "s2",
-     "date": "2026-12-03",
-     "startedAt": "2026-12-03T18:00:00.000Z",
-     "finishedAt": "2026-12-03T18:40:00.000Z",
+     "id": "d1",
+     "date": "2026-12-02",
+     "startedAt": "2026-12-02T18:00:00.000Z",
+     "finishedAt": "2026-12-02T18:40:00.000Z",
      "status": "done",
      "session": {
       "id": "test",
@@ -136,81 +136,36 @@
        "sets": [
         {
          "done": true,
-         "kg": 45,
+         "kg": 20,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 45,
+         "kg": 20,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 45,
+         "kg": 20,
          "reps": 5
         }
        ]
       }
      ],
-     "notes": "S2, file 2's different version"
-    },
-    {
-     "id": "s3",
-     "date": "2026-12-05",
-     "startedAt": "2026-12-05T18:00:00.000Z",
-     "finishedAt": "2026-12-05T18:40:00.000Z",
-     "status": "done",
-     "session": {
-      "id": "test",
-      "name": "Test session"
-     },
-     "readiness": "green",
-     "exercises": [
-      {
-       "exercise": "bench-press",
-       "name": "Bench press",
-       "sets": [
-        {
-         "done": true,
-         "kg": 42.5,
-         "reps": 5
-        },
-        {
-         "done": true,
-         "kg": 42.5,
-         "reps": 5
-        },
-        {
-         "done": true,
-         "kg": 42.5,
-         "reps": 5
-        }
-       ]
-      }
-     ],
-     "notes": "S3, from file 2"
+     "notes": "D1, Robin's, from file 3"
     }
    ],
    "days": [
     {
-     "date": "2026-12-01",
-     "readiness": "red",
-     "notes": "Red, file 2's different version"
-    },
-    {
-     "date": "2026-12-05",
-     "readiness": "amber",
-     "notes": "Amber, from file 2"
+     "date": "2026-12-02",
+     "readiness": "green",
+     "notes": "Green, Robin's, from file 3"
     }
    ],
    "bodyweight": [
     {
-     "date": "2026-12-01",
-     "kg": 85
-    },
-    {
-     "date": "2026-12-05",
-     "kg": 89
+     "date": "2026-12-02",
+     "kg": 60
     }
    ]
   }

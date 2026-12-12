@@ -1,4 +1,4 @@
-// The dashboard's Compare view: two people side by side (Andrew and Diane, say), or this period against another
+// The dashboard's Compare view: two people side by side (Alex and Robin, say), or this period against another
 // (the one before, the same dates a year before, or any block trained in), on the same charts and the same scales.
 import { useLiveQuery } from "dexie-react-hooks";
 import { useMemo, useState } from "react";

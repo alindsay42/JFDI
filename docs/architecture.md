@@ -2,7 +2,7 @@
 
 Status: **agreed** on 7 November 2026. Step 1 is built.
 
-This proposes the technology, the shape of the code, how it's tested, and the order Train mode is built in. Train mode needs to be ready for Diane to start on Friday 1 January 2027.
+This proposes the technology, the shape of the code, how it's tested, and the order Train mode is built in. Train mode needs to be ready for Robin to start on Friday 1 January 2027.
 
 ## The short version
 
@@ -36,7 +36,7 @@ tests/
   e2e/          whole-app tests (Playwright)
 ```
 
-The rule that keeps this testable: **screens never contain training decisions.** A screen asks the engine "what's today's session for Diane?" and shows the answer. All the judgement lives in `engine/`, where it's quick to test exhaustively.
+The rule that keeps this testable: **screens never contain training decisions.** A screen asks the engine "what's today's session for Robin?" and shows the answer. All the judgement lives in `engine/`, where it's quick to test exhaustively.
 
 ## Storage
 
@@ -51,13 +51,13 @@ The rule that keeps this testable: **screens never contain training decisions.**
 | Layer | Tool | What it covers | When it runs |
 | --- | --- | --- | --- |
 | Data formats | The existing `npm test` checks | Schemas, examples, broken files, Rebuild Log import | Every pull request |
-| Training logic | Vitest | Every progression rule, readiness rule and scheduling case, written as tables of "given this history, expect this". Cases are taken from Rebuild Log's real behaviour and Diane's Block 1 | Every pull request |
+| Training logic | Vitest | Every progression rule, readiness rule and scheduling case, written as tables of "given this history, expect this". Cases are taken from Rebuild Log's real behaviour and Robin's Block 1 | Every pull request |
 | Data upgrades | Vitest | Each older format version upgrades to the current one without loss | Every pull request |
 | Whole app | Playwright | Real flows in a real browser at tablet and phone sizes, light and dark: pick a profile, check in, run a session with supersets and a giant set, finish, see it in the calendar, back up, restore | Every pull request |
 | Offline | Playwright | The app opens and saves a session with the network switched off | Every pull request |
-| On the tablet | You and Diane | A test version on its own web address before each release | Before merging anything that changes a screen |
+| On the tablet | The household | A test version on its own web address before each release | Before merging anything that changes a screen |
 
-Test data comes from the formats already written: Block 1, Diane's profile, the made-up first week, and the 8-week Rebuild Log sample.
+Test data comes from the formats already written: Block 1, Robin's profile, the made-up first week, and the 8-week Rebuild Log sample.
 
 A pull request can't be merged unless every check passes. That means turning on branch protection for `main` in the repository settings, which I'll walk you through.
 
@@ -76,11 +76,11 @@ Each step is one pull request you can try before the next starts.
 | Step | What you get | How you'd check it |
 | --- | --- | --- |
 | 1. Skeleton | The app installs and opens offline, with a profile switcher and an empty Today screen. Tests and publishing run automatically | Install it on the tablet, open it with Wi-Fi off |
-| 2. Data | Load Block 1, Diane's profile, the library and equipment. Backup, restore, and import from Rebuild Log | Import your Rebuild Log backup and see your sessions listed |
+| 2. Data | Load Block 1, Robin's profile, the library and equipment. Backup, restore, and import from Rebuild Log | Import your Rebuild Log backup and see your sessions listed |
 | 3. Engine | Progression, readiness, schedule and prescription logic, with full tests. No new screens | Read the test tables: each one is a rule in plain terms |
 | 4. Today and session | The daily check, today's session with tiers, supersets and giant sets, set logging, rest timer, add and remove exercises, finishing | Run a full Block 1 session in the garage |
 | 5. Calendar and progress | Calendar with day logs and editing, lift charts with goals, bodyweight | Look back over the imported Rebuild Log history |
-| 6. Trial | Diane runs a few practice sessions on the test version. Fixes from that | Diane's verdict |
+| 6. Trial | Robin runs a few practice sessions on the test version. Fixes from that | Robin's verdict |
 
 Build mode comes after step 6. Until then, programmes are written as files (with my help) and loaded in.
 
@@ -93,4 +93,4 @@ Settled on 7 Nov:
 
 3. **Test strictness:** both, for now. Every training rule has a test table, and every line and branch of `engine/` must be covered. Screens aren't held to a coverage figure.
 4. **Protecting `main`:** every change goes through a pull request, and every check must pass before it can merge. The rule applies to everyone.
-5. **Review and merging:** Andrew doesn't review code. Claude merges a pull request once every check passes. When a change is something people will see, Claude first asks Andrew to try its test version on the tablet, and merges once he says it's fine. So the automatic checks carry the weight, and the rule tables are also written out as a readable page (`docs/rules.md`, generated from the tests), so the rules can be checked without reading code.
+5. **Review and merging:** The owner doesn't review code. Claude merges a pull request once every check passes. When a change is something people will see, Claude first asks the owner to try its test version on the tablet, and merges once they say it's fine. So the automatic checks carry the weight, and the rule tables are also written out as a readable page (`docs/rules.md`, generated from the tests), so the rules can be checked without reading code.

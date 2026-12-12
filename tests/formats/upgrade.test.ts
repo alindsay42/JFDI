@@ -10,7 +10,7 @@ import { equipment, library } from "../../src/store/household.ts";
 
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const v1 = json("tests/fixtures/strength-block-1-v1.json");
-const v1log = json("tests/fixtures/diane-week-1-v1.json");
+const v1log = json("tests/fixtures/robin-week-1-v1.json");
 const current = json("examples/programmes/strength-block-1.json");
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -69,10 +69,10 @@ describe("programme format 1 to 2", () => {
 });
 
 describe("log format 1 to 2", () => {
-  it("gives Diane's example week exactly as it is now, apart from the programme date", () => {
+  it("gives Robin's example week exactly as it is now, apart from the programme date", () => {
     const up = upgradeLog(v1log);
     for (const s of up.sessions) if (s.programme) s.programme.updatedAt = current.updatedAt;
-    expect(up).toEqual(json("examples/logs/diane-week-1.json"));
+    expect(up).toEqual(json("examples/logs/robin-week-1.json"));
     expect(validateLog(up, { profiles: null, programmes: new Map([[current.id, current]]), library })).toEqual([]);
   });
 
@@ -85,7 +85,7 @@ describe("log format 1 to 2", () => {
   it("leaves sessions without a prescription, current logs and other things alone", () => {
     const imported = { id: "x", prescribed: null, exercises: [] };
     expect(upgradeSession(imported)).toBe(imported);
-    const log = json("examples/logs/diane-week-1.json");
+    const log = json("examples/logs/robin-week-1.json");
     expect(upgradeLog(log)).toBe(log);
     expect(upgradeLog(undefined)).toBeUndefined();
     const added = { ...v1log.sessions[0], exercises: [{ ...v1log.sessions[0].exercises[0], slot: null, added: true }] };
@@ -96,7 +96,7 @@ describe("log format 1 to 2", () => {
 describe("backups from earlier versions", () => {
   const v1backup = {
     format: "jfdi-backup", formatVersion: 1, exportedAt: "2026-11-07T10:00:00Z", app: { version: "0.2.0" },
-    profiles: [{ ...json("examples/profiles/diane.json"), programmes: { active: { ...json("examples/profiles/diane.json").programmes.active, programmeUpdatedAt: v1.updatedAt }, history: [] } }],
+    profiles: [{ ...json("examples/profiles/robin.json"), programmes: { active: { ...json("examples/profiles/robin.json").programmes.active, programmeUpdatedAt: v1.updatedAt }, history: [] } }],
     programmes: [v1],
     logs: [v1log],
   };
@@ -122,7 +122,7 @@ describe("the database on a device that ran an earlier version", () => {
     old.version(1).stores({ profiles: "id, name", settings: "key" });
     old.version(2).stores({ programmes: "id", sessions: "[profile+id], profile, date", days: "[profile+date], profile", weighIns: "[profile+date], profile" });
     await old.table("programmes").put(v1);
-    await old.table("sessions").bulkPut(v1log.sessions.map((s: Any) => ({ ...s, profile: "diane" })));
+    await old.table("sessions").bulkPut(v1log.sessions.map((s: Any) => ({ ...s, profile: "robin" })));
     old.close();
 
     const db = new JfdiDatabase(name);

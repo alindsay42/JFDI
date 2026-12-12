@@ -22,15 +22,15 @@ const block1 = () => structuredClone(asProgramme(BLOCK1));
 
 describe("saving a programme", () => {
   it("moves the people running it onto the new version, dropping starting loads for removed exercises", async () => {
-    await addProfile(db, "Diane", "#7c3aed");
-    await assignProgramme(db, "diane", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: defaultStartingLoads(BLOCK1), unavailableEquipment: [] });
+    await addProfile(db, "Robin", "#7c3aed");
+    await assignProgramme(db, "robin", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: defaultStartingLoads(BLOCK1), unavailableEquipment: [] });
     const edited = removeExercises(block1(), "session-b", ["goblet-squat"]);
     await putDraft(db, { programme: edited, basedOn: edited.updatedAt });
     const saved = await saveProgramme(db, edited, new Date("2026-11-08T10:00:00Z"));
     expect(saved.updatedAt).toBe("2026-11-08T10:00:00.000Z");
-    const diane = await db.profiles.get("diane");
-    expect(diane?.programmes.active?.programmeUpdatedAt).toBe(saved.updatedAt);
-    expect(diane?.programmes.active?.startingLoads).not.toHaveProperty("goblet-squat");
+    const robin = await db.profiles.get("robin");
+    expect(robin?.programmes.active?.programmeUpdatedAt).toBe(saved.updatedAt);
+    expect(robin?.programmes.active?.startingLoads).not.toHaveProperty("goblet-squat");
     expect(await getDraft(db, "strength-block-1")).toBeUndefined();
     // Changed here, so it's never retired
     await syncBundledProgrammes(db);
@@ -44,9 +44,9 @@ describe("saving a programme", () => {
   });
 
   it("saves a new programme", async () => {
-    const p = addExercises(newProgramme("Andrew", ["strength-block-1"]), "day-1", ["deadlift"], library, equipment);
+    const p = addExercises(newProgramme("Alex", ["strength-block-1"]), "day-1", ["deadlift"], library, equipment);
     await saveProgramme(db, p);
-    expect((await db.programmes.get("andrew"))?.workouts).toHaveLength(1);
+    expect((await db.programmes.get("alex"))?.workouts).toHaveLength(1);
   });
 });
 
@@ -64,9 +64,9 @@ describe("drafts", () => {
 
 describe("deleting a programme", () => {
   it("is refused while someone runs it", async () => {
-    await addProfile(db, "Diane", "#7c3aed");
-    await assignProgramme(db, "diane", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] });
-    await expect(deleteProgramme(db, "strength-block-1")).rejects.toThrow("Diane is running it");
+    await addProfile(db, "Robin", "#7c3aed");
+    await assignProgramme(db, "robin", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] });
+    await expect(deleteProgramme(db, "strength-block-1")).rejects.toThrow("Robin is running it");
   });
 
   it("removes it and its draft otherwise", async () => {
@@ -86,8 +86,8 @@ describe("programmes that no longer come with the app", () => {
   });
 
   it("stay while someone runs them", async () => {
-    await addProfile(db, "Diane", "#7c3aed");
-    await assignProgramme(db, "diane", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] });
+    await addProfile(db, "Robin", "#7c3aed");
+    await assignProgramme(db, "robin", { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] });
     await syncBundledProgrammes(db);
     expect(await db.programmes.count()).toBe(1);
   });
@@ -95,16 +95,16 @@ describe("programmes that no longer come with the app", () => {
 
 describe("stopping a programme", () => {
   it("files one that had started under history, and forgets one that hadn't", async () => {
-    await addProfile(db, "Andrew", "#2563eb");
+    await addProfile(db, "Alex", "#2563eb");
     const a = { programme: "strength-block-1", startDate: "2026-11-01", startingLoads: {}, unavailableEquipment: [] };
-    await assignProgramme(db, "andrew", a, new Date("2026-11-01T10:00:00"));
-    let p = await stopProgramme(db, "andrew", new Date("2026-11-07T10:00:00"));
+    await assignProgramme(db, "alex", a, new Date("2026-11-01T10:00:00"));
+    let p = await stopProgramme(db, "alex", new Date("2026-11-07T10:00:00"));
     expect(p.programmes).toEqual({ history: [{ programme: "strength-block-1", programmeUpdatedAt: BLOCK1.updatedAt, startDate: "2026-11-01", endDate: "2026-11-07", ended: "early" }] });
-    await assignProgramme(db, "andrew", { ...a, startDate: "2027-01-01" }, new Date("2026-11-07T10:00:00"));
-    p = await stopProgramme(db, "andrew", new Date("2026-11-08T10:00:00"));
+    await assignProgramme(db, "alex", { ...a, startDate: "2027-01-01" }, new Date("2026-11-07T10:00:00"));
+    p = await stopProgramme(db, "alex", new Date("2026-11-08T10:00:00"));
     expect(p.programmes.history).toHaveLength(1);
     expect(p.programmes.active).toBeUndefined();
-    expect(await stopProgramme(db, "andrew")).toEqual(p);
+    expect(await stopProgramme(db, "alex")).toEqual(p);
     await expect(stopProgramme(db, "nobody")).rejects.toThrow('No profile "nobody"');
   });
 });

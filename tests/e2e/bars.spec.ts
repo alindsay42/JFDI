@@ -38,10 +38,10 @@ test("a bar a programme uses but the gym hasn't got is pointed out, and added in
 
 test("choosing a bar no gym has for your own exercise offers to add it", async ({ page }) => {
   await page.goto("./");
-  await page.getByLabel("Name").fill("Andy");
+  await page.getByLabel("Name").fill("Alex");
   await page.getByRole("radio", { name: "Blue" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Andy");
+  await expect(page.locator(".you-bar")).toContainText("Alex");
   await page.goto("./#/exercises");
   await page.getByRole("button", { name: "+ New exercise" }).click();
   const form = page.getByRole("form", { name: "New exercise" });

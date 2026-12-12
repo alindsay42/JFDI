@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
-/** A fresh tablet with Block 1 restored (as a programme made here) and Diane on it from today. */
-async function dianeOnBlock1(page: Page) {
+/** A fresh tablet with Block 1 restored (as a programme made here) and Robin on it from today. */
+async function robinOnBlock1(page: Page) {
   const block1 = JSON.parse(readFileSync("examples/programmes/strength-block-1.json", "utf8"));
   block1.updatedAt = "2026-11-07T17:00:00Z";
   const backup = { format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-11-07T17:00:00Z", app: { version: "test" }, profiles: [], programmes: [block1], logs: [] };
@@ -12,18 +12,18 @@ async function dianeOnBlock1(page: Page) {
   await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Restored");
   await page.getByRole("link", { name: "Back" }).click();
-  await page.getByLabel("Name").fill("Diane");
+  await page.getByLabel("Name").fill("Robin");
   await page.getByRole("radio", { name: "Purple" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("button", { name: "Use this programme" }).click();
-  await expect(page.getByRole("heading", { name: "Diane is on this programme" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Robin is on this programme" })).toBeVisible();
   await page.getByRole("link", { name: "Today" }).click();
 }
 
 test("Today shows the next workout with its targets, after the daily check", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await expect(page.getByRole("heading", { name: "Session A" })).toBeVisible();
   await expect(page.locator(".preview-row", { hasText: "Back squat" })).toContainText("30kg · 5 × 5");
   await expect(page.getByRole("button", { name: "Start workout" })).toBeDisabled();
@@ -38,7 +38,7 @@ test("Today shows the next workout with its targets, after the daily check", asy
 });
 
 test("do a workout: tick sets, change a weight, rest timer, remove and add exercises, finish", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   await expect(page.getByRole("heading", { name: "Session A" })).toBeVisible();
@@ -70,7 +70,7 @@ test("do a workout: tick sets, change a weight, rest timer, remove and add exerc
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
 
-  // Back on Today: Session B is next, after Diane's 2 rest days
+  // Back on Today: Session B is next, after Robin's 2 rest days
   await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
   await page.getByRole("button", { name: "Train today anyway" }).click();
   await expect(page.getByRole("heading", { name: "Session B" })).toBeVisible();
@@ -79,7 +79,7 @@ test("do a workout: tick sets, change a weight, rest timer, remove and add exerc
 });
 
 test("a workout with nothing ticked can be thrown away, and stays next up", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
@@ -89,7 +89,7 @@ test("a workout with nothing ticked can be thrown away, and stays next up", asyn
 });
 
 test("ending early records why", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
@@ -101,7 +101,7 @@ test("ending early records why", async ({ page }) => {
 });
 
 test("discard a workout part-way through; it stays next up", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
@@ -115,7 +115,7 @@ test("discard a workout part-way through; it stays next up", async ({ page }) =>
 
 test("set days: today's workout shows as done after, and another day's can be done today", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-04T10:00:00") }); // a Monday
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("radio", { name: "Set days" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -138,7 +138,7 @@ test("set days: today's workout shows as done after, and another day's can be do
 });
 
 test("supersets: drop a line from a round, add a round, remove and restore the whole group", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   const superset = page.getByRole("region", { name: "Superset" });
@@ -163,7 +163,7 @@ test("supersets: drop a line from a round, add a round, remove and restore the w
 
 test("48-hour check: asked the day after, a wrong tap can be changed, and it shows in the day's log", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") }); // a Friday
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("checkbox", { name: /48-hour check/ }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -214,7 +214,7 @@ test("48-hour check: asked the day after, a wrong tap can be changed, and it sho
 
 test("walks: log one from Today, and add one to an earlier day", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-02T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   const walks = page.getByRole("region", { name: "Walks" });
   await walks.getByRole("button", { name: "Log a walk" }).click();
   await walks.getByLabel("Walk minutes").fill("40");
@@ -235,7 +235,7 @@ test("walks: log one from Today, and add one to an earlier day", async ({ page }
 
 test("the check-in is kept for the day, Red included, and shows on the calendar", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Red/ }).check();
   await expect(page.getByRole("heading", { name: "No lifting today" })).toBeVisible();
   // Saved: the calendar shows it, so it's safe to close and reopen
@@ -251,7 +251,7 @@ test("the check-in is kept for the day, Red included, and shows on the calendar"
 
 test("last time: each set can copy its numbers from last time, or all of them at once", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   const squat = page.getByRole("region", { name: "Back squat" });
@@ -288,7 +288,7 @@ test("last time: each set can copy its numbers from last time, or all of them at
 
 test("deload when you choose: started from Today, lighter for 7 days, and can be ended", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("checkbox", { name: "Let me start a deload week from Today" }).check();
   await expect(page.getByLabel("Deload weight, percent of normal")).toHaveValue("60");
@@ -315,7 +315,7 @@ test("deload when you choose: started from Today, lighter for 7 days, and can be
 
 test("after a deload week, last time skips it and says so", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("checkbox", { name: "Let me start a deload week from Today" }).check();
   await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -349,7 +349,7 @@ test("after a deload week, last time skips it and says so", async ({ page }) => 
 
 test("training blocks: after a deload, the next block starts from week 2's numbers and can skip to week 3's", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   const blocks = page.locator("section", { has: page.getByRole("heading", { name: "Training blocks" }) });
   await expect(blocks.getByLabel("Weeks in a block")).toHaveValue("6");
@@ -400,7 +400,7 @@ test("training blocks: after a deload, the next block starts from week 2's numbe
 
 test("gyms: a hotel gym with its own kit, picked on Today, and targets round to what it can load", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   const squat = page.locator(".preview-row", { hasText: "Back squat" });
   await expect(squat.locator(".preview-target")).toContainText("30kg");
@@ -446,10 +446,10 @@ test("gyms: a hotel gym with its own kit, picked on Today, and targets round to 
 
 test("equipment: bars, dumbbells and other kit can be changed, and a bad value is explained", async ({ page }) => {
   await page.goto("./");
-  await page.getByLabel("Name").fill("Andrew");
+  await page.getByLabel("Name").fill("Alex");
   await page.getByRole("radio", { name: "Blue" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Andrew");
+  await expect(page.locator(".you-bar")).toContainText("Alex");
   await page.goto("./#/equipment");
   await expect(page.getByRole("link", { name: "Home gym (home)" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Remove this gym" })).toHaveCount(0);
@@ -490,53 +490,53 @@ test("equipment: bars, dumbbells and other kit can be changed, and a bad value i
 
 test("two people on one programme, each starting from their own weights", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
-  await page.getByText("Diane's starting weights").click();
-  const dianeSquat = page.getByLabel("Back squat: Diane's starting weight");
-  await expect(dianeSquat).toHaveValue("30");
-  await dianeSquat.fill("25");
-  await dianeSquat.blur();
+  await page.getByText("Robin's starting weights").click();
+  const robinSquat = page.getByLabel("Back squat: Robin's starting weight");
+  await expect(robinSquat).toHaveValue("30");
+  await robinSquat.fill("25");
+  await robinSquat.blur();
   await expect(page.getByText("1 own weight, the rest the programme's")).toBeVisible();
   // Changing the start date keeps it
   await page.getByLabel("Started on").fill("2026-12-31");
   await page.getByRole("button", { name: "Change start date" }).click();
   await page.reload();
-  await page.getByText("Diane's starting weights").click();
-  await expect(page.getByLabel("Back squat: Diane's starting weight")).toHaveValue("25");
+  await page.getByText("Robin's starting weights").click();
+  await expect(page.getByLabel("Back squat: Robin's starting weight")).toHaveValue("25");
 
-  // Andrew joins the same programme, starting heavier
+  // Alex joins the same programme, starting heavier
   await page.goto("./#/who");
   await page.getByRole("button", { name: "Add person" }).click();
-  await page.getByLabel("Name").fill("Andrew");
+  await page.getByLabel("Name").fill("Alex");
   await page.getByRole("radio", { name: "Blue" }).check();
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.locator(".you-bar")).toContainText("Andrew");
+  await expect(page.locator(".you-bar")).toContainText("Alex");
   await page.goto("./#/programme/strength-block-1");
-  await page.getByText("Andrew's starting weights").click();
-  await page.getByLabel("Back squat: Andrew's starting weight").fill("60");
-  await page.getByLabel("Back squat: Andrew's starting weight").blur();
+  await page.getByText("Alex's starting weights").click();
+  await page.getByLabel("Back squat: Alex's starting weight").fill("60");
+  await page.getByLabel("Back squat: Alex's starting weight").blur();
   await page.getByRole("button", { name: "Use this programme" }).click();
-  await expect(page.getByRole("heading", { name: "Andrew is on this programme" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Alex is on this programme" })).toBeVisible();
 
   const squat = page.locator(".preview-row", { hasText: "Back squat" }).locator(".preview-target");
   await page.getByRole("link", { name: "Today" }).click();
   await page.getByRole("radio", { name: /Green/ }).check();
   await expect(squat).toContainText("60kg");
-  await page.getByRole("button", { name: "Andrew. Change person" }).click();
-  await page.getByRole("button", { name: "Diane" }).click();
+  await page.getByRole("button", { name: "Alex. Change person" }).click();
+  await page.getByRole("button", { name: "Robin" }).click();
   await page.getByRole("radio", { name: /Green/ }).check();
   await expect(squat).toContainText("25kg");
 
   // Back to the programme's own weight
   await page.goto("./#/programme/strength-block-1");
-  await page.getByText("Diane's starting weights").click();
+  await page.getByText("Robin's starting weights").click();
   await page.getByRole("button", { name: "Use 30kg" }).first().click();
   await expect(page.getByText("· the programme's")).toBeVisible();
 });
 
 test("swaps: an exercise for a close variation, just for this workout, and back again", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
 
@@ -589,7 +589,7 @@ test("swaps: an exercise for a close variation, just for this workout, and back 
 test("during a workout: a clock, why each target is what it is, and the workout copied for a chat", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   await expect(page.getByLabel("Time so far")).toHaveText("0:00");
@@ -617,14 +617,14 @@ test("during a workout: a clock, why each target is what it is, and the workout 
   await page.getByRole("button", { name: "Copy for a chat" }).first().click();
   await expect(page.getByText("Copied. Paste it into a chat")).toBeVisible();
   const text = await page.evaluate(() => navigator.clipboard.readText());
-  expect(text).toContain("Workout: Session A, Diane, Fri 1 Jan 2027");
+  expect(text).toContain("Workout: Session A, Robin, Fri 1 Jan 2027");
   expect(text).toContain("Programme: Strength Programme, Block 1");
   expect(text).toContain("Check-in: Green");
   expect(text).toContain("- Back squat: 30kg × 5, 5, 5, 5, 5; first time");
 });
 
 test("a programme can be copied, to change separately", async ({ page }) => {
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.goto("./#/programme/strength-block-1");
   await page.getByRole("button", { name: "Make a copy" }).click();
   await expect(page.getByLabel("Programme name")).toHaveValue("Strength Programme, Block 1 (copy)");
@@ -632,13 +632,13 @@ test("a programme can be copied, to change separately", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText("Saved.");
   await page.getByRole("link", { name: "Programme", exact: true }).click();
   await expect(page.locator(".programme-name")).toHaveText(["Strength Programme, Block 1", "Strength Programme, Block 1 (copy)"]);
-  // Diane stays on the original
-  await expect(page.locator(".programme-row", { hasText: "(copy)" })).not.toContainText("Diane");
+  // Robin stays on the original
+  await expect(page.locator(".programme-row", { hasText: "(copy)" })).not.toContainText("Robin");
 });
 
 test("building reps at the same weight: the workout says what to beat", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
-  await dianeOnBlock1(page);
+  await robinOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
   await page.getByRole("button", { name: "Start workout" }).click();
   const rdl = page.getByRole("region", { name: "Romanian deadlift" });

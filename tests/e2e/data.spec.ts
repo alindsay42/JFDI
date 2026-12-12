@@ -21,7 +21,7 @@ async function addPerson(page: Page, name: string, colour: string) {
 
 test("import Rebuild Log history, then again without doubling it", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions, 54 days, 9 weigh-ins");
@@ -38,11 +38,11 @@ test("import Rebuild Log history, then again without doubling it", async ({ page
 
 test("back up on one tablet and restore on another", async ({ page, browser }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions");
-  await addPerson(page, "Diane", "Purple");
+  await addPerson(page, "Robin", "Purple");
   await page.goto("./#/settings");
   await expect(page.getByText("Last backup: never")).toBeVisible();
 
@@ -58,13 +58,13 @@ test("back up on one tablet and restore on another", async ({ page, browser }) =
   await tablet.getByRole("link", { name: "Restore a backup instead" }).click();
   await tablet.getByTestId("Choose a backup to restore").setInputFiles(file);
   const dialog = tablet.getByRole("dialog", { name: "Restore this backup?" });
-  await expect(dialog).toContainText("2 people (Andrew, Diane) and 26 sessions");
+  await expect(dialog).toContainText("2 people (Alex, Robin) and 26 sessions");
   await expect(dialog).toContainText("nothing will be lost");
   await dialog.getByRole("button", { name: "Restore", exact: true }).click();
   await expect(tablet.getByRole("status")).toContainText("Restored the backup");
 
   await tablet.getByRole("link", { name: "Back" }).click();
-  await tablet.getByRole("button", { name: "Andrew" }).click();
+  await tablet.getByRole("button", { name: "Alex" }).click();
   await tablet.getByRole("link", { name: "Progress" }).click();
   await expect(tablet.getByText("26 sessions, 54 days")).toBeVisible();
   await other.close();
@@ -80,25 +80,26 @@ async function people(page: Page): Promise<string[]> {
   await page.goto("./#/who");
   await page.locator(".who").waitFor();
   const names: string[] = [];
-  for (const n of ["Andrew", "Diane"]) if (await page.getByRole("button", { name: n, exact: true }).count()) names.push(n);
+  for (const n of ["Alex", "Robin"]) if (await page.getByRole("button", { name: n, exact: true }).count()) names.push(n);
   return names;
 }
 
 test("restoring onto a device with data adds what's missing, replaces only once ticked, and can be undone", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("status")).toContainText("26 new sessions");
-  const andrewOnly = await saveBackup(page);
-  await addPerson(page, "Diane", "Purple");
+  const alexOnly = await saveBackup(page);
+  await addPerson(page, "Robin", "Purple");
   const both = await saveBackup(page);
 
-  // Diane removed by mistake: adding what's missing brings her back and touches nothing else
+  // Robin removed by mistake: adding what's missing brings her back and touches nothing else
   await page.goto("./#/settings");
-  await page.getByRole("button", { name: "Remove Diane" }).click();
-  await page.getByRole("dialog", { name: "Remove Diane?" }).getByRole("button", { name: "Remove Diane" }).click();
-  expect(await people(page)).toEqual(["Andrew"]);
+  await page.getByRole("button", { name: "Remove Robin" }).click();
+  await page.getByRole("dialog", { name: "Remove Robin?" }).getByRole("button", { name: "Remove Robin" }).click();
+  await expect(page.getByRole("button", { name: "Remove Robin" })).toHaveCount(0);
+  expect(await people(page)).toEqual(["Alex"]);
   await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(both);
   const choose = page.getByRole("dialog", { name: "Restore this backup?" });
@@ -106,35 +107,35 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   await choose.getByRole("button", { name: "Add what's missing" }).click();
   await expect(page.getByRole("status")).toContainText("Added 1 person from the backup");
   await expect(page.getByText(/Last restore: .* added what was missing/)).toBeVisible();
-  expect(await people(page)).toEqual(["Andrew", "Diane"]);
+  expect(await people(page)).toEqual(["Alex", "Robin"]);
 
   // An older backup: nothing to add, and replacing waits until the loss is acknowledged
   await page.goto("./#/settings");
-  await page.getByTestId("Choose a backup to restore").setInputFiles(andrewOnly);
+  await page.getByTestId("Choose a backup to restore").setInputFiles(alexOnly);
   await expect(choose).toContainText("adds nothing, because everything in this backup is already here");
   await choose.getByRole("button", { name: "Replace everything…" }).click();
   const replace = page.getByRole("dialog", { name: "Replace everything on this device?" });
   await expect(replace).toContainText("they'd be removed: 1 person");
-  await expect(replace).toContainText("People: Diane.");
+  await expect(replace).toContainText("People: Robin.");
   const go = replace.getByRole("button", { name: "Replace everything" });
   await expect(go).toBeDisabled();
   await replace.getByLabel("I understand these will be removed").check();
   await go.click();
   await expect(page.getByRole("status")).toContainText("Replaced everything with the backup");
-  expect(await people(page)).toEqual(["Andrew"]);
+  expect(await people(page)).toEqual(["Alex"]);
 
-  // Undo puts Diane back; undoing the undo takes her away again
+  // Undo puts Robin back; undoing the undo takes her away again
   await page.goto("./#/settings");
   await page.getByRole("button", { name: "Undo this restore" }).click();
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back as it was before the restore");
-  expect(await people(page)).toEqual(["Andrew", "Diane"]);
+  expect(await people(page)).toEqual(["Alex", "Robin"]);
   await page.goto("./#/settings");
   await expect(page.getByText(/Last restore: .* undid the restore of/)).toBeVisible();
   await page.getByRole("button", { name: "Undo this restore" }).click();
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back");
-  expect(await people(page)).toEqual(["Andrew"]);
+  expect(await people(page)).toEqual(["Alex"]);
 });
 
 /** What's on the device, in short: who (with colour), and each session, check-in and weigh-in with where it came from */
@@ -169,58 +170,58 @@ test("the restore test files do what their README says", async ({ page }) => {
   // Step 1: an empty device simply restores
   await page.goto("./");
   await page.getByRole("link", { name: "Restore a backup instead" }).click();
-  await page.getByTestId("Choose a backup to restore").setInputFiles(`${RESTORE_TESTS}/1-andrew-start.json`);
+  await page.getByTestId("Choose a backup to restore").setInputFiles(`${RESTORE_TESTS}/1-alex-start.json`);
   await page.getByRole("dialog", { name: "Restore this backup?" }).getByRole("button", { name: "Restore", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Restored");
   const step1 = {
-    people: ["Andrew #2563eb"],
+    people: ["Alex #2563eb"],
     sessions: ["S1, from file 1", "S2, from file 1"],
     days: ["2026-12-01 Green, from file 1"],
-    weighIns: ["andrew 2026-12-01 90kg"],
+    weighIns: ["alex 2026-12-01 90kg"],
   };
   expect(await onDevice(page)).toEqual(step1);
 
   // Step 2: adding file 2 keeps file 1's S2, check-in, weigh-in and blue, and adds only the 5 December records
-  let dialog = await restore("2-andrew-more.json");
+  let dialog = await restore("2-alex-more.json");
   await expect(dialog).toContainText("adds 1 session, 1 day of check-ins and walks and 1 weigh-in");
   await dialog.getByRole("button", { name: "Add what's missing" }).click();
   await expect(page.getByRole("status")).toContainText("Added 1 session");
   const step2 = {
-    people: ["Andrew #2563eb"],
+    people: ["Alex #2563eb"],
     sessions: ["S1, from file 1", "S2, from file 1", "S3, from file 2"],
     days: ["2026-12-01 Green, from file 1", "2026-12-05 Amber, from file 2"],
-    weighIns: ["andrew 2026-12-01 90kg", "andrew 2026-12-05 89kg"],
+    weighIns: ["alex 2026-12-01 90kg", "alex 2026-12-05 89kg"],
   };
   expect(await onDevice(page)).toEqual(step2);
 
-  // Step 3: adding file 3 brings in Diane with her own records
-  dialog = await restore("3-diane.json");
+  // Step 3: adding file 3 brings in Robin with her own records
+  dialog = await restore("3-robin.json");
   await expect(dialog).toContainText("adds 1 person, 1 session, 1 day of check-ins and walks and 1 weigh-in");
   await dialog.getByRole("button", { name: "Add what's missing" }).click();
   await expect(page.getByRole("status")).toContainText("Added 1 person");
   const step3 = {
-    people: ["Andrew #2563eb", "Diane #7c3aed"],
-    sessions: ["D1, Diane's, from file 3", ...step2.sessions],
-    days: ["2026-12-01 Green, from file 1", "2026-12-02 Green, Diane's, from file 3", "2026-12-05 Amber, from file 2"],
-    weighIns: ["andrew 2026-12-01 90kg", "andrew 2026-12-05 89kg", "diane 2026-12-02 60kg"],
+    people: ["Alex #2563eb", "Robin #7c3aed"],
+    sessions: ["D1, Robin's, from file 3", ...step2.sessions],
+    days: ["2026-12-01 Green, from file 1", "2026-12-02 Green, Robin's, from file 3", "2026-12-05 Amber, from file 2"],
+    weighIns: ["alex 2026-12-01 90kg", "alex 2026-12-05 89kg", "robin 2026-12-02 60kg"],
   };
   expect(await onDevice(page)).toEqual(step3);
 
   // Step 4: replacing with the older file 4 lists exactly what would go, and then leaves only file 4
-  dialog = await restore("4-andrew-old.json");
+  dialog = await restore("4-alex-old.json");
   await expect(dialog).toContainText("adds nothing");
   await dialog.getByRole("button", { name: "Replace everything…" }).click();
   dialog = page.getByRole("dialog", { name: "Replace everything on this device?" });
   await expect(dialog).toContainText("The newest session here is Sat, 5 Dec 2026; the backup's newest is Tue, 1 Dec 2026.");
-  await expect(dialog).toContainText("they'd be removed: 1 person, 3 sessions, 3 days of check-ins and walks and 2 weigh-ins. People: Diane.");
+  await expect(dialog).toContainText("they'd be removed: 1 person, 3 sessions, 3 days of check-ins and walks and 2 weigh-ins. People: Robin.");
   await dialog.getByLabel("I understand these will be removed").check();
   await dialog.getByRole("button", { name: "Replace everything" }).click();
   await expect(page.getByRole("status")).toContainText("Replaced everything");
   expect(await onDevice(page)).toEqual({
-    people: ["Andrew #2563eb"],
+    people: ["Alex #2563eb"],
     sessions: ["S1, from file 4"],
     days: [],
-    weighIns: ["andrew 2026-12-01 90kg"],
+    weighIns: ["alex 2026-12-01 90kg"],
   });
 
   // Step 5: undo puts back everything from step 3
@@ -233,7 +234,7 @@ test("the restore test files do what their README says", async ({ page }) => {
 
 test("files that aren't the right kind are explained", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(REBUILD_BACKUP);
   await expect(page.getByRole("alert")).toContainText("This is a Rebuild Log backup. Use Import from Rebuild Log instead.");
@@ -243,7 +244,7 @@ test("files that aren't the right kind are explained", async ({ page }) => {
 
 test("remove a person, after confirming", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await addPerson(page, "Test", "Teal");
   await page.goto("./#/settings");
   await page.getByRole("button", { name: "Remove Test" }).click();
@@ -254,12 +255,12 @@ test("remove a person, after confirming", async ({ page }) => {
   await dialog.getByRole("button", { name: "Remove Test" }).click();
   await expect(page.getByText("Who's training?")).toBeVisible();
   await expect(page.getByRole("button", { name: "Test" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Andrew" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Alex" })).toBeVisible();
 });
 
 test("on the PC, a gym can be removed, sending anyone there back home", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await page.getByRole("link", { name: "Gyms and equipment" }).click();
   await page.getByRole("button", { name: "+ Add a gym" }).click();
@@ -274,7 +275,7 @@ test("on the PC, a gym can be removed, sending anyone there back home", async ({
 test("on the PC there's no Share, even where the browser could", async ({ page }) => {
   await page.addInitScript(() => Object.assign(navigator, { canShare: () => true, share: async () => undefined }));
   await page.goto("./");
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await page.goto("./#/settings");
   await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share a backup…" })).toHaveCount(0);
@@ -285,8 +286,8 @@ test.describe("on a tablet", () => {
 
   test("Settings has your name, colour, this device and the gyms, but household changes are left to the PC", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
-    await addPerson(page, "Diane", "Purple");
+    await addPerson(page, "Alex", "Blue");
+    await addPerson(page, "Robin", "Purple");
     await page.getByRole("link", { name: "Settings" }).click();
     for (const h of ["You", "This device", "Household", "About"]) await expect(page.getByRole("heading", { name: h, level: 2 })).toBeVisible();
     await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
@@ -311,7 +312,7 @@ test.describe("on a tablet", () => {
       });
     });
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Alex", "Blue");
     await page.goto("./#/settings");
     await expect(page.getByText("Last backup: never")).toBeVisible();
     // Cancelled in the share sheet: nothing happens
@@ -325,18 +326,18 @@ test.describe("on a tablet", () => {
     const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
     expect(shared).toHaveLength(1);
     expect(shared[0]).toMatch(/^jfdi-backup-.*\.json \{/);
-    expect(shared[0]).toContain('"name": "Andrew"');
+    expect(shared[0]).toContain('"name": "Alex"');
     await expect(page.getByText("Last backup: never")).toHaveCount(0);
   });
 
   test("on a touch screen: a tap chooses, a quick swipe doesn't move anyone, and hold-then-drag does", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
-    await addPerson(page, "Brodie", "Green");
-    await addPerson(page, "Diane", "Purple");
+    await addPerson(page, "Alex", "Blue");
+    await addPerson(page, "Jamie", "Green");
+    await addPerson(page, "Robin", "Purple");
     await page.goto("./#/who");
     const names = page.locator(".people .person-name");
-    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+    await expect(names).toHaveText(["Alex", "Jamie", "Robin", "Add person"]);
     const centre = async (name: string) => {
       const b = (await page.getByRole("button", { name: new RegExp(name) }).boundingBox())!;
       return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -349,30 +350,30 @@ test.describe("on a tablet", () => {
     }, [type, at.x, at.y, on] as const);
 
     // A quick swipe across: no drag
-    const diane = await centre("Diane"), andrew = await centre("Andrew");
-    await touch("pointerdown", diane, "Diane");
-    await touch("pointermove", { x: diane.x - 40, y: diane.y }, undefined);
-    await touch("pointermove", andrew, undefined);
-    await touch("pointerup", andrew, undefined);
-    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+    const robin = await centre("Robin"), alex = await centre("Alex");
+    await touch("pointerdown", robin, "Robin");
+    await touch("pointermove", { x: robin.x - 40, y: robin.y }, undefined);
+    await touch("pointermove", alex, undefined);
+    await touch("pointerup", alex, undefined);
+    await expect(names).toHaveText(["Alex", "Jamie", "Robin", "Add person"]);
 
-    // Held first, then dragged over Andrew: Diane moves to the front
-    await touch("pointerdown", diane, "Diane");
+    // Held first, then dragged over Alex: Robin moves to the front
+    await touch("pointerdown", robin, "Robin");
     await page.waitForTimeout(500);
-    await expect(page.locator(".people .is-dragging")).toContainText("Diane");
-    await touch("pointermove", { x: andrew.x + 5, y: andrew.y }, undefined);
-    await touch("pointermove", andrew, undefined);
-    await touch("pointerup", andrew, undefined);
-    await expect(names).toHaveText(["Diane", "Andrew", "Brodie", "Add person"]);
+    await expect(page.locator(".people .is-dragging")).toContainText("Robin");
+    await touch("pointermove", { x: alex.x + 5, y: alex.y }, undefined);
+    await touch("pointermove", alex, undefined);
+    await touch("pointerup", alex, undefined);
+    await expect(names).toHaveText(["Robin", "Alex", "Jamie", "Add person"]);
 
     // A tap still chooses
-    await page.getByRole("button", { name: /Brodie/ }).tap();
-    await expect(page.locator(".you-bar")).toContainText("Brodie");
+    await page.getByRole("button", { name: /Jamie/ }).tap();
+    await expect(page.locator(".you-bar")).toContainText("Jamie");
   });
 
   test("without sharing, there's just Save", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Alex", "Blue");
     await page.goto("./#/settings");
     await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Share a backup…" })).toHaveCount(0);
@@ -387,8 +388,8 @@ test.describe("on a tablet", () => {
 
   test("rename yourself and change your colour, showing who has the others", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
-    await addPerson(page, "Diane", "Purple");
+    await addPerson(page, "Alex", "Blue");
+    await addPerson(page, "Robin", "Purple");
     await page.goto("./#/settings");
     const name = page.locator("form", { has: page.getByRole("heading", { name: "Name" }) });
     await expect(name.getByRole("button", { name: "Rename" })).toBeDisabled();
@@ -399,16 +400,16 @@ test.describe("on a tablet", () => {
 
     const colours = page.getByRole("region", { name: "Colour" });
     await expect(colours.getByRole("radio", { name: "Purple" })).toBeChecked();
-    await expect(colours.getByRole("radio", { name: /^Blue\W+Andrew$/ })).toBeVisible();
+    await expect(colours.getByRole("radio", { name: /^Blue\W+Alex$/ })).toBeVisible();
     await colours.getByRole("radio", { name: "Teal" }).check();
     await expect(colours.getByRole("radio", { name: "Teal" })).toBeChecked();
-    expect((await onDevice(page)).people).toEqual(["Andrew #2563eb", "Di #0d9488"]);
+    expect((await onDevice(page)).people).toEqual(["Alex #2563eb", "Di #0d9488"]);
     await expect(page.locator(".screen.you")).toHaveAttribute("style", /--you-light: #0d9488/);
   });
 
   test("a picture is framed, shows instead of the initial, and can be removed", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
+    await addPerson(page, "Alex", "Blue");
     await page.goto("./#/settings");
     const badge = page.locator(".you-bar .person-initial");
     await expect(badge).toHaveText("A");
@@ -457,28 +458,28 @@ test.describe("on a tablet", () => {
 
   test("people can be dragged into order on Who's training, and keep it", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
-    await addPerson(page, "Brodie", "Green");
-    await addPerson(page, "Diane", "Purple");
+    await addPerson(page, "Alex", "Blue");
+    await addPerson(page, "Jamie", "Green");
+    await addPerson(page, "Robin", "Purple");
     await page.goto("./#/who");
     const names = page.locator(".people .person-name");
-    await expect(names).toHaveText(["Andrew", "Brodie", "Diane", "Add person"]);
+    await expect(names).toHaveText(["Alex", "Jamie", "Robin", "Add person"]);
     await expect(page.getByText("Drag a person to change the order")).toBeVisible();
 
-    // Diane dragged to the front; letting go doesn't choose her
-    const from = (await page.getByRole("button", { name: /Diane/ }).boundingBox())!;
-    const to = (await page.getByRole("button", { name: /Andrew/ }).boundingBox())!;
+    // Robin dragged to the front; letting go doesn't choose her
+    const from = (await page.getByRole("button", { name: /Robin/ }).boundingBox())!;
+    const to = (await page.getByRole("button", { name: /Alex/ }).boundingBox())!;
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
     await page.mouse.up();
-    await expect(names).toHaveText(["Diane", "Andrew", "Brodie", "Add person"]);
+    await expect(names).toHaveText(["Robin", "Alex", "Jamie", "Add person"]);
     await expect(page.locator(".who")).toBeVisible();
 
     // With the keyboard: Shift and an arrow
-    await page.getByRole("button", { name: /Brodie/ }).focus();
+    await page.getByRole("button", { name: /Jamie/ }).focus();
     await page.keyboard.press("Shift+ArrowLeft");
-    await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
+    await expect(names).toHaveText(["Robin", "Jamie", "Alex", "Add person"]);
 
     // Kept on the device (once saved), so after a reload, and in the dashboard's list of people
     await expect.poll(() => page.evaluate(async () => {
@@ -487,21 +488,21 @@ test.describe("on a tablet", () => {
       const row = await new Promise<{ value?: string[] } | undefined>((ok) => { const r = idb.transaction("settings").objectStore("settings").get("peopleOrder"); r.onsuccess = () => ok(r.result); });
       idb.close();
       return row?.value?.join();
-    })).toBe("diane,brodie,andrew");
+    })).toBe("robin,jamie,alex");
     await page.reload();
-    await expect(names).toHaveText(["Diane", "Brodie", "Andrew", "Add person"]);
-    await page.getByRole("button", { name: /Andrew/ }).click();
-    await expect(page.locator(".you-bar")).toContainText("Andrew");
+    await expect(names).toHaveText(["Robin", "Jamie", "Alex", "Add person"]);
+    await page.getByRole("button", { name: /Alex/ }).click();
+    await expect(page.locator(".you-bar")).toContainText("Alex");
     await page.goto("./#/dashboard");
-    await expect(page.getByLabel("Who").locator("option")).toHaveText(["Diane", "Brodie", "Andrew"]);
+    await expect(page.getByLabel("Who").locator("option")).toHaveText(["Robin", "Jamie", "Alex"]);
   });
 
   test("changing a gym's kit says who else it affects", async ({ page }) => {
     await page.goto("./");
-    await addPerson(page, "Andrew", "Blue");
-    await addPerson(page, "Diane", "Purple");
+    await addPerson(page, "Alex", "Blue");
+    await addPerson(page, "Robin", "Purple");
     await page.goto("./#/equipment");
-    await expect(page.getByRole("note")).toContainText("Andrew also trains at Home gym.");
+    await expect(page.getByRole("note")).toContainText("Alex also trains at Home gym.");
     await expect(page.getByRole("note")).toContainText("changes their targets too");
   });
 });

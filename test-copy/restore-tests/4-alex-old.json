@@ -1,7 +1,7 @@
 {
  "format": "jfdi-backup",
  "formatVersion": 2,
- "exportedAt": "2026-12-06T10:00:00.000Z",
+ "exportedAt": "2026-12-02T09:00:00.000Z",
  "app": {
   "version": "restore-test"
  },
@@ -9,9 +9,9 @@
   {
    "format": "jfdi-profile",
    "formatVersion": 1,
-   "id": "diane",
-   "name": "Diane",
-   "colour": "#7c3aed",
+   "id": "alex",
+   "name": "Alex",
+   "colour": "#2563eb",
    "createdAt": "2026-11-30T09:00:00.000Z",
    "updatedAt": "2026-11-30T09:00:00.000Z",
    "programmes": {
@@ -116,13 +116,13 @@
   {
    "format": "jfdi-log",
    "formatVersion": 2,
-   "profile": "diane",
+   "profile": "alex",
    "sessions": [
     {
-     "id": "d1",
-     "date": "2026-12-02",
-     "startedAt": "2026-12-02T18:00:00.000Z",
-     "finishedAt": "2026-12-02T18:40:00.000Z",
+     "id": "s1",
+     "date": "2026-12-01",
+     "startedAt": "2026-12-01T18:00:00.000Z",
+     "finishedAt": "2026-12-01T18:40:00.000Z",
      "status": "done",
      "session": {
       "id": "test",
@@ -136,36 +136,30 @@
        "sets": [
         {
          "done": true,
-         "kg": 20,
+         "kg": 40,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 20,
+         "kg": 40,
          "reps": 5
         },
         {
          "done": true,
-         "kg": 20,
+         "kg": 40,
          "reps": 5
         }
        ]
       }
      ],
-     "notes": "D1, Diane's, from file 3"
+     "notes": "S1, from file 4"
     }
    ],
-   "days": [
-    {
-     "date": "2026-12-02",
-     "readiness": "green",
-     "notes": "Green, Diane's, from file 3"
-    }
-   ],
+   "days": [],
    "bodyweight": [
     {
-     "date": "2026-12-02",
-     "kg": 60
+     "date": "2026-12-01",
+     "kg": 90
     }
    ]
   }

@@ -225,13 +225,13 @@ test("balance and compare: kinds of movement, push against pull, and this block 
   await page.getByRole("link", { name: "Today" }).click();
   await page.getByRole("button", { name: /Change/ }).click();
   await page.getByRole("button", { name: "Add person" }).click();
-  await page.getByLabel("Name").fill("Diane");
+  await page.getByLabel("Name").fill("Robin");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("link", { name: "Dashboard" }).click();
   await page.getByLabel("Who").selectOption({ label: "Sam (demo)" });
   await page.keyboard.press("7");
-  await page.getByRole("combobox", { name: /with$/ }).selectOption({ label: "Diane" });
-  await expect(table).toContainText("Diane");
+  await page.getByRole("combobox", { name: /with$/ }).selectOption({ label: "Robin" });
+  await expect(table).toContainText("Robin");
   await expect(table.locator("tbody tr").first()).toContainText(/138\s*0/);
 });
 

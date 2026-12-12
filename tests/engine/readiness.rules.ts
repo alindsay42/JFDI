@@ -11,8 +11,8 @@ export const readinessRules: RuleTable<{ rules: string }, string> = {
   columns: { given: { rules: "Rules" }, expected: "Workout (sets or rounds)" },
   rows: [
     { case: "No rules: as planned", given: { rules: "" }, expected: "squat 5 · bench+row 5 · rdl 3 · lateral+plank+ropes 3" },
-    { case: "Diane's Amber: main lifts to 3 sets, extras dropped, 2 more reps in reserve", given: { rules: "setsTo primary 3; dropTier tertiary; addRir 2" }, expected: "squat 3 · bench+row 5 · rdl 3 · RIR +2" },
-    { case: "Diane's Red: no lifting", given: { rules: "noLifting" }, expected: "no lifting" },
+    { case: "Robin's Amber: main lifts to 3 sets, extras dropped, 2 more reps in reserve", given: { rules: "setsTo primary 3; dropTier tertiary; addRir 2" }, expected: "squat 3 · bench+row 5 · rdl 3 · RIR +2" },
+    { case: "Robin's Red: no lifting", given: { rules: "noLifting" }, expected: "no lifting" },
     { case: "Sets to 60%, rounding up", given: { rules: "setsPercent 60" }, expected: "squat 3 · bench+row 3 · rdl 2 · lateral+plank+ropes 2" },
     { case: "Sets to 60% for supporting work only", given: { rules: "setsPercent 60 secondary" }, expected: "squat 5 · bench+row 3 · rdl 2 · lateral+plank+ropes 3" },
     { case: "Never fewer than 1 set", given: { rules: "setsPercent 1" }, expected: "squat 1 · bench+row 1 · rdl 1 · lateral+plank+ropes 1" },

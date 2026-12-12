@@ -31,7 +31,7 @@ test("two devices in step through the home PC: first connection, then changes bo
 
   // The tablet has a person; it's the first to connect, so it fills the PC
   await tablet.goto("./");
-  await tablet.getByLabel("Name").fill("Andrew");
+  await tablet.getByLabel("Name").fill("Alex");
   await tablet.getByRole("button", { name: "Add", exact: true }).click();
   await expect(tablet.getByRole("heading", { name: "No programme yet" })).toBeVisible();
   await connectTo(tablet);
@@ -40,8 +40,8 @@ test("two devices in step through the home PC: first connection, then changes bo
   // The PC's browser, empty, takes the PC's copy without asking
   await connectTo(pc);
   await pc.goto("./");
-  await expect(pc.getByRole("button", { name: "Andrew" })).toBeVisible();
-  await pc.getByRole("button", { name: "Andrew" }).click();
+  await expect(pc.getByRole("button", { name: "Alex" })).toBeVisible();
+  await pc.getByRole("button", { name: "Alex" }).click();
   await expect(pc.getByRole("heading", { name: "No programme yet" })).toBeVisible();
 
   // A weigh-in on the PC reaches the tablet on its next sync

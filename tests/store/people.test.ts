@@ -12,12 +12,12 @@ it("puts people in the order they were arranged, with anyone since at the end", 
   expect(inOrder([p("a"), p("b"), p("c")], ["c", "a"]).map((x) => x.id)).toEqual(["c", "a", "b"]);
   expect(inOrder([p("a"), p("b")], []).map((x) => x.id)).toEqual(["a", "b"]);
 
-  for (const name of ["Diane", "Andrew", "Brodie"]) await addProfile(db, name, "#2563eb");
-  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Andrew", "Brodie", "Diane"]);
-  await setPeopleOrder(db, ["diane", "andrew"]);
-  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Diane", "Andrew", "Brodie"]);
+  for (const name of ["Robin", "Alex", "Jamie"]) await addProfile(db, name, "#2563eb");
+  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Alex", "Jamie", "Robin"]);
+  await setPeopleOrder(db, ["robin", "alex"]);
+  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Robin", "Alex", "Jamie"]);
   expect((await db.settings.get("lastChangeAt"))?.value).toBeTruthy();
   // Something odd saved as the order is ignored
   await db.settings.put({ key: "peopleOrder", value: "nonsense" });
-  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Andrew", "Brodie", "Diane"]);
+  expect((await getPeople(db)).map((x) => x.name)).toEqual(["Alex", "Jamie", "Robin"]);
 });

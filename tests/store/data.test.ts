@@ -25,9 +25,9 @@ beforeEach(async () => {
 });
 afterEach(async () => { await db.delete(); });
 
-async function setUpDiane() {
-  await addProfile(db, "Diane", "#7c3aed");
-  return assignProgramme(db, "diane", {
+async function setUpRobin() {
+  await addProfile(db, "Robin", "#7c3aed");
+  return assignProgramme(db, "robin", {
     programme: "strength-block-1",
     startDate: "2027-01-01",
     startingLoads: defaultStartingLoads(block1),
@@ -45,11 +45,11 @@ describe("programmes that come with the app", () => {
   });
 
   it("are updated to a newer version, and so is anyone running them", async () => {
-    await setUpDiane();
+    await setUpRobin();
     const newer: JFDIProgrammeFile = { ...block1, updatedAt: "2026-12-01T09:00:00Z" };
     await syncBundledProgrammes(db, [newer]);
     expect((await db.programmes.get("strength-block-1"))?.updatedAt).toBe("2026-12-01T09:00:00Z");
-    expect((await db.profiles.get("diane"))?.programmes.active?.programmeUpdatedAt).toBe("2026-12-01T09:00:00Z");
+    expect((await db.profiles.get("robin"))?.programmes.active?.programmeUpdatedAt).toBe("2026-12-01T09:00:00Z");
   });
 
   it("never go back to an older version", async () => {
@@ -71,23 +71,23 @@ describe("putting someone on a programme", () => {
     });
   });
 
-  it("sets Diane up as in her example profile", async () => {
-    const diane = await setUpDiane();
-    const example = json("examples/profiles/diane.json");
-    expect(diane.unavailableEquipment).toEqual(example.unavailableEquipment);
-    expect(diane.programmes.active).toMatchObject({
+  it("sets Robin up as in her example profile", async () => {
+    const robin = await setUpRobin();
+    const example = json("examples/profiles/robin.json");
+    expect(robin.unavailableEquipment).toEqual(example.unavailableEquipment);
+    expect(robin.programmes.active).toMatchObject({
       programme: "strength-block-1",
       programmeUpdatedAt: block1.updatedAt,
       startDate: "2027-01-01",
     });
     for (const [id, load] of Object.entries(example.programmes.active.startingLoads) as [string, { kg: number }][]) {
-      expect(diane.programmes.active?.startingLoads?.[id]?.kg, id).toBe(load.kg);
+      expect(robin.programmes.active?.startingLoads?.[id]?.kg, id).toBe(load.kg);
     }
   });
 
   it("refuses a setup the person can't do, and saves nothing", async () => {
-    await addProfile(db, "Diane", "#7c3aed");
-    const attempt = assignProgramme(db, "diane", {
+    await addProfile(db, "Robin", "#7c3aed");
+    const attempt = assignProgramme(db, "robin", {
       programme: "strength-block-1",
       startDate: "2027-01-01",
       startingLoads: {},
@@ -95,14 +95,14 @@ describe("putting someone on a programme", () => {
     });
     await expect(attempt).rejects.toBeInstanceOf(ProfileError);
     await expect(attempt).rejects.toThrow("needs a standard bar");
-    expect((await db.profiles.get("diane"))?.programmes.active).toBeUndefined();
+    expect((await db.profiles.get("robin"))?.programmes.active).toBeUndefined();
   });
 
   it("files a started programme under history when switching to another", async () => {
-    await setUpDiane();
+    await setUpRobin();
     const other: JFDIProgrammeFile = { ...block1, id: "strength-block-2", name: "Block 2" };
     await db.programmes.put(other);
-    const after = await assignProgramme(db, "diane", {
+    const after = await assignProgramme(db, "robin", {
       programme: "strength-block-2", startDate: "2027-03-01", startingLoads: {}, unavailableEquipment: [],
     }, new Date("2027-02-26T12:00:00"));
     expect(after.programmes.history).toEqual([
@@ -112,9 +112,9 @@ describe("putting someone on a programme", () => {
   });
 
   it("doesn't file a programme that hadn't started yet", async () => {
-    await setUpDiane();
+    await setUpRobin();
     await db.programmes.put({ ...block1, id: "strength-block-2" });
-    const after = await assignProgramme(db, "diane", {
+    const after = await assignProgramme(db, "robin", {
       programme: "strength-block-2", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [],
     }, new Date("2026-11-08T12:00:00"));
     expect(after.programmes.history).toEqual([]);
@@ -123,61 +123,61 @@ describe("putting someone on a programme", () => {
   it("explains unknown people and programmes", async () => {
     const a = { programme: "strength-block-1", startDate: "2027-01-01", startingLoads: {}, unavailableEquipment: [] };
     await expect(assignProgramme(db, "nobody", a)).rejects.toThrow('No profile "nobody"');
-    await addProfile(db, "Diane", "#7c3aed");
-    await expect(assignProgramme(db, "diane", { ...a, programme: "nope" })).rejects.toThrow('No programme "nope"');
+    await addProfile(db, "Robin", "#7c3aed");
+    await expect(assignProgramme(db, "robin", { ...a, programme: "nope" })).rejects.toThrow('No programme "nope"');
   });
 });
 
 describe("importing from Rebuild Log", () => {
   it("brings across every session, day and weigh-in", async () => {
-    await addProfile(db, "Andrew", "#2563eb");
-    const s = await importRebuildLog(db, "andrew", rebuildBackup);
+    await addProfile(db, "Alex", "#2563eb");
+    const s = await importRebuildLog(db, "alex", rebuildBackup);
     expect(s).toMatchObject({ sessionsAdded: 26, sessionsUpdated: 0, daysAdded: 54, weighInsAdded: 9, skipped: 0, problems: [] });
-    const log = await logFor(db, "andrew");
+    const log = await logFor(db, "alex");
     expect(log.sessions.map((x) => x.startedAt)).toEqual([...log.sessions.map((x) => x.startedAt)].sort());
     expect(log.sessions.every((x) => x.importedFrom === "rebuild-log")).toBe(true);
   });
 
   it("can be repeated with a newer backup without doubling anything", async () => {
-    await addProfile(db, "Andrew", "#2563eb");
-    await importRebuildLog(db, "andrew", rebuildBackup);
-    const again = await importRebuildLog(db, "andrew", rebuildBackup);
+    await addProfile(db, "Alex", "#2563eb");
+    await importRebuildLog(db, "alex", rebuildBackup);
+    const again = await importRebuildLog(db, "alex", rebuildBackup);
     expect(again).toMatchObject({ sessionsAdded: 0, sessionsUpdated: 26, daysAdded: 0, weighInsAdded: 0, skipped: 63 });
-    expect(await db.sessions.where("profile").equals("andrew").count()).toBe(26);
+    expect(await db.sessions.where("profile").equals("alex").count()).toBe(26);
   });
 
   it("never overwrites a session logged in J.F.D.I.", async () => {
-    await addProfile(db, "Andrew", "#2563eb");
-    await importRebuildLog(db, "andrew", rebuildBackup);
-    const first = (await db.sessions.where("profile").equals("andrew").first())!;
+    await addProfile(db, "Alex", "#2563eb");
+    await importRebuildLog(db, "alex", rebuildBackup);
+    const first = (await db.sessions.where("profile").equals("alex").first())!;
     await db.sessions.put({ ...first, importedFrom: undefined, notes: "Logged in J.F.D.I." } as typeof first);
-    const again = await importRebuildLog(db, "andrew", rebuildBackup);
+    const again = await importRebuildLog(db, "alex", rebuildBackup);
     expect(again.sessionsUpdated).toBe(25);
-    expect((await db.sessions.get(["andrew", first.id]))?.notes).toBe("Logged in J.F.D.I.");
+    expect((await db.sessions.get(["alex", first.id]))?.notes).toBe("Logged in J.F.D.I.");
   });
 
   it("explains files that aren't Rebuild Log backups", async () => {
-    await addProfile(db, "Andrew", "#2563eb");
-    await expect(importRebuildLog(db, "andrew", "not json")).rejects.toThrow("can't be read");
-    await expect(importRebuildLog(db, "andrew", '{"format":"jfdi-backup"}')).rejects.toThrow("Use Restore instead");
-    await expect(importRebuildLog(db, "andrew", '{"hello":1}')).rejects.toThrow("isn't a Rebuild Log backup");
+    await addProfile(db, "Alex", "#2563eb");
+    await expect(importRebuildLog(db, "alex", "not json")).rejects.toThrow("can't be read");
+    await expect(importRebuildLog(db, "alex", '{"format":"jfdi-backup"}')).rejects.toThrow("Use Restore instead");
+    await expect(importRebuildLog(db, "alex", '{"hello":1}')).rejects.toThrow("isn't a Rebuild Log backup");
     await expect(importRebuildLog(db, "nobody", rebuildBackup)).rejects.toThrow('No profile "nobody"');
   });
 });
 
 describe("backup and restore", () => {
   async function household() {
-    await setUpDiane();
-    await addProfile(db, "Andrew", "#2563eb");
-    await importRebuildLog(db, "andrew", rebuildBackup);
+    await setUpRobin();
+    await addProfile(db, "Alex", "#2563eb");
+    await importRebuildLog(db, "alex", rebuildBackup);
   }
 
   it("a backup passes every check and names its file by date", async () => {
     await household();
     const backup = await buildBackup(db, app, new Date("2026-11-07T10:00:00Z"));
     expect(validateBackup(backup, { equipment, library })).toEqual([]);
-    expect(backup.profiles.map((p) => p.id)).toEqual(["andrew", "diane"]);
-    expect(backup.logs.find((l) => l.profile === "andrew")?.sessions).toHaveLength(26);
+    expect(backup.profiles.map((p) => p.id)).toEqual(["alex", "robin"]);
+    expect(backup.logs.find((l) => l.profile === "alex")?.sessions).toHaveLength(26);
     expect(backupFileName(new Date("2026-11-07T10:00:00"))).toBe("jfdi-backup-2026-11-07.json");
   });
 
@@ -202,13 +202,13 @@ describe("backup and restore", () => {
   it("the example profile, log and Block 1 make a valid backup", () => {
     const backup = {
       format: "jfdi-backup", formatVersion: 2, exportedAt: "2027-01-05T20:00:00Z", app,
-      profiles: [json("examples/profiles/diane.json")],
+      profiles: [json("examples/profiles/robin.json")],
       programmes: [block1],
-      logs: [json("examples/logs/diane-week-1.json")],
+      logs: [json("examples/logs/robin-week-1.json")],
     };
     expect(validateBackup(backup, { equipment, library })).toEqual([]);
     expect(validateBackup({ ...backup, logs: [...backup.logs, backup.logs[0]] }, { equipment, library }))
-      .toContain('more than one log for profile "diane"');
+      .toContain('more than one log for profile "robin"');
     expect(validateBackup({ ...backup, programmes: [] }, { equipment, library }).join()).toContain('active programme "strength-block-1" not found');
     const broken = structuredClone(block1);
     broken.workouts[0]!.items[0]!.slots![0].exercise = "front-squat";
@@ -253,7 +253,7 @@ describe("backup reminder", () => {
   });
 
   it("recording a backup clears it", async () => {
-    await addProfile(db, "Diane", "#7c3aed");
+    await addProfile(db, "Robin", "#7c3aed");
     await recordBackup(db, new Date(Date.now() + 1000));
     const [change, backup] = await db.settings.bulkGet(["lastChangeAt", "lastBackupAt"]);
     expect(backupDue(backup!.value as string, change!.value as string)).toBe(false);
@@ -262,12 +262,12 @@ describe("backup reminder", () => {
 
 describe("deleting a person", () => {
   it("removes them and everything they logged, and only them", async () => {
-    await setUpDiane();
-    await addProfile(db, "Andrew", "#2563eb");
-    await importRebuildLog(db, "andrew", rebuildBackup);
-    await setCurrentProfileId(db, "andrew");
-    await deleteProfile(db, "andrew");
-    expect(await db.profiles.toCollection().primaryKeys()).toEqual(["diane"]);
+    await setUpRobin();
+    await addProfile(db, "Alex", "#2563eb");
+    await importRebuildLog(db, "alex", rebuildBackup);
+    await setCurrentProfileId(db, "alex");
+    await deleteProfile(db, "alex");
+    expect(await db.profiles.toCollection().primaryKeys()).toEqual(["robin"]);
     expect(await db.sessions.count()).toBe(0);
     expect(await db.days.count()).toBe(0);
     expect(await db.weighIns.count()).toBe(0);

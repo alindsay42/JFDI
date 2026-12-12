@@ -260,7 +260,7 @@
    "status": "done",
    "startedAt": 1788969720000,
    "finishedAt": 1788974400000,
-   "notes": "Slept badly, kept it controlled.",
+   "notes": "Busy day, kept it steady.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -530,7 +530,7 @@
    "status": "done",
    "startedAt": 1789143780000,
    "finishedAt": 1789147740000,
-   "notes": "Bit of nerve tingling in the left calf afterwards, gone by evening.",
+   "notes": "Warm-up felt long, fine after.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -775,7 +775,7 @@
    "status": "done",
    "startedAt": 1789402800000,
    "finishedAt": 1789406460000,
-   "notes": "Bit of nerve tingling in the left calf afterwards, gone by evening.",
+   "notes": "Warm-up felt long, fine after.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -1045,7 +1045,7 @@
    "status": "done",
    "startedAt": 1789576800000,
    "finishedAt": 1789580400000,
-   "notes": "Felt solid, back quiet.",
+   "notes": "Felt solid.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -1560,7 +1560,7 @@
    "status": "done",
    "startedAt": 1790008560000,
    "finishedAt": 1790011980000,
-   "notes": "Slept badly, kept it controlled.",
+   "notes": "Busy day, kept it steady.",
    "endedEarly": null,
    "check": {
     "status": "worse",
@@ -1805,7 +1805,7 @@
    "status": "done",
    "startedAt": 1790181180000,
    "finishedAt": 1790185320000,
-   "notes": "Tight hamstrings to start, fine once warm.",
+   "notes": "Slow start, fine once warm.",
    "endedEarly": null,
    "check": {
     "status": "settling",
@@ -3056,7 +3056,7 @@
    "status": "done",
    "startedAt": 1791217200000,
    "finishedAt": 1791220920000,
-   "notes": "Bit of nerve tingling in the left calf afterwards, gone by evening.",
+   "notes": "Warm-up felt long, fine after.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -3278,7 +3278,7 @@
    "status": "done",
    "startedAt": 1791391140000,
    "finishedAt": 1791395940000,
-   "notes": "Good session. Bracing felt better.",
+   "notes": "Good session.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -3513,7 +3513,7 @@
    "status": "done",
    "startedAt": 1791562560000,
    "finishedAt": 1791565920000,
-   "notes": "Tight hamstrings to start, fine once warm.",
+   "notes": "Slow start, fine once warm.",
    "endedEarly": null,
    "check": {
     "status": "settling",
@@ -3772,7 +3772,7 @@
    "status": "done",
    "startedAt": 1791820920000,
    "finishedAt": 1791824880000,
-   "notes": "Left knee twinge on the last squat set, settled quickly.",
+   "notes": "Last squat set was a grind.",
    "endedEarly": null,
    "check": {
     "status": "worse",
@@ -4067,7 +4067,7 @@
    "status": "done",
    "startedAt": 1791994500000,
    "finishedAt": 1791998280000,
-   "notes": "Bit of nerve tingling in the left calf afterwards, gone by evening.",
+   "notes": "Warm-up felt long, fine after.",
    "endedEarly": null,
    "check": {
     "status": "worse",
@@ -4756,8 +4756,8 @@
    "status": "done",
    "startedAt": 1792599540000,
    "finishedAt": 1792601220000,
-   "notes": "Felt light-headed after the hypers, stopped and sat down.",
-   "endedEarly": "Light-headed or sick",
+   "notes": "Out of time, cut the last exercise.",
+   "endedEarly": "Short on time",
    "check": {
     "status": "same",
     "at": 1792772340000
@@ -6114,7 +6114,7 @@
    "status": "done",
    "startedAt": 1793640840000,
    "finishedAt": 1793645640000,
-   "notes": "Left knee twinge on the last squat set, settled quickly.",
+   "notes": "Last squat set was a grind.",
    "endedEarly": null,
    "check": {
     "status": "same",
@@ -6390,7 +6390,7 @@
    "status": "done",
    "startedAt": 1793813340000,
    "finishedAt": 1793816940000,
-   "notes": "Slept badly, kept it controlled.",
+   "notes": "Busy day, kept it steady.",
    "endedEarly": null,
    "check": null,
    "exercises": [

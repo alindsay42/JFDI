@@ -12,10 +12,10 @@ test("first run: add a person and land on their Today screen", async ({ page }) 
   await expect(page.getByText("Add the first person to get started.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
 
-  await addPerson(page, "Diane", "Purple");
+  await addPerson(page, "Robin", "Purple");
 
   const bar = page.locator(".you-bar");
-  await expect(bar).toContainText("Diane");
+  await expect(bar).toContainText("Robin");
   // Her colour frames the screen (the browser's bars)
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#7c3aed");
   await expect(page.getByRole("heading", { name: "No programme yet" })).toBeVisible();
@@ -24,20 +24,20 @@ test("first run: add a person and land on their Today screen", async ({ page }) 
 
 test("switching between people, and it's remembered after closing", async ({ page }) => {
   await page.goto("./");
-  await addPerson(page, "Diane", "Purple");
-  await page.getByRole("button", { name: "Diane. Change person" }).click();
+  await addPerson(page, "Robin", "Purple");
+  await page.getByRole("button", { name: "Robin. Change person" }).click();
   await expect(page.getByText("Who's training?")).toBeVisible();
 
   await page.getByRole("button", { name: "Add person" }).click();
-  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Alex", "Blue");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#2563eb");
 
   await page.reload();
-  await expect(page.locator(".you-bar")).toContainText("Andrew");
+  await expect(page.locator(".you-bar")).toContainText("Alex");
 
-  await page.getByRole("button", { name: "Andrew. Change person" }).click();
-  await page.getByRole("button", { name: "Diane" }).click();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await page.getByRole("button", { name: "Alex. Change person" }).click();
+  await page.getByRole("button", { name: "Robin" }).click();
+  await expect(page.locator(".you-bar")).toContainText("Robin");
 });
 
 test("nothing scrolls sideways", async ({ page }) => {
@@ -59,10 +59,10 @@ test("opens and keeps working with no network", async ({ page, context }) => {
 
   await context.setOffline(true);
   await page.reload();
-  await addPerson(page, "Diane", "Purple");
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await addPerson(page, "Robin", "Purple");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
   await page.reload();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
 });
 
 test("help: from the bottom of any screen, with contents that jump to each section", async ({ page }) => {
@@ -71,9 +71,9 @@ test("help: from the bottom of any screen, with contents that jump to each secti
   await page.getByRole("link", { name: "Help" }).click();
   await expect(page.getByRole("heading", { name: "Help", level: 1 })).toBeVisible();
   await page.goto("./");
-  await addPerson(page, "Diane", "Purple");
+  await addPerson(page, "Robin", "Purple");
   await page.getByRole("link", { name: "Help" }).click();
-  await expect(page.locator(".you-bar")).toContainText("Diane");
+  await expect(page.locator(".you-bar")).toContainText("Robin");
   const contents = page.getByRole("navigation", { name: "Contents" });
   await contents.getByRole("link", { name: "Backup" }).click();
   await expect(page).toHaveURL(/#\/help\/backup$/);
@@ -86,7 +86,7 @@ test("what's new: from the bottom of any screen, and Today says what changed aft
   // Two releases back, so there's the newest and one earlier to tell
   const versions = [...readFileSync("src/help/changes.md", "utf8").matchAll(/^## (\S+) · /gm)].map((m) => m[1]!);
   await page.goto("./");
-  await addPerson(page, "Diane", "Purple");
+  await addPerson(page, "Robin", "Purple");
   // A first install has nothing to say
   await expect(page.getByRole("region", { name: /Updated to version/ })).toHaveCount(0);
   await page.getByRole("link", { name: "What's new" }).click();
