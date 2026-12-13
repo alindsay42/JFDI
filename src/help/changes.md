@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.36.0 · 12 December 2026
+
+- **A deload from Today says what comes next.** The note now reads from the programme's After a deload setting, the same rule as a planned deload: "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". Before, it always said the second, even when the next block restarted lower.
+
 ## 0.35.0 · 11 December 2026
 
 - **Landmines count only the plates.** A landmine press, row, squat or Romanian deadlift now asks for the plates on the bar, not the bar as well, starting at 0kg with the empty bar, and goes up by single plates.

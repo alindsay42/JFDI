@@ -6,7 +6,7 @@ import { WHY } from "./why.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { asProgramme, type Item, type Programme } from "../formats/programme.ts";
 import { withLibraryLoads } from "../store/household.ts";
-import { daysUntil, formatDayMonth, formatKg, formatLongDate, plural } from "../shared/format.ts";
+import { daysUntil, formatDayMonthShort, formatKg, formatLongDate, plural } from "../shared/format.ts";
 import { go, href } from "../shared/route.ts";
 import { Check48h } from "./Check48h.tsx";
 import { Text } from "../help/Help.tsx";
@@ -17,6 +17,7 @@ import { chooseGym, getGymChoice, getGyms, gymFor, type Gym } from "../store/gym
 import { setDayReadiness } from "../store/progress.ts";
 import { Walks } from "./Walks.tsx";
 import { setDaysOn } from "../engine/schedule.ts";
+import { afterDeload } from "../engine/blocks.ts";
 import { Screen } from "../shared/Screen.tsx";
 import { db, type DayRecord, type SessionRecord } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
@@ -180,6 +181,10 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
   const t = skip ? plan(skip) : first;
   const onDemand = !!p.phases[0]?.blocks[0]?.deload?.onDemand;
   const inDeload = deloadInForce(deloadWeek, p.id, date);
+  // What happens afterwards is the programme's one rule, the same as after a planned deload
+  const restartWeek = inDeload
+    ? afterDeload(logged, p.id, assignment.startDate, date, deloadWeek!.until, p.phases[0]?.blocks[0]?.deload?.restartWeek)
+    : null;
   // Set days: any workout in the programme can be done on any day
   const other = p.plan.mode === "setDays" ? <OtherWorkout p={p} chosen={chosen} choose={setChosen} /> : null;
 
@@ -307,7 +312,10 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
       )}
       {inDeload ? (
         <div className="deload-note">
-          <p>Deload week until {formatDayMonth(deloadWeek!.until)}. Weights pick up from before it afterwards.</p>
+          <p>
+            Deload week until {formatDayMonthShort(deloadWeek!.until)}.{" "}
+            {restartWeek ? `Afterwards, each lift restarts from what you did in week ${restartWeek} of this block.` : "Afterwards, weights pick up from before it."}
+          </p>
           <button type="button" className="btn btn-quiet btn-small" onClick={() => void endDeloadWeek(db, profile.id)}>End deload</button>
         </div>
       ) : onDemand && t.kind === "workout" && !t.deload && (
