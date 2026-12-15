@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDay, addExercises, copyWeek, group, groupOf, moveDay, moveItem, moveSlot, newProgramme, parseRange, formatRange, pruneWorkouts,
   removeDay, removeExercises, renameWorkout, setDay, setMinRestDays, setMode, setWeekCount, spreadDays, startKg, updateItem, updateSlot,
-  weekWorkouts, duplicateWorkout, slug, placesOf, setCheckStyle, amberChoices, setAmber, setLevelDescription, setCheck48h, CHECK_TEMPLATE, setWeightsMode, deloadOf, setDeload, DEFAULT_DELOAD, slotProgression, setSlotProgression, progressionSummary, startingWeights, ownWeights,
+  weekWorkouts, duplicateWorkout, lostWorkouts, slug, placesOf, setCheckStyle, amberChoices, setAmber, setLevelDescription, setCheck48h, CHECK_TEMPLATE, setWeightsMode, deloadOf, setDeload, DEFAULT_DELOAD, slotProgression, setSlotProgression, progressionSummary, startingWeights, ownWeights,
 } from "../../src/build/model.ts";
 import { asFile, asProgramme, type Programme } from "../../src/formats/programme.ts";
 import { checkAgainstLibrary, validateProgramme } from "../../src/formats/validate.js";
@@ -116,6 +116,25 @@ describe("pairing exercises", () => {
     fin.workouts[0]!.items[3] = { type: "finisher", tier: "tertiary", rounds: 8, workSec: 15, restSec: 45, slots: p.workouts[0]!.items[3]!.slots };
     const after = group(fin, "session-a", ["db-lateral-raise", "plank"]);
     expect(after.workouts[0]!.items[3]).toMatchObject({ type: "finisher", rounds: 8 });
+  });
+});
+
+describe("changes that would throw workouts away", () => {
+  it("names a changed workout that would go, but not an untouched copy or an empty one", () => {
+    const one = setMode(block1(), "setDays");
+    const two = setWeekCount(one, 2);
+    // Back to 1 week: week 2's workouts are untouched copies of week 1's, so nothing is lost
+    expect(lostWorkouts(two, setWeekCount(two, 1))).toEqual([]);
+    // Change week 2's Monday, and going back to 1 week would lose it
+    const mon2 = (two.plan.weeks[1] as { days: Record<string, { type: string; workout?: string }> }).days.mon!.workout!;
+    const changed = removeExercises(two, mon2, ["back-squat"]);
+    expect(lostWorkouts(changed, setWeekCount(changed, 1)).map((w) => w.id)).toEqual([mon2]);
+    // Setting that Monday to Rest, or copying week 1 over it, would too
+    expect(lostWorkouts(changed, setDay(changed, 1, "mon", { type: "rest" })).map((w) => w.id)).toEqual([mon2]);
+    expect(lostWorkouts(changed, copyWeek(changed, 0, 1)).map((w) => w.id)).toEqual([mon2]);
+    // An empty workout made by picking Workout for a free day goes without a word
+    const fri = setDay(one, 0, "sun", { type: "workout" });
+    expect(lostWorkouts(fri, setDay(fri, 0, "sun", { type: "free" }))).toEqual([]);
   });
 });
 

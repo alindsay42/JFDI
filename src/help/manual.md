@@ -29,6 +29,8 @@ Choose **1 week** if every week is the same. Choose 2, 3 or 4 weeks to give each
 
 Each week lists its workouts, up to 7. **+ Add day** adds one, **↑** and **↓** reorder them, and **×** removes one. Tap a workout to open it. In weeks 2 to 4, **Copy week 1 here** is a quick start.
 
+A change that would throw away a workout with exercises in it asks first, naming the workouts: fewer repeat weeks, a set day changed from Workout to Walk, Rest or Free, **Copy week 1 here** over a week with its own workouts, and **×** on a day. A week that's still just like week 1 goes without asking, as nothing is lost. Until you save, **Discard** brings back anything thrown away.
+
 ### Choosing exercises
 
 Inside a workout, **Choose exercises** shows two lists: every exercise on the left, the ones in this workout on the right.

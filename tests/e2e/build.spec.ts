@@ -445,6 +445,8 @@ async function doTodaysWorkout(page: Page) {
   await page.getByRole("button", { name: /Set 1 done/ }).first().click();
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  // Saved once it's back on Today
+  await expect(page).toHaveURL(/#\/today/);
 }
 
 test("ad hoc every 2 weeks with rest days: Today waits out the rest days and runs A, B, C, D, then A again", async ({ page }) => {
@@ -540,6 +542,8 @@ test("make a copy to change by itself, and move a start date later without losin
   await expect(page.getByRole("heading", { name: /Use this programme for Sam/ })).toBeVisible();
   await page.getByLabel("Programme name").fill("Base, lighter");
   await page.getByRole("button", { name: "Remove day 2" }).click();
+  await expect(page.getByRole("dialog")).toContainText("This throws away B, with its exercises.");
+  await page.getByRole("dialog").getByRole("button", { name: "Throw them away" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Saved.");
   await page.getByRole("link", { name: "Programmes", exact: true }).click();
@@ -609,4 +613,43 @@ test("choosing exercises: add everything shown, filters, take out, a reps range,
   await expect(page.locator(".group-superset")).toContainText("Back squat");
   await expect(page.locator(".group-superset")).toContainText("Plank");
   await expect(reps).toHaveValue("8-12");
+});
+
+test("fewer repeat weeks, a set day changed away from Workout, and Copy week 1 here ask before throwing workouts away", async ({ page }) => {
+  await startAs(page, "Sam");
+  await createProgramme(page, "Weeks");
+  await page.getByRole("radio", { name: "Set days" }).check();
+  await fillWorkout(page, /^Mon/, "Squat day", ["Back squat"]);
+  await page.getByRole("radio", { name: "2 weeks", exact: true }).check();
+  // Week 2's Monday gets its own exercises
+  await fillWorkout(page, /Squat day/, "Deadlift day", ["Deadlift"], "Week 2");
+  const week2 = page.getByRole("region", { name: "Week 2" });
+  const dialog = page.getByRole("dialog");
+
+  // Back to 1 week: asked, and Cancel keeps week 2
+  await page.getByRole("radio", { name: "1 week", exact: true }).click();
+  await expect(dialog).toContainText("Repeat every week?");
+  await expect(dialog).toContainText("This throws away Deadlift day, with its exercises.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("radio", { name: "2 weeks", exact: true })).toBeChecked();
+  await expect(week2).toContainText("Deadlift day");
+
+  // Week 2's Monday to Rest: asked, and Cancel keeps it a workout
+  await week2.getByRole("combobox", { name: "Mon is" }).selectOption({ label: "Rest" });
+  await expect(dialog).toContainText("Make Mon in week 2 Rest?");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(week2.getByRole("combobox", { name: "Mon is" })).toHaveValue("workout");
+  await expect(week2).toContainText("Deadlift day");
+
+  // Copy week 1 here: asked; yes replaces it
+  await week2.getByRole("button", { name: "Copy week 1 here" }).click();
+  await expect(dialog).toContainText("Copy week 1 over week 2?");
+  await dialog.getByRole("button", { name: "Throw them away" }).click();
+  await expect(week2).toContainText("Squat day");
+  await expect(week2).not.toContainText("Deadlift day");
+
+  // Now week 2 is just like week 1, going back to 1 week loses nothing, so isn't asked
+  await page.getByRole("radio", { name: "1 week", exact: true }).check();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Every week" })).toBeVisible();
 });
