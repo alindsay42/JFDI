@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.38.0 · 15 December 2026
+
+- **Sync keeps both walks.** A walk logged for the same person on the same day on two devices while the PC was off now keeps both, with both days' notes, instead of only one.
+- **A wrong clock no longer wins.** A device whose clock is fast used to win every clash and leave the others out of step while showing Synced. Now a change made after hearing of the other always counts, times are put right for a device whose clock is out, and a device whose change lost takes the PC's copy.
+- **Update the sync program on the home PC** to get these: download it again from **Settings**, **Sync with the home PC**, unzip it over the old folder, and run `install.cmd`.
+
 ## 0.37.0 · 15 December 2026
 
 - **Today moves on overnight.** A tablet left on Today now shows the new day when it's woken, so the morning's check-in and workout go on today, not yesterday.

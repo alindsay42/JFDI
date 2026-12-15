@@ -133,6 +133,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
           <div className="actions actions-start">
             <button type="button" className="btn btn-you" disabled={syncing} onClick={() => void syncByHand()}>{syncing ? "Syncing…" : "Sync now"}</button>
             <button type="button" className="btn btn-quiet" onClick={() => setLeaving(true)}>Stop syncing</button>
+            <a className="btn btn-quiet" href="./jfdi-sync.zip" download>Download the sync program</a>
           </div>
           <Confirm open={leaving} title="Stop syncing this device?" confirmLabel="Stop syncing" onCancel={() => setLeaving(false)}
             onConfirm={() => { setLeaving(false); void disconnect(db).then(nudgeSync); }}>

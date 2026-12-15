@@ -2,8 +2,8 @@
 // device over the home network. No dependencies: run it with Node (node jfdi-sync.mjs).
 //
 // Each app database (the real app, the test copy, a test version) is its own "space", kept in its own file,
-// so test data never mixes with real data. A record is the newest change anyone made to it: a change that's
-// older than what's here is turned down, and the device takes this copy instead.
+// so test data never mixes with real data. A change to the copy a device last heard of is taken; two devices
+// changing the same record unawares is a clash (see applyChanges), and a device turned down takes this copy.
 import { randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -11,25 +11,67 @@ import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const VERSION = "2";
+export const VERSION = "3";
 /** How long a device's "tell me when something changes" request is held open */
 export const WAIT_MS = 25_000;
 const SPACE = /^[a-z0-9-]{1,60}$/;
 const ORIGINS = [/^https:\/\/alindsay42\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const KEEP_BACKUPS = 30;
 
-/** Applies a device's changes to a space: each one is taken unless the copy here changed later. */
-export function applyChanges(space, changes) {
+/** The same value always gives the same text, whatever order its fields were written in. */
+const stable = (v) => Array.isArray(v) ? `[${v.map(stable).join(",")}]`
+  : v && typeof v === "object" ? `{${Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(",")}}`
+  : JSON.stringify(v) ?? "null";
+
+/**
+ * One day's record changed on two devices that hadn't heard of each other's change (both offline, say):
+ * keep both. Walks from both are kept; otherwise the later change's check-in wins, and notes from both are kept.
+ */
+export function mergeDays(older, newer) {
+  const merged = { ...older, ...newer };
+  const walks = [...(newer.activities ?? [])];
+  const have = new Set(walks.map(stable));
+  for (const a of older.activities ?? []) if (!have.has(stable(a))) { walks.push(a); have.add(stable(a)); }
+  if (walks.length) merged.activities = walks;
+  const a = older.notes?.trim(), b = newer.notes?.trim();
+  if (a && b && !b.includes(a) && !a.includes(b)) merged.notes = `${b}\n${a}`;
+  return merged;
+}
+
+/** Device clocks closer to this PC's than this are taken as right */
+const CLOCK_SLACK_MS = 60_000;
+
+/**
+ * Applies a device's changes to a space. `since` is how far the device had heard from this PC, and `clock` the
+ * time on the device when it sent them.
+ * - A change to the copy the device last heard of is taken, whatever the clocks say.
+ * - A change made while the copy here was changed by another device is a clash: a day's record keeps both,
+ *   and anything else keeps the later change. Times are put right for a device whose clock is out, so a
+ *   fast clock doesn't win every clash.
+ * Returns the keys turned down; the device is sent the copy here instead.
+ */
+export function applyChanges(space, changes, since = 0, clock = undefined, now = Date.now()) {
   const rejected = [];
+  const skew = typeof clock === "number" && Math.abs(clock - now) > CLOCK_SLACK_MS ? clock - now : 0;
   for (const c of changes) {
     const k = `${c.table}|${JSON.stringify(c.key)}`;
     const here = space.records[k];
-    if (here && here.at > c.at) {
-      rejected.push(k);
-      continue;
+    let at = c.at - skew;
+    let value = c.value;
+    if (here) {
+      const clash = here.seq > since;
+      if (clash && c.table === "days" && !c.deleted && !here.deleted && here.value && value) {
+        value = here.at > at ? mergeDays(value, here.value) : mergeDays(here.value, value);
+        at = Math.max(at, here.at);
+      } else if (clash && here.at > at) {
+        rejected.push(k);
+        continue;
+      }
+      // Times for one record only go forward, so every device sees the newest copy as newest
+      at = Math.max(at, here.at);
     }
     space.seq += 1;
-    space.records[k] = { table: c.table, key: c.key, at: c.at, seq: space.seq, ...(c.deleted ? { deleted: true } : { value: c.value }) };
+    space.records[k] = { table: c.table, key: c.key, at, seq: space.seq, ...(c.deleted ? { deleted: true } : { value }) };
   }
   return rejected;
 }
@@ -114,11 +156,15 @@ export function createSyncServer({ dir, token, origins = ORIGINS, log = () => {}
         try { input = JSON.parse(body); } catch { return send(400, { error: "Not JSON" }); }
         if (!Array.isArray(input.changes) || typeof input.since !== "number") return send(400, { error: "Expected since and changes" });
         const space = load(name);
-        const rejected = applyChanges(space, input.changes);
+        const rejected = applyChanges(space, input.changes, input.since, input.clock);
         if (input.changes.length) save(name);
         if (input.changes.length > rejected.length) wake(name);
         log(`${name}: ${input.changes.length - rejected.length} in, ${rejected.length} turned down`);
-        send(200, { seq: space.seq, changes: changesSince(space, input.since), rejected });
+        // A device turned down takes the copy here, even if it had heard of it before
+        const changes = changesSince(space, input.since);
+        const sending = new Set(changes.map((r) => `${r.table}|${JSON.stringify(r.key)}`));
+        for (const k of rejected) if (!sending.has(k)) changes.push(space.records[k]);
+        send(200, { seq: space.seq, changes, rejected });
       });
       return;
     }

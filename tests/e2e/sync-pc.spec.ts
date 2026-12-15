@@ -239,6 +239,44 @@ test("PC off: changes wait and go across when the app is next opened; the later 
   pc.stop();
 });
 
+test("PC off: a walk logged for the same person on the same day on two devices keeps both", async ({ browser }) => {
+  const pc = await homePc();
+  const tablet = await newDevice(browser);
+  await addPerson(tablet, "Alex");
+  await typeIn(tablet, pc.address);
+  await connected(tablet);
+  const desk = await newDevice(browser);
+  await typeIn(desk, pc.address);
+  await connected(desk);
+  await whoIsTraining(desk);
+  await choose(desk, /Alex/);
+
+  pc.stop();
+  await expect(tablet.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
+  await expect(desk.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
+  for (const [page, minutes] of [[desk, "30"], [tablet, "50"]] as const) {
+    await go(page, "#/today");
+    await page.getByRole("button", { name: "Log a walk" }).click();
+    await page.getByLabel("Walk minutes").fill(minutes);
+    await page.getByRole("button", { name: "Log walk" }).click();
+    await expect(page.getByText(`Walk, ${minutes} minutes`)).toBeVisible();
+  }
+
+  await pc.start();
+  for (const page of [desk, tablet]) {
+    await go(page, "#/settings");
+    await page.reload();
+    await connected(page);
+  }
+  await desk.reload();
+  for (const page of [tablet, desk]) {
+    await go(page, "#/today");
+    await expect(page.getByText("Walk, 30 minutes")).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText("Walk, 50 minutes")).toBeVisible();
+  }
+  pc.stop();
+});
+
 test("someone removed on the home PC goes from the other devices; Stop syncing keeps everything here", async ({ browser }) => {
   const pc = await homePc();
   const tablet = await newDevice(browser);
