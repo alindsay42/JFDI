@@ -37,6 +37,28 @@ test("Today shows the next workout with its targets, after the daily check", asy
   await expect(page.getByRole("heading", { name: "Session B" })).toBeVisible();
 });
 
+test("Today left open overnight moves on to the new day, and files the check-in there", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-04T21:00:00") }); // a Monday evening
+  await dianeOnBlock1(page);
+  await expect(page.getByRole("heading", { name: "Monday 4 January" })).toBeVisible();
+  await page.getByRole("radio", { name: /Amber/ }).check();
+
+  // The tablet sleeps on Today; the next morning it's Tuesday, with no check-in yet
+  await page.clock.fastForward("10:00:00");
+  await expect(page.getByRole("heading", { name: "Tuesday 5 January" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: /Amber/ })).not.toBeChecked();
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
+  await page.getByRole("button", { name: "Finish workout" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+
+  // Monday keeps its Amber, and Tuesday has the Green check-in and the workout
+  await page.getByRole("link", { name: "Progress" }).click();
+  await expect(page.getByRole("gridcell", { name: /^Tuesday, 5 January 2027, 1 workout, Green day/ })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: /^Monday, 4 January 2027, Amber day/ })).toBeVisible();
+});
+
 test("do a workout: tick sets, change a weight, rest timer, remove and add exercises, finish", async ({ page }) => {
   await dianeOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();
@@ -161,6 +183,34 @@ test("supersets: drop a line from a round, add a round, remove and restore the w
   await expect(superset.locator(".round")).toHaveCount(6);
 });
 
+test("supersets: × only on each exercise's last round, so the rounds after never move up", async ({ page }) => {
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  const superset = page.getByRole("region", { name: "Superset" });
+  const round = (n: number) => superset.locator(".round").nth(n - 1);
+  await expect(superset.locator(".round")).toHaveCount(5);
+  // Tick round 3's row; the middle rounds have no ×, so round 3 stays where it is
+  await round(3).getByRole("button", { name: "Barbell row done" }).click();
+  for (const n of [1, 2, 3, 4]) await expect(round(n).getByRole("button", { name: "Remove Barbell row" })).toHaveCount(0);
+  await round(5).getByRole("button", { name: "Remove Barbell row" }).click();
+  await expect(round(5).locator(".set-row")).toHaveCount(1);
+  await expect(round(3).getByRole("button", { name: "Barbell row done" })).toHaveAttribute("aria-pressed", "true");
+  await expect(round(2).getByRole("button", { name: "Barbell row done" })).toHaveAttribute("aria-pressed", "false");
+  // Now round 4 is the row's last, so it can go
+  await expect(round(4).getByRole("button", { name: "Remove Barbell row" })).toHaveCount(1);
+});
+
+test("a workout note being typed is kept if the app closes before tapping away", async ({ page }) => {
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await page.getByLabel("Notes", { exact: true }).fill("Left knee a bit sore");
+  await page.waitForTimeout(300);
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Notes" })).toHaveValue("Left knee a bit sore");
+});
+
 test("48-hour check: asked the day after, a wrong tap can be changed, and it shows in the day's log", async ({ page }) => {
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") }); // a Friday
   await dianeOnBlock1(page);
@@ -174,6 +224,7 @@ test("48-hour check: asked the day after, a wrong tap can be changed, and it sho
   await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Finish" }).click();
+  await expect(page).toHaveURL(/#\/today/);
   // Not asked on the day itself
   await expect(page.getByRole("heading", { name: /felt since/ })).toHaveCount(0);
 

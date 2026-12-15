@@ -146,6 +146,8 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time.
 - **Walks:** log a walk with its minutes. On a planned walk day this is shown straight away.
 
+Left open overnight, Today moves on to the new day by itself when the screen is woken, so a check-in or workout goes on the day it's done.
+
 ## During a workout
 
 - **The clock** at the top says how long the workout has been going.
@@ -153,11 +155,11 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **Tick a set** when it's done. The rest timer starts, and beeps and vibrates when rest is over.
 - **Change the weight, reps or RPE** on any set before or after ticking it. RPE is how hard it felt, out of 10.
 - **Last time:** each set shows a faint note such as "last 45kg × 5". Tap it to copy just that set's numbers in. **Use last time** at the top of an exercise (or group) fills every set not yet ticked. If your last workout was a deload, it shows the one before and says so.
-- **+ Set** adds a set, and **×** removes one. In supersets and giant sets, **+ Round** adds a round and **×** removes a single line.
+- **+ Set** adds a set, and **×** removes one. In supersets and giant sets, **+ Round** adds a round, and **×** on an exercise's last round removes that line. The other rounds stay where they are; a line in an earlier round you don't do is just left unticked, and kept as not done.
 - **Swap** an exercise for a stand-in, for this workout only, such as DB bench when the bench is taken. Close variations are listed first; **Show more** adds other exercises with the same movement. Only what the gym you're training at can do is offered. The stand-in keeps the sets and reps, and starts from the weights you lifted on it last time; if you've never done it, the weight is blank for you to fill in. Fill it in before ticking, so it shows in **Lift progress**. The planned exercise's progression isn't affected, and the log shows "instead of". Swap again for **Back to** the planned exercise. In a superset or giant set, **Swap** asks which exercise first. An exercise can be swapped until one of its sets is ticked.
 - **Remove** takes out a whole exercise or group, with an optional reason. Sets already done are kept. **Undo remove** brings it back.
 - **+ Add an exercise** adds one that wasn't planned.
-- **Notes** are saved with the workout.
+- **Notes** are saved with the workout as you type.
 - **Finish workout** when you're done. **End early** keeps what you've done. **Discard** throws the workout away, as if it never started.
 
 ## Progress

@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.37.0 · 15 December 2026
+
+- **Today moves on overnight.** A tablet left on Today now shows the new day when it's woken, so the morning's check-in and workout go on today, not yesterday.
+- **Workout notes are saved as you type,** like weights and reps, so a note isn't lost if the app closes before you tap somewhere else.
+- **Supersets keep their rounds in place.** × now only takes off an exercise's last round, so a ticked line can no longer slide up into an earlier round and look unticked.
+
 ## 0.36.0 · 12 December 2026
 
 - **A deload from Today says what comes next.** The note now reads from the programme's After a deload setting, the same rule as a planned deload: "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". Before, it always said the second, even when the next block restarted lower.
