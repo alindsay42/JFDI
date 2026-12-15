@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { JFDIProgrammeFile } from "../../src/formats/generated/programme.ts";
 import { validateBackup } from "../../src/formats/validate.js";
 import {
-  backupDue, BackupError, backupFileName, buildBackup, importRebuildLog, logFor, parseBackup, recordBackup, restoreBackup,
+  backupDue, BackupError, backupFileName, buildBackup, checkRebuildLog, importRebuildLog, importRebuildLogSafely, logFor, parseBackup, recordBackup,
+  restoreBackup, undoRestore,
 } from "../../src/store/backup.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
 import { BUNDLED_PROGRAMMES, equipment, library } from "../../src/store/household.ts";
@@ -154,6 +155,26 @@ describe("importing from Rebuild Log", () => {
     const again = await importRebuildLog(db, "andrew", rebuildBackup);
     expect(again.sessionsUpdated).toBe(25);
     expect((await db.sessions.get(["andrew", first.id]))?.notes).toBe("Logged in J.F.D.I.");
+  });
+
+  it("says first whose history the sessions are already in, and can be undone", async () => {
+    await addProfile(db, "Andrew", "#2563eb");
+    await addProfile(db, "Diane", "#7c3aed");
+    expect(await checkRebuildLog(db, "andrew", rebuildBackup)).toEqual({ sessions: 26, elsewhere: [], alreadyHere: false });
+    await importRebuildLogSafely(db, "andrew", rebuildBackup, app);
+    expect(await checkRebuildLog(db, "andrew", rebuildBackup)).toEqual({ sessions: 26, elsewhere: [], alreadyHere: true });
+    // The same file for Diane would double it
+    expect(await checkRebuildLog(db, "diane", rebuildBackup)).toEqual({ sessions: 26, elsewhere: [{ profile: "andrew", name: "Andrew", sessions: 26 }], alreadyHere: false });
+    await importRebuildLogSafely(db, "diane", rebuildBackup, app, new Date("2026-12-15T10:00:00Z"));
+    expect(await db.sessions.where("profile").equals("diane").count()).toBe(26);
+    expect((await db.settings.get("beforeRestore"))?.value).toMatchObject({ kind: "import", from: "Diane", at: "2026-12-15T10:00:00.000Z" });
+    // Undo takes Diane's copy away, and leaves Andrew's
+    await undoRestore(db, app);
+    expect(await db.sessions.where("profile").equals("diane").count()).toBe(0);
+    expect(await db.sessions.where("profile").equals("andrew").count()).toBe(26);
+    // A file that can't be read is refused before anything is kept
+    await expect(importRebuildLogSafely(db, "andrew", "not json", app)).rejects.toThrow("can't be read");
+    await expect(checkRebuildLog(db, "andrew", "not json")).rejects.toThrow("can't be read");
   });
 
   it("explains files that aren't Rebuild Log backups", async () => {

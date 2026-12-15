@@ -86,6 +86,7 @@ test.describe("on the PC", () => {
     await addPerson(page, "Andrew", "Blue");
     await page.goto("./#/settings");
     await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+    await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("26 new sessions");
     await addPerson(page, "Brodie", "Green");
     await addPerson(page, "Diane", "Purple");

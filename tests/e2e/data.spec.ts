@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const REBUILD_BACKUP = "tests/fixtures/rebuild-log-backup-sample.json";
@@ -24,9 +25,11 @@ test("import Rebuild Log history, then again without doubling it", async ({ page
   await addPerson(page, "Andrew", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("26 new sessions, 54 days, 9 weigh-ins");
 
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("0 new sessions, 26 updated");
 
   await page.getByRole("link", { name: "Progress" }).click();
@@ -41,6 +44,7 @@ test("back up on one tablet and restore on another", async ({ page, browser }) =
   await addPerson(page, "Andrew", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("26 new sessions");
   await addPerson(page, "Diane", "Purple");
   await page.goto("./#/settings");
@@ -89,6 +93,7 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   await addPerson(page, "Andrew", "Blue");
   await page.goto("./#/settings");
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("26 new sessions");
   const andrewOnly = await saveBackup(page);
   await addPerson(page, "Diane", "Purple");
@@ -98,6 +103,8 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   await page.goto("./#/settings");
   await page.getByRole("button", { name: "Remove Diane" }).click();
   await page.getByRole("dialog", { name: "Remove Diane?" }).getByRole("button", { name: "Remove Diane" }).click();
+  // Gone once her Remove button is (reading straight away raced the removal, about 1 run in 4)
+  await expect(page.getByRole("button", { name: "Remove Diane" })).toHaveCount(0);
   expect(await people(page)).toEqual(["Andrew"]);
   await page.goto("./#/settings");
   await page.getByTestId("Choose a backup to restore").setInputFiles(both);
@@ -132,7 +139,12 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   await page.goto("./#/settings");
   await expect(page.getByText(/Last restore: .* undid the restore of/)).toBeVisible();
   await page.getByRole("button", { name: "Undo this restore" }).click();
-  await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
+  const undo = page.getByRole("dialog", { name: "Undo the last restore?" });
+  // This time Diane would go, so it says so and waits for a tick
+  await expect(undo).toContainText("so they'd be removed: 1 person. People: Diane.");
+  await expect(undo.getByRole("button", { name: "Undo the restore" })).toBeDisabled();
+  await undo.getByLabel("I understand these will be removed").check();
+  await undo.getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back");
   expect(await people(page)).toEqual(["Andrew"]);
 });
@@ -229,6 +241,96 @@ test("the restore test files do what their README says", async ({ page }) => {
   await page.getByRole("dialog", { name: "Undo the last restore?" }).getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back");
   expect(await onDevice(page)).toEqual(step3);
+});
+
+test("Rebuild Log import asks whose history first, warns before doubling it into someone else, and can be undone", async ({ page }) => {
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await addPerson(page, "Diane", "Purple");
+  await page.goto("./#/settings");
+  await page.getByLabel("Whose history").selectOption({ label: "Andrew" });
+  await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  const ask = page.getByRole("dialog", { name: "Import into Andrew's history?" });
+  await expect(ask).toContainText("This Rebuild Log backup has 26 sessions");
+  // Cancel brings in nothing
+  await ask.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  await ask.getByRole("button", { name: "Import", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("26 new sessions");
+
+  // The same file into Diane: it says they're Andrew's, and waits for a tick
+  await page.getByLabel("Whose history").selectOption({ label: "Diane" });
+  await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
+  const diane = page.getByRole("dialog", { name: "Import into Diane's history?" });
+  await expect(diane).toContainText("26 of these sessions are already in Andrew's history");
+  await expect(diane.getByRole("button", { name: "Import", exact: true })).toBeDisabled();
+  await diane.getByLabel("Yes, import them into Diane's history too").check();
+  await diane.getByRole("button", { name: "Import", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Imported into Diane's history: 26 new sessions");
+
+  // Undo takes Diane's copy away
+  await expect(page.getByText(/Last change: .* imported a Rebuild Log backup into Diane's history/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo this import" }).click();
+  const undo = page.getByRole("dialog", { name: "Undo the last import?" });
+  await expect(undo).toContainText("so they'd be removed: 26 sessions, 54 days of check-ins and walks and 9 weigh-ins");
+  await undo.getByLabel("I understand these will be removed").check();
+  await undo.getByRole("button", { name: "Undo the import" }).click();
+  await expect(page.getByRole("region", { name: "Restore a backup" }).getByRole("status")).toContainText("Put everything back as it was before the import");
+  await page.goto("./#/who");
+  await page.getByRole("button", { name: "Diane", exact: true }).click();
+  await page.getByRole("link", { name: "Progress" }).click();
+  await expect(page.getByText(/^Nothing logged yet/)).toBeVisible();
+});
+
+test("Replace everything names a workout under way", async ({ page }) => {
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  const empty = await saveBackup(page);
+  // A workout started from a blank programme isn't possible, so one under way is put straight on the device
+  await page.evaluate(async () => {
+    const name = (await indexedDB.databases()).map((d) => d.name!).find((n) => n.startsWith("jfdi"))!;
+    const idb = await new Promise<IDBDatabase>((ok) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); });
+    await new Promise((ok) => {
+      const tx = idb.transaction("sessions", "readwrite");
+      tx.objectStore("sessions").put({
+        profile: "andrew", id: "2026-12-15-a", date: "2026-12-15", startedAt: "2026-12-15T10:00:00Z", finishedAt: null, status: "active",
+        programme: null, session: { id: "a", name: "Session A" }, readiness: null, exercises: [], endedEarly: null, check48h: null,
+      });
+      tx.oncomplete = ok;
+    });
+    idb.close();
+  });
+  await page.goto("./#/settings");
+  await page.getByTestId("Choose a backup to restore").setInputFiles(empty);
+  await page.getByRole("dialog", { name: "Restore this backup?" }).getByRole("button", { name: "Replace everything…" }).click();
+  const replace = page.getByRole("dialog", { name: "Replace everything on this device?" });
+  await expect(replace).toContainText("so they'd be removed: 1 session");
+  await expect(replace).toContainText("That includes a workout under way: Andrew's Session A.");
+});
+
+test("Add what's missing keeps a different exercise with the same name apart, under a name of its own", async ({ page }) => {
+  const own = (measure: string, implement: string) => ({
+    id: "own-ab-wheel-rollout", name: "Ab wheel rollout", family: "own", measure, implement, pattern: "core", requires: [],
+  });
+  const file = (exercises: unknown[]) => ({
+    name: "b.json", mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-12-01T10:00:00Z", app: { version: "test" }, profiles: [], programmes: [], logs: [], exercises })),
+  });
+  await page.goto("./");
+  await addPerson(page, "Andrew", "Blue");
+  await page.goto("./#/settings");
+  await page.getByTestId("Choose a backup to restore").setInputFiles(file([own("time", "band")]));
+  await page.getByRole("dialog", { name: "Restore this backup?" }).getByRole("button", { name: "Add what's missing" }).click();
+  await expect(page.getByRole("status")).toContainText("Added 1 own exercise");
+
+  // Another device's "Ab wheel rollout" counts weight and reps: it's kept, apart, as "Ab wheel rollout (2)"
+  await page.getByTestId("Choose a backup to restore").setInputFiles(file([own("load", "other")]));
+  await page.getByRole("dialog", { name: "Restore this backup?" }).getByRole("button", { name: "Add what's missing" }).click();
+  await expect(page.getByRole("status")).toContainText("Added 1 own exercise");
+  await expect(page.getByRole("status")).toContainText(`The backup's "Ab wheel rollout" is a different exercise from the one here, so it's kept as "Ab wheel rollout (2)".`);
+  await page.goto("./#/exercises");
+  await expect(page.locator("main")).toContainText("Ab wheel rollout (2)");
 });
 
 test("files that aren't the right kind are explained", async ({ page }) => {
@@ -376,6 +478,29 @@ test.describe("on a tablet", () => {
     await page.goto("./#/settings");
     await expect(page.getByRole("button", { name: "Save a backup" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Share a backup…" })).toHaveCount(0);
+  });
+
+  test("a restore made on a tablet can still be undone after reopening the app, and says what it would remove", async ({ page }) => {
+    await page.goto("./");
+    await page.getByRole("link", { name: "Restore a backup instead" }).click();
+    await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "demo.json", mimeType: "application/json", buffer: readFileSync("test-copy/demo.json") });
+    await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Restored");
+    // With data on it now, the tablet doesn't offer another restore
+    await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Undo this restore" })).toBeVisible();
+
+    // The app is closed and opened again: Undo is still there
+    await page.reload();
+    await page.goto("./#/settings");
+    await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo this restore" }).click();
+    const undo = page.getByRole("dialog", { name: "Undo the last restore?" });
+    await expect(undo).toContainText("These were added on this device since the restore, so they'd be removed: 1 person, 1 programme, 138 sessions");
+    await expect(undo).toContainText("People: Sam (demo).");
+    await undo.getByLabel("I understand these will be removed").check();
+    await undo.getByRole("button", { name: "Undo the restore" }).click();
+    await expect(page.getByRole("status")).toContainText("Put everything back as it was before the restore");
   });
 
   test("an empty tablet can still restore", async ({ page }) => {

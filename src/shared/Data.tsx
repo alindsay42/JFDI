@@ -2,10 +2,10 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useRef, useState, type ReactNode } from "react";
 import type { JFDIBackup } from "../formats/generated/backup.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
-import { anything, combine, isEmpty, loss, sessionCount, type Counts } from "../engine/restore.ts";
+import { anything, combine, isEmpty, loss, sessionCount, type Counts, type Loss } from "../engine/restore.ts";
 import {
-  BEFORE_RESTORE, BackupError, backupFileName, buildBackup, importRebuildLog, parseBackup, recordBackup, restoreSafely, undoRestore,
-  type BeforeRestore, type ImportSummary, type RestoreKind,
+  BEFORE_RESTORE, BackupError, backupFileName, buildBackup, checkRebuildLog, importRebuildLogSafely, parseBackup, recordBackup, restoreSafely,
+  undoRestore, type BeforeRestore, type ImportCheck, type ImportSummary,
 } from "../store/backup.ts";
 import { db } from "../store/db.ts";
 import { Confirm } from "./Confirm.tsx";
@@ -153,20 +153,41 @@ function countsText(c: Counts): string {
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0] ?? "nothing";
 }
 
-const KIND_DONE: Record<RestoreKind, string> = {
-  add: "added what was missing from the backup of",
-  replace: "replaced everything with the backup of",
-  undo: "undid the restore of",
-};
+/** "Last restore: on 9 Dec 2026, 10:00, added what was missing from the backup of 8 Dec 2026, 20:00." */
+function lastChange(b: BeforeRestore): string {
+  const at = formatDateTime(b.at);
+  if (b.kind === "import") return `Last change: on ${at}, imported a Rebuild Log backup into ${b.from}'s history.`;
+  const done = { add: "added what was missing from the backup of", replace: "replaced everything with the backup of", undo: "undid the restore of" }[b.kind];
+  return `Last restore: on ${at}, ${done} ${formatDateTime(b.from)}.`;
+}
+
+/** What would go, for Replace everything and Undo: counts, people, programmes, and any workout under way. */
+function LossList({ lead, lost, syncing }: { lead: string; lost: Loss; syncing: boolean }) {
+  if (!anything(lost.removed)) return null;
+  return (
+    <>
+      <p>
+        <strong>{lead}, so they'd be removed: {countsText(lost.removed)}.</strong>
+        {lost.people.length > 0 && ` People: ${lost.people.join(", ")}.`}
+        {lost.programmes.length > 0 && ` Programmes: ${lost.programmes.join(", ")}.`}
+      </p>
+      {lost.inProgress.length > 0 && <p><strong>That includes a workout under way: {lost.inProgress.join(", ")}.</strong></p>}
+      {syncing && <p><strong>This device syncs with the home PC, so they'd be removed from every synced device.</strong></p>}
+    </>
+  );
+}
 
 type Step = { file: JFDIBackup; here: JFDIBackup; stage: "choose" | "replace" };
 
-export function RestoreSection() {
+/** Restoring a backup. `canChoose` is false on a tablet with data: it can only undo a restore made on it. */
+export function RestoreSection({ canChoose = true }: { canChoose?: boolean }) {
   const syncing = !!useSyncStatus()?.config;
   const before = useLiveQuery(async () => (await db.settings.get(BEFORE_RESTORE))?.value as BeforeRestore | undefined);
   const [step, setStep] = useState<Step | null>(null);
   const [understood, setUnderstood] = useState(false);
-  const [undoing, setUndoing] = useState(false);
+  // Undo: what would go, worked out when it's asked
+  const [undoing, setUndoing] = useState<Loss | null>(null);
+  const [undoUnderstood, setUndoUnderstood] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 
   const empty = step ? isEmpty(step.here) : false;
@@ -187,7 +208,11 @@ export function RestoreSection() {
       .then((got) => setOutcome({
         kind: "ok",
         text: kind === "add"
-          ? got && anything(got) ? `Added ${countsText(got)} from the backup of ${formatDateTime(s.file.exportedAt)}. Nothing else changed.`
+          ? got && anything(got.added)
+            ? <>
+              Added {countsText(got.added)} from the backup of {formatDateTime(s.file.exportedAt)}. Nothing else changed.
+              {got.renamed.map((r) => <p key={r.to}>The backup's "{r.from}" is a different exercise from the one here, so it's kept as "{r.to}". Rename it under Your exercises.</p>)}
+            </>
             : `Everything in the backup of ${formatDateTime(s.file.exportedAt)} was already here, so nothing changed.`
           : isEmpty(s.here) ? `Restored the backup from ${formatDateTime(s.file.exportedAt)}.`
             : `Replaced everything with the backup of ${formatDateTime(s.file.exportedAt)}.`,
@@ -198,9 +223,15 @@ export function RestoreSection() {
   return (
     <section className="card" aria-labelledby="restore-heading">
       <h3 id="restore-heading">Restore a backup</h3>
-      <p>Brings back what's in a J.F.D.I. backup file. You choose whether to add what's missing from this device, or replace everything. Either way, it can be undone.</p>
-      <p className="hint">To move to a new tablet, connect it to the home PC instead.</p>
-      <div className="actions actions-start">
+      {canChoose ? (
+        <>
+          <p>Brings back what's in a J.F.D.I. backup file. You choose whether to add what's missing from this device, or replace everything. Either way, it can be undone.</p>
+          <p className="hint">To move to a new tablet, connect it to the home PC instead.</p>
+        </>
+      ) : (
+        <p className="hint">Restoring a backup is on the home PC. A restore made on this device can still be undone here.</p>
+      )}
+      {canChoose && <div className="actions actions-start">
         <FileButton
           label="Choose a backup to restore"
           onFile={(text) => {
@@ -212,12 +243,15 @@ export function RestoreSection() {
             } catch (err) { setOutcome(failure(err)); }
           }}
         />
-      </div>
+      </div>}
       <Result outcome={outcome} />
       {before && (
         <div className="restore-undo">
-          <p>Last restore: on {formatDateTime(before.at)}, {KIND_DONE[before.kind]} {formatDateTime(before.from)}.</p>
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => setUndoing(true)}>Undo this restore</button>
+          <p>{lastChange(before)}</p>
+          <button type="button" className="btn btn-quiet btn-small"
+            onClick={() => { setUndoUnderstood(false); void buildBackup(db, APP).then((here) => setUndoing(loss(here, before.backup))); }}>
+            {before.kind === "import" ? "Undo this import" : "Undo this restore"}
+          </button>
         </div>
       )}
 
@@ -267,14 +301,7 @@ export function RestoreSection() {
                 {lost.older.file ? ` the backup's newest is ${formatShortDate(lost.older.file)}.` : " the backup has no sessions."}
               </p>
             )}
-            {losing && (
-              <p>
-                <strong>These are on this device but not in the backup, so they'd be removed: {countsText(lost!.removed)}.</strong>
-                {lost!.people.length > 0 && ` People: ${lost!.people.join(", ")}.`}
-                {lost!.programmes.length > 0 && ` Programmes: ${lost!.programmes.join(", ")}.`}
-              </p>
-            )}
-            {losing && syncing && <p><strong>This device syncs with the home PC, so they'd be removed from every synced device.</strong></p>}
+            {losing && <LossList lead="These are on this device but not in the backup" lost={lost!} syncing={syncing} />}
           </div>
         )}
         {losing ? (
@@ -289,19 +316,32 @@ export function RestoreSection() {
       </Confirm>
 
       <Confirm
-        open={undoing}
-        title="Undo the last restore?"
-        confirmLabel="Undo the restore"
-        onCancel={() => setUndoing(false)}
+        open={undoing !== null}
+        title={before?.kind === "import" ? "Undo the last import?" : "Undo the last restore?"}
+        confirmLabel={before?.kind === "import" ? "Undo the import" : "Undo the restore"}
+        danger={!!undoing && anything(undoing.removed)}
+        confirmDisabled={!!undoing && anything(undoing.removed) && !undoUnderstood}
+        onCancel={() => setUndoing(null)}
         onConfirm={() => {
-          setUndoing(false);
+          setUndoing(null);
+          const what = before?.kind === "import" ? "import" : "restore";
           undoRestore(db, APP)
-            .then(() => setOutcome({ kind: "ok", text: "Put everything back as it was before the restore. You can undo this too." }))
+            .then(() => setOutcome({ kind: "ok", text: `Put everything back as it was before the ${what}. You can undo this too.` }))
             .catch((err) => setOutcome(failure(err)));
         }}
       >
-        {before && <p>This puts everything back as it was on {formatDateTime(before.at)}, just before the restore.</p>}
-        <p>Anything changed on this device since then goes back too.{syncing && " The change reaches every synced device."}</p>
+        {before && <p>This puts everything back as it was on {formatDateTime(before.at)}, just before the {before.kind === "import" ? "import" : "restore"}.</p>}
+        {undoing && anything(undoing.removed) ? (
+          <>
+            <LossList lead={`These were added on this device since the ${before?.kind === "import" ? "import" : "restore"}`} lost={undoing} syncing={syncing} />
+            <label className="check">
+              <input type="checkbox" checked={undoUnderstood} onChange={(e) => setUndoUnderstood(e.target.checked)} />
+              <span>I understand these will be removed</span>
+            </label>
+          </>
+        ) : (
+          <p>Nothing would be removed. Anything changed on this device since then goes back too.{syncing && " The change reaches every synced device."}</p>
+        )}
       </Confirm>
     </section>
   );
@@ -311,7 +351,19 @@ export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProf
   const [who, setWho] = useState(defaultProfile ?? profiles[0]?.id ?? "");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [busy, setBusy] = useState(false);
+  // A file chosen, waiting for a yes, with what importing it would do
+  const [asking, setAsking] = useState<{ text: string; check: ImportCheck } | null>(null);
+  const [understood, setUnderstood] = useState(false);
   const person = profiles.find((p) => p.id === who);
+  const doubled = !!asking && asking.check.elsewhere.length > 0;
+  const run = (text: string) => {
+    setAsking(null);
+    setBusy(true);
+    importRebuildLogSafely(db, who, text, APP)
+      .then((s) => setOutcome({ kind: "ok", text: <ImportResult name={person!.name} s={s} /> }))
+      .catch((err) => setOutcome(failure(err)))
+      .finally(() => setBusy(false));
+  };
   return (
     <section className="card" aria-labelledby="import-heading">
       <h3 id="import-heading">Import from Rebuild Log</h3>
@@ -331,18 +383,36 @@ export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProf
               label="Choose a Rebuild Log backup"
               disabled={busy || !person}
               onFile={(text) => {
-                setBusy(true);
                 setOutcome(null);
-                importRebuildLog(db, who, text)
-                  .then((s) => setOutcome({ kind: "ok", text: <ImportResult name={person!.name} s={s} /> }))
-                  .catch((err) => setOutcome(failure(err)))
-                  .finally(() => setBusy(false));
+                setUnderstood(false);
+                checkRebuildLog(db, who, text)
+                  .then((check) => setAsking({ text, check }))
+                  .catch((err) => setOutcome(failure(err)));
               }}
             />
           </div>
         </>
       )}
       <Result outcome={outcome} />
+      <Confirm open={asking !== null} title={`Import into ${person?.name ?? ""}'s history?`} confirmLabel="Import"
+        danger={doubled} confirmDisabled={doubled && !understood}
+        onCancel={() => setAsking(null)} onConfirm={() => run(asking!.text)}>
+        <p>This Rebuild Log backup has {plural(asking?.check.sessions ?? 0, "session")}, with their walks, check-ins and weigh-ins. They go into <strong>{person?.name}</strong>'s history.</p>
+        {asking?.check.alreadyHere && <p>They're all in {person?.name}'s history already, so only anything changed is brought up to date. Nothing is doubled.</p>}
+        {doubled && (
+          <div className="restore-warning">
+            <p><strong>
+              {asking!.check.elsewhere.map((e) => `${plural(e.sessions, "of these sessions is", "of these sessions are")} already in ${e.name}'s history`).join("; ")}.
+              {" "}Importing into {person?.name} as well would put them in both. Is {person?.name} the right person?
+            </strong></p>
+            <label className="check">
+              <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+              <span>Yes, import them into {person?.name}'s history too</span>
+            </label>
+          </div>
+        )}
+        <p className="hint">You can undo this afterwards on this device, under Restore a backup.</p>
+      </Confirm>
     </section>
   );
 }

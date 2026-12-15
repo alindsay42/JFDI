@@ -8,6 +8,7 @@ import { deleteProfile, setProfileColour, setProfileName, setProfilePhoto } from
 import { SyncCard } from "../sync/SyncCard.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { BackupSection, ImportSection, RestoreSection, saveBackupFile } from "./Data.tsx";
+import { BEFORE_RESTORE } from "../store/backup.ts";
 import { usePC } from "./device.ts";
 import { go } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
@@ -27,6 +28,8 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
   const wasEmpty = useRef(false);
   if (empty) wasEmpty.current = true;
   const household = pc || wasEmpty.current;
+  // A restore made on this device can be undone here, even on a tablet, for as long as it's kept
+  const undoable = useLiveQuery(async () => !!(await db.settings.get(BEFORE_RESTORE)));
 
   const body = (
     <>
@@ -58,7 +61,7 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
         </div>
       </section>
       {pc && <People profiles={profiles} />}
-      {household && <RestoreSection />}
+      {(household || undoable) && <RestoreSection canChoose={pc || !!empty || (wasEmpty.current && !undoable)} />}
       {pc && <ImportSection profiles={profiles} defaultProfile={profile?.id} />}
       {!household && (
         <p className="settings-pc-note">Removing a person, restoring a backup and importing history change things for everyone, so they're on the home PC.</p>

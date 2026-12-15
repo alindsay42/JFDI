@@ -78,7 +78,7 @@ test("help: from the bottom of any screen, with contents that jump to each secti
   await contents.getByRole("link", { name: "Backup" }).click();
   await expect(page).toHaveURL(/#\/help\/backup$/);
   await expect(page.getByRole("heading", { name: "Backup", level: 2 })).toBeInViewport();
-  await expect(page.getByText("Importing the same file again doesn't double anything up.")).toBeVisible();
+  await expect(page.getByText("Importing the same file again for the same person doesn't double anything up.")).toBeVisible();
 });
 
 test("what's new: from the bottom of any screen, and Today says what changed after an update", async ({ page }) => {
