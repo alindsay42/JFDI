@@ -137,6 +137,7 @@ test("building reps: Today says so, the workout says what to beat, and top of th
   }
   await page.getByRole("button", { name: "Finish workout" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Finish/ }).click();
+  await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
   await nextA(page);
   await expect(today(page, "Romanian deadlift").locator(".tag")).toHaveText("up");
   await expect(await during(page, "Romanian deadlift")).toHaveText("up");
