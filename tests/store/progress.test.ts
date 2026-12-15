@@ -61,10 +61,26 @@ describe("editing a finished workout", () => {
     expect((await db.sessions.get(["diane", s.id]))?.notes).toBe("Later");
   });
 
-  it("deletes a workout", async () => {
+  it("deletes a workout, keeping the day's check-in", async () => {
     const s = await finished();
     await deleteSession(db, "diane", s.id);
     expect(await db.sessions.count()).toBe(0);
+    // The check-in was only on the workout: it moves onto the day
+    expect(await db.days.get(["diane", "2027-01-01"])).toMatchObject({ readiness: "green" });
+  });
+
+  it("deleting a workout leaves a check-in already on the day, and anything else there, as it was", async () => {
+    const s = await finished();
+    await db.days.put({ profile: "diane", date: "2027-01-01", readiness: "amber", notes: "Tired" } as never);
+    await deleteSession(db, "diane", s.id);
+    expect(await db.days.get(["diane", "2027-01-01"])).toMatchObject({ readiness: "amber", notes: "Tired" });
+    // A workout with no check-in, or one already gone, leaves the days alone
+    await db.days.clear();
+    const t = await finished();
+    await db.sessions.put({ ...t, readiness: null });
+    await deleteSession(db, "diane", t.id);
+    await deleteSession(db, "diane", "not-there");
+    expect(await db.days.count()).toBe(0);
   });
 });
 

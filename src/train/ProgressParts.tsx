@@ -259,6 +259,7 @@ function SessionLog({ s, p, person, history }: { s: SessionRecord; p: Programme 
       <Confirm open={deleting} title={`Delete ${s.session.name}?`} confirmLabel="Delete" danger onCancel={() => setDeleting(false)}
         onConfirm={() => { setDeleting(false); void deleteSession(db, s.profile, s.id); }}>
         <p>This workout and its sets are removed from {formatShortDate(s.date)}. Next time's weights are worked out without it.</p>
+        {s.readiness && <p>The day's check-in stays.</p>}
       </Confirm>
     </article>
   );
@@ -607,12 +608,19 @@ function BodyweightGoals({ profileId, goals, next, today }: {
   const value = Number(kg.replace(",", "."));
   const name = (g: { kg: number; by: string; label?: string }) => `${g.label ? `${g.label}: ` : ""}${formatKg(g.kg)} by ${formatShortDate(g.by)}`;
 
-  const save = (e: FormEvent) => {
-    e.preventDefault();
-    setError("");
+  // A goal already on that date is only replaced once they've said so
+  const [replacing, setReplacing] = useState<{ kg: number; by: string; label?: string } | null>(null);
+  const store = () => {
     addBodyweightGoal(db, profileId, { kg: value, by, label }, today)
       .then(() => { setOpen(false); setKg(""); setBy(""); setLabel(""); })
       .catch((err: Error) => setError(err.message));
+  };
+  const save = (e: FormEvent) => {
+    e.preventDefault();
+    setError("");
+    const same = goals.find((g) => g.by === by);
+    if (same) setReplacing(same);
+    else store();
   };
 
   return (
@@ -656,6 +664,11 @@ function BodyweightGoals({ profileId, goals, next, today }: {
         )
       )}
       {error && <p className="problems" role="alert">{error}</p>}
+      <Confirm open={replacing !== null} title={`Replace the goal for ${replacing ? formatShortDate(replacing.by) : ""}?`} confirmLabel="Replace it"
+        onCancel={() => setReplacing(null)} onConfirm={() => { setReplacing(null); store(); }}>
+        <p>{replacing && name(replacing)} is already a goal on that date. There's one goal a date, so saving this replaces it with {formatKg(value)}{label.trim() ? ` (${label.trim()})` : ""}.</p>
+        <p>To keep both, Cancel and choose another date.</p>
+      </Confirm>
     </div>
   );
 }

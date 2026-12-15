@@ -172,7 +172,7 @@ Four weeks at a time, Monday first. Use ‹ and › to move back and forward, an
 
 ### A day's log
 
-Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. **Delete** removes the workout. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
+Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. **Delete** removes the workout; the day's check-in stays. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
 
 ### How you've been
 
@@ -184,7 +184,7 @@ Pick an exercise to chart it over time, as **Estimated max** (your estimated one
 
 ### Bodyweight
 
-Add a weigh-in with its date, and whether it was fasted. The chart shows your weight over time. **Set a goal weight** with a date (and a name if you like). Each goal is a diamond on the chart, and a shaded cone shows a reasonable pace from where you started: +0.5 to +1kg a month when gaining, 0.5% to 1% a week when losing, or within 1kg when holding. The summary says whether your latest weigh-in is on, above or below that pace, and what's left for the next goal.
+Add a weigh-in with its date, and whether it was fasted. The chart shows your weight over time. **Set a goal weight** with a date (and a name if you like). There's one goal a date: saving another on the same date asks before replacing it. Each goal is a diamond on the chart, and a shaded cone shows a reasonable pace from where you started: +0.5 to +1kg a month when gaining, 0.5% to 1% a week when losing, or within 1kg when holding. The summary says whether your latest weigh-in is on, above or below that pace, and what's left for the next goal.
 
 ### All sessions
 

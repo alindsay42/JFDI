@@ -2,6 +2,11 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.40.0 · 15 December 2026
+
+- **Deleting a workout keeps the day's check-in.** Before, if the check-in was only kept with the workout, it went too, and How you've been lost that day.
+- **A bodyweight goal on the same date asks first.** Saving a goal on a date that already has one now asks before replacing it, instead of replacing it without a word.
+
 ## 0.39.0 · 15 December 2026
 
 - **Building a programme asks before throwing workouts away.** Fewer repeat weeks, changing a set day from Workout to Walk, Rest or Free, **Copy week 1 here**, and removing a day now ask first, naming the workouts that would go. Before, they went without a word.
