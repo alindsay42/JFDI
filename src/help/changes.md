@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.42.0 · 15 December 2026
+
+- **Removing weighted kit asks first.** Removing kettlebells, or any weighted kit, that your own exercises are done with now names those exercises and asks, instead of leaving them stuck without a word.
+
 ## 0.41.0 · 15 December 2026
 
 - **Import from Rebuild Log asks first, and can be undone.** It names whose history the sessions go into, warns if they're already in someone else's, and **Undo this import** puts everything back.
