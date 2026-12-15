@@ -148,7 +148,8 @@ function Workout({ s, p, edit, startRest }: { s: SessionRecord; p: Programme | n
         )}
         <label className="field notes-field">
           <span>Notes</span>
-          <textarea defaultValue={s.notes ?? ""} rows={2} onBlur={(e) => void edit((x) => setNotes(db, x, e.target.value))} />
+          {/* Saved as it's typed, like weights and reps, so a note isn't lost if the app closes */}
+          <textarea defaultValue={s.notes ?? ""} rows={2} onChange={(e) => { const v = e.target.value; void edit((x) => setNotes(db, x, v)); }} />
         </label>
       </section>
 
@@ -379,7 +380,8 @@ function GroupCard({ s, p, item, entries, edit, startRest }: {
                 <SetRow key={`${k}-${e.exercise}`} label={e.name} name={e.name} set={set} field={fieldOf(p, e.exercise)} each={e.loadPer === "each"} last={lasts.get(k)![r]}
                   update={(v) => edit((x) => updateSet(db, x, k, r, v))}
                   onDone={() => { if (last || live.every((o) => o === k || s.exercises[o]!.sets[r]?.done)) startRest(rest); }}
-                  remove={!set.done ? () => void edit((x) => removeSet(db, x, k, r)) : undefined} />
+                  // Only an exercise's last round can go, so the rounds after it never move up. A line left unticked is kept as not done.
+                  remove={!set.done && r === e.sets.length - 1 ? () => void edit((x) => removeSet(db, x, k, r)) : undefined} />
               );
             })}
           </li>

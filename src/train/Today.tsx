@@ -19,6 +19,7 @@ import { Walks } from "./Walks.tsx";
 import { setDaysOn } from "../engine/schedule.ts";
 import { afterDeload } from "../engine/blocks.ts";
 import { Screen } from "../shared/Screen.tsx";
+import { useNow } from "../shared/useToday.ts";
 import { db, type DayRecord, type SessionRecord } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { placesOf } from "../build/model.ts";
@@ -61,19 +62,26 @@ function UpdatedNote() {
   );
 }
 
-export function Today({ profile, now = new Date() }: { profile: JFDIProfile; now?: Date }) {
+export function Today({ profile, now: fixed }: { profile: JFDIProfile; now?: Date }) {
+  // Moves on to the new day when a Today left open overnight is woken
+  const live = useNow();
+  const now = fixed ?? live;
+  const date = localDate(now);
   const active = profile.programmes.active;
-  const data = useLiveQuery(async () => ({
+  const loaded = useLiveQuery(async () => ({
+    date,
     programme: active ? await db.programmes.get(active.programme) : undefined,
     sessions: await db.sessions.where("profile").equals(profile.id).toArray(),
     inProgress: await activeSession(db, profile.id),
     skip: await getSkip(db, profile.id),
-    day: await db.days.get([profile.id, localDate(now)]),
+    day: await db.days.get([profile.id, date]),
     deloadWeek: await getDeloadWeek(db, profile.id),
     restartSkip: await getRestartSkip(db, profile.id),
     gyms: await getGyms(db),
     gymChoice: await getGymChoice(db, profile.id),
-  }), [profile.id, active?.programme]);
+  }), [profile.id, active?.programme, date]);
+  // Until the new day's records are in, show nothing rather than yesterday's check-in
+  const data = loaded?.date === date ? loaded : undefined;
   const gym = data ? gymFor(data.gyms, data.gymChoice) : undefined;
 
   return (
@@ -94,11 +102,11 @@ export function Today({ profile, now = new Date() }: { profile: JFDIProfile; now
       ) : (
         <>
           <Check48h p={asProgramme(data.programme)} sessions={data.sessions} now={now} />
-          <Plan profile={profile} p={withLibraryLoads(asProgramme(data.programme))} sessions={data.sessions} skipped={data.skip} now={now} checkedIn={data.day?.readiness ?? null} deloadWeek={data.deloadWeek} restartSkip={data.restartSkip}
+          <Plan key={date} profile={profile} p={withLibraryLoads(asProgramme(data.programme))} sessions={data.sessions} skipped={data.skip} now={now} stamp={() => fixed ?? new Date()} checkedIn={data.day?.readiness ?? null} deloadWeek={data.deloadWeek} restartSkip={data.restartSkip}
             kit={gym ? kitOf(gym.kit) : undefined} />
         </>
       )}
-      {data && !data.inProgress && <TodayWalks profile={profile} p={data.programme ? asProgramme(data.programme) : null} day={data.day} now={now} />}
+      {data && !data.inProgress && <TodayWalks key={date} profile={profile} p={data.programme ? asProgramme(data.programme) : null} day={data.day} now={now} />}
     </Screen>
   );
 }
@@ -146,8 +154,10 @@ function InProgress({ s }: { s: SessionRecord }) {
   );
 }
 
-function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, restartSkip, kit }: {
+function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek, restartSkip, kit }: {
   profile: JFDIProfile; p: Programme; sessions: SessionRecord[]; skipped: Awaited<ReturnType<typeof getSkip>>; now: Date;
+  /** The time of a tap, for when a workout starts */
+  stamp: () => Date;
   /** Today's check-in, if already picked */
   checkedIn: Readiness | null;
   deloadWeek: DeloadWeek | undefined;
@@ -192,7 +202,7 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
     if (t.kind !== "workout" || busy) return;
     setBusy(true);
     try {
-      await startSession(db, profile, p, t, check ? readiness : null, now);
+      await startSession(db, profile, p, t, check ? readiness : null, stamp());
       go("session");
     } finally {
       setBusy(false);
@@ -292,7 +302,7 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
             Start workout
           </button>
           {p.plan.mode === "adhoc" && (
-            <button type="button" className="btn btn-quiet" onClick={() => void skipWorkout(db, profile.id, p.id, t.position, now)}>
+            <button type="button" className="btn btn-quiet" onClick={() => void skipWorkout(db, profile.id, p.id, t.position, stamp())}>
               Skip to next workout
             </button>
           )}
@@ -321,7 +331,7 @@ function Plan({ profile, p, sessions, skipped, now, checkedIn, deloadWeek, resta
       ) : onDemand && t.kind === "workout" && !t.deload && (
         <div className="deload-note">
           <p className="hint">Plateaued or worn down? A deload week makes the next 7 days lighter.</p>
-          <button type="button" className="btn btn-quiet btn-small" onClick={() => void startDeloadWeek(db, profile.id, p.id, now)}>Make this a deload week</button>
+          <button type="button" className="btn btn-quiet btn-small" onClick={() => void startDeloadWeek(db, profile.id, p.id, stamp())}>Make this a deload week</button>
         </div>
       )}
       {other}
