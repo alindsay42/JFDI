@@ -9,7 +9,7 @@ import { library } from "../../src/store/household.ts";
 import { addProfile } from "../../src/store/profiles.ts";
 import { assignProgramme } from "../../src/store/programmes.ts";
 import {
-  activeSession, addExercise, addRound, addSet, discardSession, fieldOf, finishSession, getSkip, removeExercise, removeSet, restAfter, restoreExercise,
+  activeSession, addExercise, addRound, addSet, discardSession, fieldOf, finishSession, getSkip, putBackSet, putBackSkip, removeExercise, removeSet, restAfter, restoreExercise,
   setNotes, skipInForce, skipWorkout, startSession, updateSet, swapExercise, swappedOut, insteadOf,
 } from "../../src/store/session.ts";
 import { BLOCK1 } from "../helpers/block1.ts";
@@ -105,6 +105,49 @@ describe("during a workout", () => {
     s = await removeExercise(db, s, s.exercises.length - 1, null);
     expect(s.exercises.at(-1)!.exercise).toBe("db-curl");
     await expect(addExercise(db, s, "moon-squat")).rejects.toThrow("isn't in the library");
+  });
+});
+
+describe("undoing × on a set, and Skip", () => {
+  it("puts a set back where it was, typed numbers and all, and an exercise's only set back too", async () => {
+    let s = await startSession(db, await profile(), p, await plan("2027-01-01"), "green", at("2027-01-01"));
+    s = await updateSet(db, s, 0, 2, { kg: 35, reps: 3 });
+    const third = structuredClone(s.exercises[0]!.sets[2]!);
+    s = await removeSet(db, s, 0, 2);
+    s = await putBackSet(db, s, 0, 2, third);
+    expect(s.exercises[0]!.sets[2]).toEqual({ done: false, kg: 35, reps: 3 });
+    expect(s.exercises[0]!.sets).toHaveLength(5);
+
+    // A planned exercise's last set: × marks it removed, and Undo takes that off
+    for (let i = 0; i < 2; i++) s = await removeSet(db, s, 3, 0);
+    const was = structuredClone(s.exercises[3]!);
+    s = await removeSet(db, s, 3, 0);
+    expect(s.exercises[3]!.removed).toBeDefined();
+    s = await putBackSet(db, s, 3, 0, was.sets[0]!, was);
+    expect(s.exercises[3]).toEqual(was);
+
+    // An exercise added today with one set: × takes it out, and Undo puts it back in its place
+    s = await addExercise(db, s, "db-curl");
+    const k = s.exercises.length - 1;
+    for (let i = 0; i < 2; i++) s = await removeSet(db, s, k, 0);
+    const added = structuredClone(s.exercises[k]!);
+    s = await removeSet(db, s, k, 0);
+    expect(s.exercises).toHaveLength(k);
+    s = await putBackSet(db, s, k, 0, added.sets[0]!, added);
+    expect(s.exercises[k]).toEqual(added);
+    // Nothing there any more: nothing happens
+    expect((await putBackSet(db, s, 99, 0, added.sets[0]!)).exercises).toHaveLength(k + 1);
+    expect(await valid()).toEqual([]);
+  });
+
+  it("puts back the skip there was before, or none", async () => {
+    await skipWorkout(db, "diane", p.id, { week: 0, day: 0 }, at("2027-01-01"));
+    const first = await getSkip(db, "diane");
+    await skipWorkout(db, "diane", p.id, { week: 0, day: 1 }, at("2027-01-01"));
+    await putBackSkip(db, "diane", first);
+    expect(await getSkip(db, "diane")).toEqual(first);
+    await putBackSkip(db, "diane", undefined);
+    expect(await getSkip(db, "diane")).toBeUndefined();
   });
 });
 

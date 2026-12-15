@@ -841,3 +841,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 :where(.page) .card > * + :is(h3, h4, :has(> :is(h3, h4):first-child)) { margin-top: calc(var(--gap) * 1.5); }
 :where(.page) .card > :is(h2, h3, h4) + * { margin-top: 0; }
 :where(.page, form, section) > :is(p, .hint) + :is(div, fieldset, label, ul, ol, form, table, details, .field) { margin-top: var(--gap); }
+
+/* A way back from something that went straight away, near the foot of the screen */
+.undo-bar {
+  position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 30; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  padding: 8px 8px 8px 16px; border-radius: var(--radius); border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.undo-bar.is-raised { bottom: calc(96px + env(safe-area-inset-bottom)); }

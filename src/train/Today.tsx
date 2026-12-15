@@ -19,12 +19,13 @@ import { Walks } from "./Walks.tsx";
 import { setDaysOn } from "../engine/schedule.ts";
 import { afterDeload } from "../engine/blocks.ts";
 import { Screen } from "../shared/Screen.tsx";
+import { offerUndo, UndoBar } from "../shared/UndoBar.tsx";
 import { useNow } from "../shared/useToday.ts";
 import { db, type DayRecord, type SessionRecord } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { placesOf } from "../build/model.ts";
 import {
-  activeSession, deloadInForce, endDeloadWeek, fieldOf, getDeloadWeek, getRestartSkip, getSkip, restartSkipFor, setRestartSkip, skipInForce, skipWorkout,
+  activeSession, deloadInForce, endDeloadWeek, fieldOf, getDeloadWeek, getRestartSkip, getSkip, putBackSkip, restartSkipFor, setRestartSkip, skipInForce, skipWorkout,
   startDeloadWeek, startSession, type DeloadWeek, type RestartSkip,
 } from "../store/session.ts";
 
@@ -106,6 +107,7 @@ export function Today({ profile, now: fixed }: { profile: JFDIProfile; now?: Dat
             kit={gym ? kitOf(gym.kit) : undefined} />
         </>
       )}
+      <UndoBar />
       {data && !data.inProgress && <TodayWalks key={date} profile={profile} p={data.programme ? asProgramme(data.programme) : null} day={data.day} now={now} />}
     </Screen>
   );
@@ -302,7 +304,12 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
             Start workout
           </button>
           {p.plan.mode === "adhoc" && (
-            <button type="button" className="btn btn-quiet" onClick={() => void skipWorkout(db, profile.id, p.id, t.position, stamp())}>
+            <button type="button" className="btn btn-quiet" onClick={() => {
+              const was = skipped;
+              const name = t.workout.name;
+              void skipWorkout(db, profile.id, p.id, t.position, stamp())
+                .then(() => offerUndo(`Skipped ${name}.`, () => putBackSkip(db, profile.id, was)));
+            }}>
               Skip to next workout
             </button>
           )}
@@ -316,6 +323,12 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
             <button type="button" className="btn btn-quiet btn-small"
               onClick={() => void setRestartSkip(db, profile.id, { programme: p.id, block: t.block!.number, skip: skip + 1 })}>
               Use week {t.block.restartFrom + 1}'s numbers
+            </button>
+          )}
+          {skip > 0 && (
+            <button type="button" className="btn btn-quiet btn-small"
+              onClick={() => void setRestartSkip(db, profile.id, { programme: p.id, block: t.block!.number, skip: skip - 1 })}>
+              Back to week {t.block.restartFrom - 1}'s numbers
             </button>
           )}
         </div>

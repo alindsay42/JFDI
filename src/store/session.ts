@@ -128,6 +128,19 @@ export const removeSet = (db: JfdiDatabase, s: SessionRecord, entry: number, set
     e.sets.splice(set, 1);
   });
 
+/**
+ * Undo for × on a set: puts the set back where it was, as it was. `was` is the exercise before the ×, for an
+ * exercise's only set, where × took out the whole exercise (one added today) or marked it removed.
+ */
+export const putBackSet = (db: JfdiDatabase, s: SessionRecord, entry: number, index: number, set: LoggedSet, was?: ExerciseEntry) =>
+  change(db, s, (x) => {
+    if (was?.added) { x.exercises.splice(entry, 0, was); return; }
+    const e = x.exercises[entry];
+    if (!e) return;
+    if (was) { delete e.removed; return; }
+    e.sets.splice(Math.min(index, e.sets.length), 0, set);
+  });
+
 /** Another round of a superset or giant set: one more set for each exercise in it. */
 export const addRound = (db: JfdiDatabase, s: SessionRecord, entries: number[]) =>
   change(db, s, (x) => {
@@ -265,6 +278,12 @@ export function skipInForce(skip: Skip | undefined, programme: string, lastDone:
   if (!skip || skip.programme !== programme) return null;
   if (lastDone && lastDone > skip.date) return null;
   return skip.position;
+}
+
+/** Undo for Skip to next workout: puts back the skip there was before (or none). */
+export async function putBackSkip(db: JfdiDatabase, profileId: string, skip: Skip | undefined): Promise<void> {
+  if (skip) await db.settings.put({ key: `skip:${profileId}`, value: skip });
+  else await db.settings.delete(`skip:${profileId}`);
 }
 
 export async function getSkip(db: JfdiDatabase, profileId: string): Promise<Skip | undefined> {

@@ -1,8 +1,8 @@
 // Changing history: editing or deleting a finished workout, weigh-ins, and goals for lifts.
-import type { Target } from "../formats/generated/profile.ts";
+import type { JFDIProfile, Target } from "../formats/generated/profile.ts";
 import { validateLog } from "../formats/validate.js";
 import { logFor } from "./backup.ts";
-import { markChanged, type JfdiDatabase, type SessionRecord } from "./db.ts";
+import { markChanged, type DayRecord, type JfdiDatabase, type SessionRecord, type WeighInRecord } from "./db.ts";
 import { library } from "./household.ts";
 import { localDate } from "./programmes.ts";
 
@@ -168,6 +168,30 @@ export async function setDayReadiness(db: JfdiDatabase, profile: string, date: s
     const day = (await db.days.get([profile, date])) ?? { profile, date };
     if (day.readiness === readiness) return;
     await db.days.put({ ...day, readiness });
+    await markChanged(db);
+  });
+}
+
+/** A record as it was, to put back: `value` undefined means it wasn't there. */
+export type Before =
+  | { table: "sessions"; key: [string, string]; value: SessionRecord | undefined }
+  | { table: "days"; key: [string, string]; value: DayRecord | undefined }
+  | { table: "weighIns"; key: [string, string]; value: WeighInRecord | undefined }
+  | { table: "profiles"; key: string; value: JFDIProfile | undefined };
+
+/** Reads records as they are now, so a change to them can be undone. */
+export async function before(db: JfdiDatabase, ...which: Array<Pick<Before, "table" | "key">>): Promise<Before[]> {
+  return Promise.all(which.map(async (w) => ({ ...w, value: await db.table(w.table).get(w.key) }) as Before));
+}
+
+/** Undo: puts records back as they were. */
+export async function putBack(db: JfdiDatabase, records: Before[]): Promise<void> {
+  await db.transaction("rw", [db.sessions, db.days, db.weighIns, db.profiles, db.settings], async () => {
+    for (const r of records) {
+      const table = db.table(r.table);
+      if (r.value === undefined) await table.delete(r.key);
+      else await table.put(r.value);
+    }
     await markChanged(db);
   });
 }

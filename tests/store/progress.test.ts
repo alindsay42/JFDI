@@ -5,7 +5,7 @@ import { asProgramme } from "../../src/formats/programme.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
 import { addProfile } from "../../src/store/profiles.ts";
 import { assignProgramme } from "../../src/store/programmes.ts";
-import { addBodyweightGoal, addWalk, answerCheck48h, clearGoal, deleteSession, deleteWeighIn, putWeighIn, removeActivity, removeBodyweightGoal, saveSession, setGoal } from "../../src/store/progress.ts";
+import { addBodyweightGoal, addWalk, answerCheck48h, before, clearGoal, deleteSession, putBack, deleteWeighIn, putWeighIn, removeActivity, removeBodyweightGoal, saveSession, setGoal } from "../../src/store/progress.ts";
 import { validateProfile } from "../../src/formats/validate.js";
 import { equipment, library } from "../../src/store/household.ts";
 import { finishSession, startSession, updateSet } from "../../src/store/session.ts";
@@ -67,6 +67,16 @@ describe("editing a finished workout", () => {
     expect(await db.sessions.count()).toBe(0);
     // The check-in was only on the workout: it moves onto the day
     expect(await db.days.get(["diane", "2027-01-01"])).toMatchObject({ readiness: "green" });
+  });
+
+  it("a deleted workout, and the day it changed, can be put back as they were", async () => {
+    const s = await finished();
+    const was = await before(db, { table: "sessions", key: ["diane", s.id] }, { table: "days", key: ["diane", "2027-01-01"] });
+    await deleteSession(db, "diane", s.id);
+    await putBack(db, was);
+    expect(await db.sessions.get(["diane", s.id])).toEqual(s);
+    // The day had nothing on it before, so it goes again
+    expect(await db.days.get(["diane", "2027-01-01"])).toBeUndefined();
   });
 
   it("deleting a workout leaves a check-in already on the day, and anything else there, as it was", async () => {

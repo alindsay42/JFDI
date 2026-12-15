@@ -2,7 +2,8 @@
 import { useState, type FormEvent } from "react";
 import type { DayRecord } from "../store/db.ts";
 import { db } from "../store/db.ts";
-import { addWalk, removeActivity } from "../store/progress.ts";
+import { addWalk, before, putBack, removeActivity } from "../store/progress.ts";
+import { offerUndo } from "../shared/UndoBar.tsx";
 
 export function activityText(a: NonNullable<DayRecord["activities"]>[number]): string {
   const name = a.exercise === "walk" ? "Walk" : a.exercise.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -20,6 +21,12 @@ export function Walks({ profile, date, day, planned, minutes }: {
   const walks = day?.activities ?? [];
   const showForm = open || (planned && !walks.length);
 
+  const remove = async (i: number) => {
+    const was = await before(db, { table: "days", key: [profile, date] });
+    await removeActivity(db, profile, date, i);
+    offerUndo(`${activityText(walks[i]!)} removed.`, () => putBack(db, was));
+  };
+
   const save = (e: FormEvent) => {
     e.preventDefault();
     setError("");
@@ -33,7 +40,7 @@ export function Walks({ profile, date, day, planned, minutes }: {
           {walks.map((a, i) => (
             <li key={i}>
               <span>{activityText(a)}</span>
-              <button type="button" className="icon-btn set-remove" aria-label={`Remove ${activityText(a)}`} onClick={() => void removeActivity(db, profile, date, i)}>×</button>
+              <button type="button" className="icon-btn set-remove" aria-label={`Remove ${activityText(a)}`} onClick={() => void remove(i)}>×</button>
             </li>
           ))}
         </ul>

@@ -7,6 +7,7 @@ import { Confirm } from "../shared/Confirm.tsx";
 import { plural } from "../shared/format.ts";
 import { go } from "../shared/route.ts";
 import { Screen } from "../shared/Screen.tsx";
+import { offerUndo, UndoBar } from "../shared/UndoBar.tsx";
 import { provides } from "../engine/kit.ts";
 import { lastTime, setsText } from "../engine/progress.ts";
 import { swapOptions } from "../engine/swaps.ts";
@@ -17,7 +18,7 @@ import { db, type SessionRecord } from "../store/db.ts";
 import { library } from "../store/household.ts";
 import {
   activeSession, addExercise, addRound, addSet, discardSession, fieldOf, finishSession, insteadOf, removeExercise, removeSet, restAfter, restoreExercise,
-  setNotes, swapExercise, swappedOut, updateSet, type LoggedSet, type SetField,
+  putBackSet, setNotes, swapExercise, swappedOut, updateSet, type LoggedSet, type SetField,
 } from "../store/session.ts";
 
 const UNITS: Record<SetField, string> = { reps: "reps", seconds: "sec", metres: "m", calories: "cal" };
@@ -96,6 +97,7 @@ export function Session({ profile }: { profile: JFDIProfile }) {
           <Workout s={s} p={loaded.p} edit={edit} startRest={(sec) => setRest(sec > 0 ? { until: Date.now() + sec * 1000, total: sec } : null)} />
         </Swapping.Provider>
       </History.Provider>
+      <UndoBar raised={!!rest} />
       {rest && <RestTimer rest={rest} change={(d) => setRest({ ...rest, until: rest.until + d * 1000 })} stop={() => setRest(null)} />}
     </Screen>
   );
@@ -301,7 +303,7 @@ function ExerciseCard({ s, p, k, edit, startRest }: { s: SessionRecord; p: Progr
                 <SetRow label={`Set ${j + 1}`} name={e.name} set={set} field={field} each={e.loadPer === "each"} last={last[j]}
                   update={(v) => edit((x) => updateSet(db, x, k, j, v))}
                   onDone={() => startRest(rest)}
-                  remove={!set.done ? () => void edit((x) => removeSet(db, x, k, j)) : undefined} />
+                  remove={!set.done ? () => removeWithUndo(edit, s, k, j, `Set ${j + 1} of ${e.name}`) : undefined} />
               </li>
             ))}
           </ol>
@@ -381,7 +383,7 @@ function GroupCard({ s, p, item, entries, edit, startRest }: {
                   update={(v) => edit((x) => updateSet(db, x, k, r, v))}
                   onDone={() => { if (last || live.every((o) => o === k || s.exercises[o]!.sets[r]?.done)) startRest(rest); }}
                   // Only an exercise's last round can go, so the rounds after it never move up. A line left unticked is kept as not done.
-                  remove={!set.done && r === e.sets.length - 1 ? () => void edit((x) => removeSet(db, x, k, r)) : undefined} />
+                  remove={!set.done && r === e.sets.length - 1 ? () => removeWithUndo(edit, s, k, r, `${e.name} in round ${r + 1}`) : undefined} />
               );
             })}
           </li>
@@ -398,6 +400,15 @@ function GroupCard({ s, p, item, entries, edit, startRest }: {
       )}
     </section>
   );
+}
+
+/** × on a set, with Undo to put it back as it was, typed numbers and all. */
+function removeWithUndo(edit: (fn: Edit) => Promise<void>, s: SessionRecord, k: number, j: number, what: string) {
+  const e = s.exercises[k]!;
+  const set = structuredClone(e.sets[j]!);
+  const was = e.sets.length === 1 ? structuredClone(e) : undefined;
+  void edit((x) => removeSet(db, x, k, j)).then(() =>
+    offerUndo(`${what} removed.`, () => edit((x) => putBackSet(db, x, k, j, set, was))));
 }
 
 function SetRow({ label, name, set, field, each, last, update, onDone, remove }: {
