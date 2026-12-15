@@ -303,11 +303,11 @@ test("deload when you choose: started from Today, lighter for 7 days, and can be
   const squat = page.locator(".preview-row", { hasText: "Back squat" });
   await expect(squat.locator(".preview-target")).toContainText("30kg");
   await page.getByRole("button", { name: "Make this a deload week" }).click();
-  await expect(page.getByText("Deload week until Thu 7 Jan.")).toBeVisible();
+  await expect(page.getByText("Deload week until 7 Jan.")).toBeVisible();
   // 60% of 30kg is 18kg, less than the empty bar, so the bar it is
   await expect(squat.locator(".preview-target")).toContainText("20kg");
   await page.reload();
-  await expect(page.getByText("Deload week until Thu 7 Jan.")).toBeVisible();
+  await expect(page.getByText("Deload week until 7 Jan.")).toBeVisible();
   await page.getByRole("button", { name: "End deload" }).click();
   await expect(squat.locator(".preview-target")).toContainText("30kg");
   await expect(page.getByRole("button", { name: "Make this a deload week" })).toBeVisible();

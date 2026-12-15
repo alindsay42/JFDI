@@ -75,7 +75,7 @@ A **block** is a run of training weeks that ends with a lighter **deload** week 
 - **Blocks of a number of weeks:** type how long a block is. The last week is the deload.
 - **Let me start a deload week from Today:** adds a button on Today for when you've plateaued or feel worn down. The deload lasts 7 days.
 - **Deload weights and sets:** how much lighter a deload is, as a percentage of normal.
-- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload.
+- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload. This is one rule for every deload, whether it's the block's last week or one started from Today. A restart week the block hasn't reached yet carries on instead.
 
 ### Daily check
 
@@ -142,7 +142,7 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **Skip to next workout** (ad hoc) moves on to the next one in order.
 - **Train today anyway** appears on a rest day.
 - **Do a different workout today** (set days) runs another day's workout.
-- **Make this a deload week** starts a 7-day deload, if the programme allows it. **End deload** finishes it early.
+- **Make this a deload week** starts a 7-day deload, if the programme allows it. A note says when it ends and what comes after, from the programme's After a deload setting: such as "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". **End deload** finishes it early.
 - **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time.
 - **Walks:** log a walk with its minutes. On a planned walk day this is shown straight away.
 

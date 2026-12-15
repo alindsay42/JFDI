@@ -131,6 +131,42 @@ test("after a deload, Carry on starts the next block from where it was before th
   await expect(target(page, "Back squat")).toContainText("35kg · 5 × 5");
 });
 
+test("a deload from Today says what comes after it, by the programme's one rule, and that's what happens", async ({ page }) => {
+  test.setTimeout(240_000);
+  await setUp(page);
+  for (const day of ["01-04", "01-07", "01-11", "01-14"]) {
+    await onDay(page, `2027-${day}`);
+    await train(page);
+  }
+  // Week 3: plateaued, so a deload from Today, until the Sunday
+  await onDay(page, "2027-01-18");
+  await block(page, "Block 1 · Week 3 of 4");
+  await page.getByRole("button", { name: "Make this a deload week" }).click();
+  const note = page.locator(".deload-note");
+  await expect(note).toContainText("Deload week until 24 Jan. Afterwards, each lift restarts from what you did in week 2 of this block.");
+  // Carry on in the plan, and the note follows it
+  await inPlan(page, () => page.getByLabel(/Carry on from where I was/).check());
+  await page.goto("./#/today");
+  await expect(note).toContainText("Deload week until 24 Jan. Afterwards, weights pick up from before it.");
+  // A restart week the block hasn't reached carries on, and says so
+  await inPlan(page, async () => {
+    await page.getByLabel("Start the next block from an earlier week's numbers").check();
+    await page.getByLabel("Week of the last block to start from").selectOption("3");
+  });
+  await page.goto("./#/today");
+  await expect(note).toContainText("Afterwards, weights pick up from before it.");
+  await inPlan(page, () => page.getByLabel("Week of the last block to start from").selectOption("2"));
+  await page.goto("./#/today");
+  await expect(note).toContainText("each lift restarts from what you did in week 2 of this block.");
+  await train(page);
+  await onDay(page, "2027-01-21");
+  await train(page);
+  // As the note said: a new block from week 2's numbers
+  await onDay(page, "2027-01-25");
+  await block(page, "Block 2 · Week 1 of 4");
+  await expect(target(page, "Back squat")).toContainText("32.5kg · 5 × 5");
+});
+
 test("each Amber choice changes the workout on its own, and the marks decide what it acts on", async ({ page }) => {
   await setUp(page);
   const choices = {

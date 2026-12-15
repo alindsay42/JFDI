@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockInfo, restartKg } from "../../src/engine/blocks.ts";
+import { afterDeload, blockInfo, restartKg } from "../../src/engine/blocks.ts";
 import { today, type LoggedSession } from "../../src/engine/prescription.ts";
 import { BLOCK1 } from "../helpers/block1.ts";
 import { asProgramme, type Programme } from "../../src/formats/programme.ts";
@@ -107,5 +107,32 @@ describe("blocks in the day's targets", () => {
     p.workouts.find((w) => w.id === "session-a")!.items[0]!.slots[0]!.progression = "top";
     const t = today({ programme: p, assignment, sessions: history, date: "2027-02-04", readiness: "green" });
     expect(squat(t)).toMatchObject({ kg: 30, backoffKg: 24, why: "new block" });
+  });
+});
+
+describe("what a deload's note says happens afterwards", () => {
+  const assignment = { startDate: "2027-01-01" };
+  // Squat on Mondays and Wednesdays: weeks 1 and 2, then Monday of week 3
+  const weeks = [s("2027-01-04", 30), s("2027-01-06", 30), s("2027-01-11", 32.5), s("2027-01-13", 32.5), s("2027-01-18", 35)];
+
+  it("is the programme's restart week, the same as the new block then does", () => {
+    // Started from Today on Wednesday of week 3, until the Tuesday after
+    expect(afterDeload(weeks, P, "2027-01-01", "2027-01-20", "2027-01-26", 2)).toBe(2);
+    const p = block1();
+    p.phases[0]!.blocks[0]!.deload = { onDemand: true, restartWeek: 2, setsPercent: 50, loadPercent: 60 } as never;
+    const after = [...weeks, s("2027-01-20", 21, { deload: true }), s("2027-01-25", 24, { deload: true, workout: "session-b", exercise: "deadlift" })];
+    const t = today({ programme: p, assignment, sessions: after, date: "2027-02-01", readiness: "green" });
+    expect(t.kind === "workout" && t.block).toMatchObject({ number: 2, restartFrom: 2 });
+    expect(t.kind === "workout" && t.targets["0.0"]).toMatchObject({ kg: 32.5, why: "new block" });
+    // Partway through, with a deload workout done, it still says so
+    expect(afterDeload(after.slice(0, -1), P, "2027-01-01", "2027-01-22", "2027-01-26", 2)).toBe(2);
+  });
+
+  it("is to pick up from before it without a restart week, or when the block hasn't reached it", () => {
+    expect(afterDeload(weeks, P, "2027-01-01", "2027-01-20", "2027-01-26", undefined)).toBeNull();
+    // Week 3's training is in the deload week, so only weeks 1 and 2 count
+    expect(afterDeload(weeks, P, "2027-01-01", "2027-01-20", "2027-01-26", 3)).toBeNull();
+    // Workouts after today (a later clock on another device) don't count
+    expect(afterDeload([...weeks, s("2027-02-08", 40)], P, "2027-01-01", "2027-01-20", "2027-01-26", 2)).toBe(2);
   });
 });

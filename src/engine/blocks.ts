@@ -2,6 +2,7 @@
 // them count, so a week away doesn't use up a block. A block of N weeks has its deload in week N.
 import { workingKg } from "./progression.ts";
 import { mondayOf } from "./schedule.ts";
+import { addDays } from "./progress.ts";
 import type { LoggedSession } from "./prescription.ts";
 
 export interface TrainedWeek { monday: string; sessions: LoggedSession[] }
@@ -66,4 +67,17 @@ export function restartKg(info: BlockInfo, exercise: string, fromWeek: number): 
     if (kg !== null) return { kg, week: i + 1 };
   }
   return null;
+}
+
+/**
+ * What happens after a deload that runs from `date` to `until`, by the same rule whether it was planned or started
+ * from Today: the week of this block each exercise restarts from, or null when weights pick up from before it.
+ * Read as if it's trained in, the way the new block will be: a restart week past the weeks trained so far carries on.
+ */
+export function afterDeload(sessions: LoggedSession[], programme: string, startDate: string, date: string, until: string, restartWeek: number | undefined): number | null {
+  if (!restartWeek) return null;
+  const deload = (d: string): LoggedSession => ({ date: d, status: "done", readiness: null, programme: { id: programme, week: 1 }, workout: "", deload: true, exercises: [] });
+  const next = addDays(mondayOf(until), 7);
+  const info = blockInfo([...sessions.filter((s) => s.date <= date), deload(date), deload(until)], programme, startDate, next, null);
+  return restartWeek <= info.previous.length ? restartWeek : null;
 }
