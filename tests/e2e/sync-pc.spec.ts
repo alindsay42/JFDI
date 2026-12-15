@@ -189,6 +189,9 @@ test("a workout in progress stays on its device; once finished it reaches the PC
   await whoIsTraining(desk);
   await choose(desk, /Sam/);
   await go(desk, "#/");
+  // Today's plan shown, not still loading, before noting what the screen says
+  const plan = desk.locator("main h2:not(#walks-heading):not(#updated-heading)").first();
+  await expect(plan).toBeVisible();
   await expect(desk.getByText(/is under way/)).toHaveCount(0);
   const before = await desk.locator("body").innerText();
 
@@ -199,8 +202,9 @@ test("a workout in progress stays on its device; once finished it reaches the PC
   // Finished, it reaches the other device, whose Today moves on
   await expect(async () => {
     await desk.reload();
+    await expect(plan).toBeVisible();
     expect(await desk.locator("body").innerText()).not.toBe(before);
-  }).toPass({ timeout: 10000 });
+  }).toPass({ timeout: 15000 });
   pc.stop();
 });
 
