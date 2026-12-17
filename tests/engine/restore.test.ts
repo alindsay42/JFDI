@@ -126,6 +126,24 @@ describe("own exercises from another device", () => {
     expect(result.logs[0]!.sessions[0]!.exercises[0]!.exercise).toBe("own-ab-wheel-3");
   });
 
+  it("the same backup added again brings in nothing more: the copy kept apart before is the one", () => {
+    const here = backup({ exercises: [own("own-ab-wheel", "Ab wheel rollout", "time")] });
+    const file = backup({
+      exercises: [own("own-ab-wheel", "Ab wheel rollout")],
+      programmes: [{ id: "p", name: "Sam's", exercises: [{ id: "own-ab-wheel" }] } as unknown as JFDIBackup["programmes"][number]],
+      logs: usedIn("own-ab-wheel"),
+    });
+    const once = combine(here, file).result;
+    const twice = combine(once, file);
+    expect(twice.result.exercises).toEqual(once.exercises);
+    expect(twice.added.exercises).toBe(0);
+    expect(twice.renamed).toEqual([]);
+    expect(twice.result.logs).toEqual(once.logs);
+    // A copy with that sort of id that counts something else, or isn't numbered, doesn't count
+    const others = backup({ exercises: [own("own-ab-wheel", "Ab wheel rollout", "time"), own("own-ab-wheel-x", "X"), own("own-ab-wheel-2", "Y", "time")] });
+    expect(combine(others, file).result.exercises!.map((e) => e.id)).toEqual(["own-ab-wheel", "own-ab-wheel-x", "own-ab-wheel-2", "own-ab-wheel-3"]);
+  });
+
   it("one renamed since, or the very same, is the device's; one with another id but the same name gets a number", () => {
     const here = backup({ exercises: [own("own-curl", "Hammer curl (own)"), own("own-press", "Press"), own("x", "Hammer curl (own) (2)")] });
     const file = backup({ exercises: [own("own-curl", "Curl, renamed"), own("own-press", "Press"), own("own-curl-b", "hammer curl (own)")], logs: usedIn("own-curl") });
