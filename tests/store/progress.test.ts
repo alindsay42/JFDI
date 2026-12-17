@@ -69,6 +69,18 @@ describe("editing a finished workout", () => {
     expect(await db.days.get(["diane", "2027-01-01"])).toMatchObject({ readiness: "green" });
   });
 
+  it("undoing a deleted weigh-in keeps a newer one saved for that day since", async () => {
+    await putWeighIn(db, "diane", { date: "2026-01-01", kg: 62.5 });
+    const was = await before(db, { table: "weighIns", key: ["diane", "2026-01-01"] });
+    await deleteWeighIn(db, "diane", "2026-01-01");
+    await putBack(db, was, true);
+    expect((await db.weighIns.get(["diane", "2026-01-01"]))?.kg).toBe(62.5);
+    await deleteWeighIn(db, "diane", "2026-01-01");
+    await putWeighIn(db, "diane", { date: "2026-01-01", kg: 61 });
+    await putBack(db, was, true);
+    expect((await db.weighIns.get(["diane", "2026-01-01"]))?.kg).toBe(61);
+  });
+
   it("a deleted workout, and the day it changed, can be put back as they were", async () => {
     const s = await finished();
     const was = await before(db, { table: "sessions", key: ["diane", s.id] }, { table: "days", key: ["diane", "2027-01-01"] });

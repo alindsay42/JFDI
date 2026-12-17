@@ -184,11 +184,15 @@ export async function before(db: JfdiDatabase, ...which: Array<Pick<Before, "tab
   return Promise.all(which.map(async (w) => ({ ...w, value: await db.table(w.table).get(w.key) }) as Before));
 }
 
-/** Undo: puts records back as they were. */
-export async function putBack(db: JfdiDatabase, records: Before[]): Promise<void> {
+/**
+ * Undo: puts records back as they were. Undoing a delete (`deleted`) leaves alone anything made in its place
+ * since, such as a new weigh-in for the same day: the newer one is kept.
+ */
+export async function putBack(db: JfdiDatabase, records: Before[], deleted = false): Promise<void> {
   await db.transaction("rw", [db.sessions, db.days, db.weighIns, db.profiles, db.settings], async () => {
     for (const r of records) {
       const table = db.table(r.table);
+      if (deleted && (await table.get(r.key)) !== undefined) continue;
       if (r.value === undefined) await table.delete(r.key);
       else await table.put(r.value);
     }

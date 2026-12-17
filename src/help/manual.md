@@ -172,9 +172,9 @@ Four weeks at a time, Monday first. Use ‹ and › to move back and forward, an
 
 ### A day's log
 
-Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. With changes not saved, tapping another day, **Close** or another screen asks first. **Delete** removes the workout; the day's check-in stays. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
+Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. With changes not saved, tapping another day, **Close**, another screen, **Change** beside your name, or the Back button asks first. **Delete** removes the workout; the day's check-in stays. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
 
-**Undo:** deleting a workout, a weigh-in, a walk or a bodyweight goal, or clearing a lift's goal, offers **Undo** at the foot of the screen for a little while, to put it back.
+**Undo:** deleting a workout, a weigh-in, a walk or a bodyweight goal, or clearing a lift's goal, offers **Undo** at the foot of the screen for 30 seconds, while you stay on that screen, to put it back. Undoing a deleted weigh-in keeps a newer one saved for that day since.
 
 ### How you've been
 
