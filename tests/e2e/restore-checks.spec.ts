@@ -43,7 +43,7 @@ async function ownExercises(page: Page): Promise<string[]> {
   await page.goto("./#/exercises");
   await expect(page.getByRole("button", { name: "+ New exercise" })).toBeVisible();
   const text = await page.locator("main").innerText();
-  return text.split("\n").filter((l) => l.includes(" · ")).map((l) => l.split(" · ")[0].trim());
+  return text.split("\n").filter((l) => l.includes(" · ")).map((l) => (l.split(" · ")[0] ?? "").trim());
 }
 
 test("adding the same backup again doesn't bring in a same-named exercise of its own a second time", async ({ page }) => {
