@@ -17,6 +17,27 @@ function read(): Route {
   return (ROUTES as readonly string[]).includes(first) ? (first as Route) : "today";
 }
 
+// A screen with changes not saved can hold a change of address (the Back button, Change person) to ask first.
+// This listener is added before any screen's, so a held change never reaches them.
+let shown = location.hash;
+let holdLeaving: ((leave: () => void) => void) | null = null;
+addEventListener("hashchange", (e) => {
+  const target = location.hash;
+  if (!holdLeaving || target === shown) { shown = target; return; }
+  e.stopImmediatePropagation();
+  history.pushState(history.state, "", shown || location.pathname);
+  holdLeaving(() => { holdLeaving = null; location.hash = target; });
+});
+
+/**
+ * While set, a change of address is held and `ask` is called instead, with `leave` to go on. Returns the
+ * function that stops holding.
+ */
+export function guardLeaving(ask: (leave: () => void) => void): () => void {
+  holdLeaving = ask;
+  return () => { if (holdLeaving === ask) holdLeaving = null; };
+}
+
 function subscribe(cb: () => void) {
   addEventListener("hashchange", cb);
   return () => removeEventListener("hashchange", cb);

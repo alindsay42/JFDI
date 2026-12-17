@@ -201,4 +201,20 @@ test("changes to a past workout ask before they're left unsaved", async ({ page 
   await page.getByRole("link", { name: "Progress" }).click();
   await page.getByRole("gridcell", { name: /Wednesday, 4 November 2026/ }).click();
   await expect(page.locator(".day-log .log-sets").first()).not.toContainText("99kg");
+
+  // The Back button and Change person ask too; Cancel stays put with the change
+  await log.getByRole("button", { name: "Edit" }).click();
+  await weight.fill("99");
+  await page.goBack();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(/#\/progress/);
+  await expect(weight).toHaveValue("99");
+  await page.getByRole("button", { name: /Change person/ }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(weight).toHaveValue("99");
+  await page.getByRole("button", { name: /Change person/ }).click();
+  await dialog.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page).toHaveURL(/#\/who/);
 });

@@ -1,3 +1,4 @@
+import { guardLeaving } from "../shared/route.ts";
 import { chatSummary, type ChatSession } from "../engine/chat.ts";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { addDays, bodyweightView, calendarWeeks, liftSeries, liftsLogged, weeklyChange, type Pace, type PaceStatus } from "../engine/progress.ts";
@@ -320,18 +321,21 @@ function SessionEditor({ s, p, done }: { s: SessionRecord; p: Programme | null; 
   const [leaving, setLeaving] = useState<(() => void) | null>(null);
   useEffect(() => {
     if (!changed) return;
+    // The Back button, Change person and anything else that changes the address
+    const release = guardLeaving((leave) => setLeaving(() => leave));
     const onClick = (ev: MouseEvent) => {
       if (letGo.current) return;
       const el = (ev.target as Element | null)?.closest<HTMLElement>('a[href^="#"], [role="gridcell"], .history-row, #day-log > .week-head button, section[aria-labelledby="been-heading"] .link-btn');
       if (!el || form.current?.contains(el)) return;
       ev.preventDefault();
       ev.stopPropagation();
-      setLeaving(() => () => { letGo.current = true; el.click(); letGo.current = false; });
+      setLeaving(() => () => { release(); letGo.current = true; el.click(); letGo.current = false; });
     };
     const onUnload = (ev: BeforeUnloadEvent) => ev.preventDefault();
     document.addEventListener("click", onClick, true);
     window.addEventListener("beforeunload", onUnload);
     return () => {
+      release();
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("beforeunload", onUnload);
     };
@@ -495,7 +499,7 @@ export function LiftProgress({ profile, sessions }: { profile: JFDIProfile; sess
       ) : (
         <p className="hint">No sets of 15 reps or fewer to estimate from yet. Try Heaviest weight.</p>
       )}
-      <Goal profile={profile} exercise={exercise!} current={goal} />
+      <Goal profile={profile} exercise={exercise!} name={name} current={goal} />
       <details className="lift-table">
         <summary>Every session ({series.length})</summary>
         <table className="loads">
@@ -516,7 +520,7 @@ export function LiftProgress({ profile, sessions }: { profile: JFDIProfile; sess
   );
 }
 
-function Goal({ profile, exercise, current }: { profile: JFDIProfile; exercise: string; current: { kg?: number; by?: string } | undefined }) {
+function Goal({ profile, exercise, name, current }: { profile: JFDIProfile; exercise: string; name: string; current: { kg?: number; by?: string } | undefined }) {
   const [open, setOpen] = useState(false);
   const [kg, setKg] = useState(current?.kg ? String(current.kg) : "");
   const [by, setBy] = useState(current?.by ?? "");
@@ -530,7 +534,7 @@ function Goal({ profile, exercise, current }: { profile: JFDIProfile; exercise: 
         {current && <button type="button" className="btn btn-quiet btn-small" onClick={() => void (async () => {
           const was = await before(db, { table: "profiles", key: profile.id });
           await clearGoal(db, profile.id, exercise);
-          offerUndo("Goal cleared.", () => putBack(db, was));
+          offerUndo(`Goal for ${name} cleared.`, () => putBack(db, was));
         })()}>Clear goal</button>}
       </div>
     );
@@ -627,7 +631,7 @@ export function Bodyweight({ profile, weighIns }: { profile: JFDIProfile; weighI
                   <button type="button" className="icon-btn set-remove" aria-label={`Delete weigh-in on ${formatShortDate(w.date)}`} onClick={() => void (async () => {
                     const was = await before(db, { table: "weighIns", key: [profile.id, w.date] });
                     await deleteWeighIn(db, profile.id, w.date);
-                    offerUndo(`Weigh-in on ${formatShortDate(w.date)} deleted.`, () => putBack(db, was));
+                    offerUndo(`Weigh-in on ${formatShortDate(w.date)} deleted.`, () => putBack(db, was, true));
                   })()}>×</button>
                 </span>
               </li>
