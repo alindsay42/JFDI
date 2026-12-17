@@ -128,6 +128,8 @@ export interface BeforeRestore {
   /** When the backup that was restored was made (for an undo, when the restore it undid happened; for an import, whose history it went into) */
   from: string;
   backup: JFDIBackup;
+  /** Everything just after it, to tell what was added since from what it brought (none before 0.41.0) */
+  after?: JFDIBackup;
 }
 
 export const BEFORE_RESTORE = "beforeRestore";
@@ -145,6 +147,7 @@ export async function restoreSafely(
   const before: BeforeRestore = { at: now.toISOString(), kind, from: file.exportedAt, backup: here };
   await db.settings.put({ key: BEFORE_RESTORE, value: before });
   await restoreBackup(db, combined ? combined.result : file, { backedUp: kind === "replace" });
+  await db.settings.put({ key: BEFORE_RESTORE, value: { ...before, after: await buildBackup(db, app, now) } satisfies BeforeRestore });
   return combined ? { added: combined.added, renamed: combined.renamed } : null;
 }
 
@@ -155,6 +158,10 @@ export async function undoRestore(db: JfdiDatabase, app: { version: string; comm
   const here = await buildBackup(db, app, now);
   await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "undo", from: before.at, backup: here } satisfies BeforeRestore });
   await restoreBackup(db, before.backup, { backedUp: false });
+  await db.settings.put({
+    key: BEFORE_RESTORE,
+    value: { at: now.toISOString(), kind: "undo", from: before.at, backup: here, after: await buildBackup(db, app, now) } satisfies BeforeRestore,
+  });
 }
 
 export interface ImportSummary {
@@ -202,7 +209,8 @@ export async function importRebuildLogSafely(
   const here = await buildBackup(db, app, now);
   const name = (await db.profiles.get(profileId))?.name ?? profileId;
   const summary = await importRebuildLog(db, profileId, text);
-  await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "import", from: name, backup: here } satisfies BeforeRestore });
+  const after = await buildBackup(db, app, now);
+  await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "import", from: name, backup: here, after } satisfies BeforeRestore });
   return summary;
 }
 

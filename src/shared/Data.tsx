@@ -186,9 +186,11 @@ export function RestoreSection({ canChoose = true }: { canChoose?: boolean }) {
   const [step, setStep] = useState<Step | null>(null);
   const [understood, setUnderstood] = useState(false);
   // Undo: what would go, worked out when it's asked
-  const [undoing, setUndoing] = useState<Loss | null>(null);
+  // since: what was added on this device after it, which would go too; brought: what it brought in
+  const [undoing, setUndoing] = useState<{ since: Loss; brought: Loss | null } | null>(null);
   const [undoUnderstood, setUndoUnderstood] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const undoWhat = before?.kind === "import" ? "import" : "restore";
 
   const empty = step ? isEmpty(step.here) : false;
   const added = step ? combine(step.here, step.file).added : null;
@@ -249,7 +251,9 @@ export function RestoreSection({ canChoose = true }: { canChoose?: boolean }) {
         <div className="restore-undo">
           <p>{lastChange(before)}</p>
           <button type="button" className="btn btn-quiet btn-small"
-            onClick={() => { setUndoUnderstood(false); void buildBackup(db, APP).then((here) => setUndoing(loss(here, before.backup))); }}>
+            onClick={() => { setUndoUnderstood(false); void buildBackup(db, APP).then((here) => setUndoing(before.after
+              ? { since: loss(here, before.after), brought: loss(before.after, before.backup) }
+              : { since: loss(here, before.backup), brought: null })); }}>
             {before.kind === "import" ? "Undo this import" : "Undo this restore"}
           </button>
         </div>
@@ -319,8 +323,8 @@ export function RestoreSection({ canChoose = true }: { canChoose?: boolean }) {
         open={undoing !== null}
         title={before?.kind === "import" ? "Undo the last import?" : "Undo the last restore?"}
         confirmLabel={before?.kind === "import" ? "Undo the import" : "Undo the restore"}
-        danger={!!undoing && anything(undoing.removed)}
-        confirmDisabled={!!undoing && anything(undoing.removed) && !undoUnderstood}
+        danger={!!undoing && (anything(undoing.since.removed) || !!undoing.brought?.inProgress.length)}
+        confirmDisabled={!!undoing && (anything(undoing.since.removed) || !!undoing.brought?.inProgress.length) && !undoUnderstood}
         onCancel={() => setUndoing(null)}
         onConfirm={() => {
           setUndoing(null);
@@ -330,18 +334,31 @@ export function RestoreSection({ canChoose = true }: { canChoose?: boolean }) {
             .catch((err) => setOutcome(failure(err)));
         }}
       >
-        {before && <p>This puts everything back as it was on {formatDateTime(before.at)}, just before the {before.kind === "import" ? "import" : "restore"}.</p>}
-        {undoing && anything(undoing.removed) ? (
-          <>
-            <LossList lead={`These were added on this device since the ${before?.kind === "import" ? "import" : "restore"}`} lost={undoing} syncing={syncing} />
-            <label className="check">
-              <input type="checkbox" checked={undoUnderstood} onChange={(e) => setUndoUnderstood(e.target.checked)} />
-              <span>I understand these will be removed</span>
-            </label>
-          </>
-        ) : (
-          <p>Nothing would be removed. Anything changed on this device since then goes back too.{syncing && " The change reaches every synced device."}</p>
+        {before && <p>This puts everything back as it was on {formatDateTime(before.at)}, just before the {undoWhat}.</p>}
+        {undoing?.brought && anything(undoing.brought.removed) && (
+          <p>
+            It takes out what the {undoWhat} brought in: {countsText(undoing.brought.removed)}.
+            {undoing.brought.people.length > 0 && ` People: ${undoing.brought.people.join(", ")}.`}
+            {undoing.brought.programmes.length > 0 && ` Programmes: ${undoing.brought.programmes.join(", ")}.`}
+          </p>
         )}
+        {undoing?.brought && undoing.brought.inProgress.length > 0 && (
+          <p><strong>That includes a workout under way: {undoing.brought.inProgress.join(", ")}.</strong></p>
+        )}
+        {undoing && anything(undoing.since.removed) ? (
+          <LossList lead={`These were added on this device since the ${undoWhat}`} lost={undoing.since} syncing={syncing} />
+        ) : (
+          <p>
+            Nothing added since then would be removed. Anything changed on this device since then goes back too.
+            {syncing && " The change reaches every synced device."}
+          </p>
+        )}
+        {undoing && (anything(undoing.since.removed) || undoing.brought?.inProgress.length) ? (
+          <label className="check">
+            <input type="checkbox" checked={undoUnderstood} onChange={(e) => setUndoUnderstood(e.target.checked)} />
+            <span>I understand these will be removed</span>
+          </label>
+        ) : null}
       </Confirm>
     </section>
   );
