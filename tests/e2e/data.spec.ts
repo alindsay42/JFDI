@@ -140,10 +140,9 @@ test("restoring onto a device with data adds what's missing, replaces only once 
   await expect(page.getByText(/Last restore: .* undid the restore of/)).toBeVisible();
   await page.getByRole("button", { name: "Undo this restore" }).click();
   const undo = page.getByRole("dialog", { name: "Undo the last restore?" });
-  // This time Diane would go, so it says so and waits for a tick
-  await expect(undo).toContainText("so they'd be removed: 1 person. People: Diane.");
-  await expect(undo.getByRole("button", { name: "Undo the restore" })).toBeDisabled();
-  await undo.getByLabel("I understand these will be removed").check();
+  // This time Diane would go: she's what the undo brought back, so it says so, with nothing added since to tick for
+  await expect(undo).toContainText("It takes out what the restore brought in: 1 person. People: Diane.");
+  await expect(undo).toContainText("Nothing added since then would be removed");
   await undo.getByRole("button", { name: "Undo the restore" }).click();
   await expect(page.getByRole("status")).toContainText("Put everything back");
   expect(await people(page)).toEqual(["Andrew"]);
@@ -273,8 +272,7 @@ test("Rebuild Log import asks whose history first, warns before doubling it into
   await expect(page.getByText(/Last change: .* imported a Rebuild Log backup into Diane's history/)).toBeVisible();
   await page.getByRole("button", { name: "Undo this import" }).click();
   const undo = page.getByRole("dialog", { name: "Undo the last import?" });
-  await expect(undo).toContainText("so they'd be removed: 26 sessions, 54 days of check-ins and walks and 9 weigh-ins");
-  await undo.getByLabel("I understand these will be removed").check();
+  await expect(undo).toContainText("It takes out what the import brought in: 26 sessions, 54 days of check-ins and walks and 9 weigh-ins");
   await undo.getByRole("button", { name: "Undo the import" }).click();
   await expect(page.getByRole("region", { name: "Restore a backup" }).getByRole("status")).toContainText("Put everything back as it was before the import");
   await page.goto("./#/who");
@@ -481,6 +479,8 @@ test.describe("on a tablet", () => {
   });
 
   test("a restore made on a tablet can still be undone after reopening the app, and says what it would remove", async ({ page }) => {
+    // A day after the demo's last weigh-in, so today's is a new one
+    await page.clock.install({ time: new Date("2027-02-01T10:00:00") });
     await page.goto("./");
     await page.getByRole("link", { name: "Restore a backup instead" }).click();
     await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "demo.json", mimeType: "application/json", buffer: readFileSync("test-copy/demo.json") });
@@ -496,11 +496,30 @@ test.describe("on a tablet", () => {
     await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(0);
     await page.getByRole("button", { name: "Undo this restore" }).click();
     const undo = page.getByRole("dialog", { name: "Undo the last restore?" });
-    await expect(undo).toContainText("These were added on this device since the restore, so they'd be removed: 1 person, 1 programme, 138 sessions");
+    // What the restore brought is said apart from anything added since, and needs no tick
+    await expect(undo).toContainText("It takes out what the restore brought in: 1 person, 1 programme, 138 sessions");
     await expect(undo).toContainText("People: Sam (demo).");
+    await expect(undo).toContainText("Nothing added since then would be removed");
+    await expect(undo.getByLabel("I understand these will be removed")).toHaveCount(0);
+    await undo.getByRole("button", { name: "Cancel" }).click();
+
+    // A weigh-in logged since is named on its own, and needs a tick
+    await page.goto("./#/who");
+    await page.getByRole("button", { name: "Sam (demo)" }).click();
+    await page.getByRole("link", { name: "Progress" }).click();
+    const bw = page.locator(".card", { has: page.getByRole("heading", { name: "Bodyweight" }) });
+    await bw.getByRole("textbox", { name: "Bodyweight" }).fill("76.2");
+    await bw.getByRole("button", { name: "Save weigh-in" }).click();
+    await expect(bw.locator(".lift-summary")).toContainText("76.2kg");
+    await page.goto("./#/settings");
+    await page.getByRole("button", { name: "Undo this restore" }).click();
+    await expect(undo).toContainText("It takes out what the restore brought in: 1 person, 1 programme, 138 sessions");
+    await expect(undo).toContainText("These were added on this device since the restore, so they'd be removed: 1 weigh-in.");
+    await expect(undo.getByRole("button", { name: "Undo the restore" })).toBeDisabled();
     await undo.getByLabel("I understand these will be removed").check();
     await undo.getByRole("button", { name: "Undo the restore" }).click();
-    await expect(page.getByRole("status")).toContainText("Put everything back as it was before the restore");
+    // Empty again, as before the restore (Sam, who was chosen, has gone), so a restore is offered again
+    await expect(page.getByTestId("Choose a backup to restore")).toHaveCount(1);
   });
 
   test("an empty tablet can still restore", async ({ page }) => {

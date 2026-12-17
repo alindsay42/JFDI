@@ -76,6 +76,13 @@ export function ownExercisesApart(here: JFDIBackup, file: JFDIBackup): { file: J
     if (same && counts(same) === counts(e)) { exercises.push(e); continue; }
     let next = e;
     if (same) {
+      // Kept apart before, from this same backup: that copy is the one, so nothing more comes in
+      const earlier = [...mine.values()].find((m) => m.id.startsWith(`${e.id}-`) && /^\d+$/.test(m.id.slice(e.id.length + 1)) && counts(m) === counts(e));
+      if (earlier) {
+        ids.set(e.id, earlier.id);
+        exercises.push({ ...e, id: earlier.id, name: earlier.name });
+        continue;
+      }
       let n = 2;
       while (taken.has(`${e.id}-${n}`)) n++;
       ids.set(e.id, `${e.id}-${n}`);
