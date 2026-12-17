@@ -39,11 +39,14 @@ async function addWhatsMissing(page: Page, file: ReturnType<typeof abWheelBackup
   return said;
 }
 
-async function ownExercises(page: Page): Promise<string[]> {
+/** Your exercises lists just these, by name (waiting for the list to catch up) */
+async function expectOwnExercises(page: Page, names: string[]) {
   await page.goto("./#/exercises");
   await expect(page.getByRole("button", { name: "+ New exercise" })).toBeVisible();
-  const text = await page.locator("main").innerText();
-  return text.split("\n").filter((l) => l.includes(" · ")).map((l) => (l.split(" · ")[0] ?? "").trim());
+  await expect.poll(async () => {
+    const text = await page.locator("main").innerText();
+    return text.split("\n").filter((l) => l.includes(" · ")).map((l) => (l.split(" · ")[0] ?? "").trim());
+  }).toEqual(names);
 }
 
 test("adding the same backup again doesn't bring in a same-named exercise of its own a second time", async ({ page }) => {
@@ -51,23 +54,26 @@ test("adding the same backup again doesn't bring in a same-named exercise of its
   await addPerson(page, "Alex", "Blue");
   // This device's own "Ab wheel rollout" counts time; the backup's counts weight and reps
   await addWhatsMissing(page, abWheelBackup("time", "band"));
+  await expectOwnExercises(page, ["Ab wheel rollout"]);
   await addWhatsMissing(page, abWheelBackup("load", "other"));
   await expect(page.getByRole("status").first()).toContainText(`kept as "Ab wheel rollout (2)"`);
-  expect(await ownExercises(page)).toEqual(["Ab wheel rollout", "Ab wheel rollout (2)"]);
+  await expectOwnExercises(page, ["Ab wheel rollout", "Ab wheel rollout (2)"]);
 
   // The same backup again: it's all here already, so nothing is added (0.41.0 adds "Ab wheel rollout (3)", and another each time)
   const said = await addWhatsMissing(page, abWheelBackup("load", "other"));
   expect(said).toContain("adds nothing, because everything in this backup is already here");
-  expect(await ownExercises(page)).toEqual(["Ab wheel rollout", "Ab wheel rollout (2)"]);
+  await expectOwnExercises(page, ["Ab wheel rollout", "Ab wheel rollout (2)"]);
 });
 
 test("a same-named exercise of your own that counts the same way stays one exercise", async ({ page }) => {
   await page.goto("./");
   await addPerson(page, "Alex", "Blue");
   await addWhatsMissing(page, abWheelBackup("load", "other"));
+  // Once it shows under Your exercises: asked again straight away, the question can still count it as missing
+  await expectOwnExercises(page, ["Ab wheel rollout"]);
   const said = await addWhatsMissing(page, abWheelBackup("load", "other"));
   expect(said).toContain("adds nothing");
-  expect(await ownExercises(page)).toEqual(["Ab wheel rollout"]);
+  await expectOwnExercises(page, ["Ab wheel rollout"]);
 });
 
 test("Undo this import keeps what the person had logged before it", async ({ page }) => {
@@ -91,9 +97,9 @@ test("Undo this import keeps what the person had logged before it", async ({ pag
 
   await page.getByRole("button", { name: "Undo this import" }).click();
   const undo = page.getByRole("dialog", { name: "Undo the last import?" });
-  // Only what the import brought is listed, not Jamie's own walk and weigh-in
-  await expect(undo).toContainText("so they'd be removed: 26 sessions, 54 days of check-ins and walks and 9 weigh-ins");
-  await undo.getByLabel("I understand these will be removed").check();
+  // Only what the import brought is taken out; Jamie's own walk and weigh-in came before it, so nothing of theirs is listed
+  await expect(undo).toContainText("It takes out what the import brought in: 26 sessions, 54 days of check-ins and walks and 9 weigh-ins");
+  await expect(undo).toContainText("Nothing added since then would be removed");
   await undo.getByRole("button", { name: "Undo the import" }).click();
   await expect(page.getByText("Put everything back as it was before the import")).toBeVisible();
 
