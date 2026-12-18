@@ -374,6 +374,16 @@ test("weighted kit: kettlebells in the gym, an exercise done with them builds re
   await page.getByRole("button", { name: "Add highlighted" }).click();
   await expect(page.getByLabel("Double kettlebell front squat reps")).toHaveValue("8-12");
   await expect(page.getByRole("button", { name: /^Double kettlebell front squat progression: Reps to the top of the range, then \+2\.5kg/ })).toBeVisible();
+  // Removing the kettlebells now asks first, naming the exercise; Cancel keeps them
+  await page.goto("./#/equipment");
+  await kit.getByRole("button", { name: "Remove Kettlebells", exact: true }).click();
+  const ask = page.getByRole("dialog", { name: "Remove Kettlebells?" });
+  await expect(ask).toContainText("Double kettlebell front squat is done with Kettlebells.");
+  await ask.getByRole("button", { name: "Cancel" }).click();
+  await expect(kit.locator(".plate-kg")).toHaveText(["12kg", "16kg"]);
+  await kit.getByRole("button", { name: "Remove Kettlebells", exact: true }).click();
+  await ask.getByRole("button", { name: "Remove anyway" }).click();
+  await expect(kit.locator(".plate-kg")).toHaveCount(0);
 });
 
 test("the shoulder exercises, prone Y raise and push-up plus, can be chosen for a workout", async ({ page }) => {

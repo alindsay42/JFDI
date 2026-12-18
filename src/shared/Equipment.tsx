@@ -52,6 +52,8 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
   const [error, setError] = useState("");
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // Weighted kit your own exercises are done with, waiting for a yes before it goes
+  const [removingKit, setRemovingKit] = useState<{ id: string; name: string; exercises: string[] } | null>(null);
   const gym = gyms?.find((g) => g.id === chosenId) ?? gyms?.[0];
   const pc = usePC();
   // Everyone else training here, whose targets a change to the kit also changes
@@ -92,7 +94,15 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
     return next as Item;
   }));
   // Removing something also removes anything attached to it, such as a rack's safeties
-  const remove = (id: string) => save(gym!.kit.items.filter((i) => i.id !== id && i.attachesTo !== id));
+  const removeNow = (id: string) => save(gym!.kit.items.filter((i) => i.id !== id && i.attachesTo !== id));
+  // Weighted kit that your own exercises are done with, and no other gym has, asks first, naming them
+  const remove = (id: string) => {
+    const item = gym!.kit.items.find((i) => i.id === id);
+    const elsewhere = gyms!.some((g) => g.id !== gym!.id && g.kit.items.some((i) => i.id === id));
+    const using = item?.kind === "weights" && !elsewhere ? library.exercises.filter((e) => e.weights === id).map((e) => e.name) : [];
+    if (using.length) setRemovingKit({ id, name: item!.name, exercises: using });
+    else removeNow(id);
+  };
   const add = (item: Omit<Item, "id">) => save([...gym!.kit.items, { ...item, id: idFor(`${item.kind}-${item.name}`, gym!.kit.items) } as Item]);
 
   const body = gyms === undefined ? null : !gym ? <p>No gyms yet.</p> : (
@@ -138,6 +148,16 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
       <Dumbbells items={gym.kit.items} change={change} remove={remove} add={add} />
       <WeightedKit items={gym.kit.items} change={change} remove={remove} add={add} />
       <Other items={gym.kit.items} change={change} remove={remove} add={add} />
+
+      <Confirm danger open={removingKit !== null} title={`Remove ${removingKit?.name ?? ""}?`} confirmLabel="Remove anyway"
+        onCancel={() => setRemovingKit(null)} onConfirm={() => { const id = removingKit!.id; setRemovingKit(null); removeNow(id); }}>
+        <p>
+          {removingKit && listNames(removingKit.exercises)} {removingKit?.exercises.length === 1 ? "is" : "are"} done with {removingKit?.name}.
+          {" "}Without {removingKit?.name}, targets for {removingKit?.exercises.length === 1 ? "it" : "them"} can't round to a weight you have,
+          and what an exercise is done with can't be changed once it's been used.
+        </p>
+        <p>Adding {removingKit?.name} back here, with the same name, puts {removingKit?.exercises.length === 1 ? "it" : "them"} right again.</p>
+      </Confirm>
 
       <Confirm danger open={removing} title={`Remove ${gym.kit.name}?`} confirmLabel="Remove" onCancel={() => setRemoving(false)}
         onConfirm={() => { setRemoving(false); void deleteGym(db, gym.id).then(() => go("equipment")); }}>
