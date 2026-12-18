@@ -297,3 +297,94 @@ test.describe("on the PC", () => {
     await expect(page.locator(".history-row")).toContainText("Ended early");
   });
 });
+
+async function addWeightedKit(page: Page, name: string, weights: string[]) {
+  const kit = page.getByRole("region", { name: "Weighted kit" });
+  await kit.getByLabel("New weighted kit name").fill(name);
+  await kit.getByRole("button", { name: "+ Add weighted kit" }).click();
+  for (const kg of weights) {
+    await kit.getByLabel(`${name.trim()}: new weight`).fill(kg);
+    await kit.getByLabel(`${name.trim()}: new weight`).press("Enter");
+  }
+  return kit;
+}
+
+async function addOwnExercise(page: Page, name: string, doneWith: string) {
+  await page.goto("./#/exercises");
+  await page.getByRole("button", { name: "+ New exercise" }).click();
+  const form = page.getByRole("form", { name: "New exercise" });
+  await form.getByLabel("Exercise name").fill(name);
+  await form.getByLabel("Movement").selectOption({ label: "Hinge" });
+  await form.getByLabel("What it counts").selectOption({ label: "Weight and reps" });
+  await form.getByLabel("Done with").selectOption({ label: doneWith });
+  await form.getByRole("button", { name: "Add exercise" }).click();
+  await expect(page.locator(".kit-row", { hasText: name })).toBeVisible();
+}
+
+test("removing weighted kit asks only when no other gym has it, naming every exercise done with it", async ({ page }) => {
+  await onBlock1(page);
+  await page.goto("./#/equipment");
+  const kit = await addWeightedKit(page, "Kettlebells", ["12", "16"]);
+  await addWeightedKit(page, "Sandbags", ["10"]);
+  await addOwnExercise(page, "KB swing", "Kettlebells");
+  await addOwnExercise(page, "KB clean", "Kettlebells");
+  await page.goto("./#/equipment");
+
+  // Kit nothing is done with goes without a question
+  await expect(kit.getByLabel("Sandbags: name")).toBeVisible();
+  await kit.getByRole("button", { name: "Remove Sandbags", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(kit.getByLabel("Sandbags: name")).toHaveCount(0);
+
+  // Home still has kettlebells, so taking them out of the hotel doesn't ask
+  await addGym(page, "Hotel", "A copy of Home gym");
+  await expect(kit.locator(".plate-kg")).toHaveText(["12kg", "16kg"]);
+  await kit.getByRole("button", { name: "Remove Kettlebells", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(kit.getByLabel("Kettlebells: name")).toHaveCount(0);
+
+  // Home is the last gym with them: it asks, naming both exercises; Escape keeps them
+  await page.getByRole("link", { name: "Home gym (home)" }).click();
+  await kit.getByRole("button", { name: "Remove Kettlebells", exact: true }).click();
+  const ask = page.getByRole("dialog", { name: "Remove Kettlebells?" });
+  await expect(ask).toContainText("KB swing and KB clean are done with Kettlebells.");
+  await expect(ask).toContainText("Adding Kettlebells back here, with the same name, puts them right again.");
+  await page.keyboard.press("Escape");
+  await expect(ask).toHaveCount(0);
+  await page.reload();
+  await expect(kit.locator(".plate-kg")).toHaveText(["12kg", "16kg"]);
+});
+
+test("after Remove anyway, adding the weighted kit back puts the exercise and Today's target right", async ({ page }) => {
+  await onBlock1(page);
+  await page.goto("./#/equipment");
+  const kit = await addWeightedKit(page, "Kettlebells", ["12", "16", "24"]);
+  await addOwnExercise(page, "KB swing", "Kettlebells");
+  await page.goto("./#/programme/strength-block-1");
+  await page.getByRole("link", { name: /Session A/ }).first().click();
+  await page.getByLabel("Search exercises").fill("KB swing");
+  await page.getByRole("listbox", { name: "All exercises" }).getByRole("option", { name: "KB swing", exact: true }).click();
+  await page.getByRole("button", { name: "Add highlighted" }).click();
+  await page.getByLabel("KB swing weight").fill("14");
+  await page.getByLabel("KB swing weight").blur();
+  await page.getByRole("link", { name: "Done" }).first().click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "KB swing")).toContainText("12kg");
+
+  await page.goto("./#/equipment");
+  await kit.getByRole("button", { name: "Remove Kettlebells", exact: true }).click();
+  await page.getByRole("dialog", { name: "Remove Kettlebells?" }).getByRole("button", { name: "Remove anyway" }).click();
+  await expect(kit.getByLabel("Kettlebells: name")).toHaveCount(0);
+  await expect(page.locator("main")).toContainText("has KB swing, which needs kit that's been removed");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "KB swing")).toContainText("14kg");
+
+  // Added back, even typed in small letters, the exercise is done with it again and rounds
+  await page.goto("./#/equipment");
+  await addWeightedKit(page, "kettlebells", ["12", "16", "24"]);
+  await page.goto("./#/exercises");
+  await expect(page.locator(".kit-row", { hasText: "KB swing" })).toContainText("Hinge · kettlebells");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(target(page, "KB swing")).toContainText("12kg");
+});
