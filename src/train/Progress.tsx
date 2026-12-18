@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { formatShortDate, plural } from "../shared/format.ts";
 import { Screen } from "../shared/Screen.tsx";
+import { UndoBar } from "../shared/UndoBar.tsx";
 import { asProgramme } from "../formats/programme.ts";
 import { Bodyweight, Calendar, DayLog, HowYouveBeen, LiftProgress } from "./ProgressParts.tsx";
 import { db, type SessionRecord } from "../store/db.ts";
@@ -37,6 +38,7 @@ export function Progress({ profile }: { profile: JFDIProfile }) {
         </>
       )}
       <SessionList profileId={profile.id} choose={choose} />
+      <UndoBar />
     </Screen>
   );
 }

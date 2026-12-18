@@ -141,11 +141,11 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **Block and week:** next to the programme name, such as "Block 2 · Week 3 of 6", or "Deload week".
 - **How are you today?** If the daily check is on, pick Green, Amber or Red first. The workout below changes to match, and the pick is saved straight away, so Red days are recorded too.
 - **Start workout** begins it.
-- **Skip to next workout** (ad hoc) moves on to the next one in order.
+- **Skip to next workout** (ad hoc) moves on to the next one in order. **Undo**, at the foot of the screen, takes it back.
 - **Train today anyway** appears on a rest day.
 - **Do a different workout today** (set days) runs another day's workout.
 - **Make this a deload week** starts a 7-day deload, if the programme allows it. A note says when it ends and what comes after, from the programme's After a deload setting: such as "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". **End deload** finishes it early.
-- **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time.
+- **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time, and **Back to week 2's numbers** steps back again.
 - **Walks:** log a walk with its minutes. On a planned walk day this is shown straight away.
 
 Left open overnight, Today moves on to the new day by itself when the screen is woken, so a check-in or workout goes on the day it's done.
@@ -157,7 +157,7 @@ Left open overnight, Today moves on to the new day by itself when the screen is 
 - **Tick a set** when it's done. The rest timer starts, and beeps and vibrates when rest is over.
 - **Change the weight, reps or RPE** on any set before or after ticking it. RPE is how hard it felt, out of 10.
 - **Last time:** each set shows a faint note such as "last 45kg × 5". Tap it to copy just that set's numbers in. **Use last time** at the top of an exercise (or group) fills every set not yet ticked. If your last workout was a deload, it shows the one before and says so.
-- **+ Set** adds a set, and **×** removes one. In supersets and giant sets, **+ Round** adds a round, and **×** on an exercise's last round removes that line. The other rounds stay where they are; a line in an earlier round you don't do is just left unticked, and kept as not done.
+- **+ Set** adds a set, and **×** removes one. **Undo**, at the foot of the screen, puts a removed set back as it was, numbers and all. In supersets and giant sets, **+ Round** adds a round, and **×** on an exercise's last round removes that line. The other rounds stay where they are; a line in an earlier round you don't do is just left unticked, and kept as not done.
 - **Swap** an exercise for a stand-in, for this workout only, such as DB bench when the bench is taken. Close variations are listed first; **Show more** adds other exercises with the same movement. Only what the gym you're training at can do is offered. The stand-in keeps the sets and reps, and starts from the weights you lifted on it last time; if you've never done it, the weight is blank for you to fill in. Fill it in before ticking, so it shows in **Lift progress**. The planned exercise's progression isn't affected, and the log shows "instead of". Swap again for **Back to** the planned exercise. In a superset or giant set, **Swap** asks which exercise first. An exercise can be swapped until one of its sets is ticked.
 - **Remove** takes out a whole exercise or group, with an optional reason. Sets already done are kept. **Undo remove** brings it back.
 - **+ Add an exercise** adds one that wasn't planned.
@@ -172,7 +172,9 @@ Four weeks at a time, Monday first. Use ‹ and › to move back and forward, an
 
 ### A day's log
 
-Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. **Delete** removes the workout; the day's check-in stays. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
+Shows each workout that day, the check-in, walks and notes, plus any 48-hour answer. **Edit** a finished workout to change weights, reps, RPE, sets, notes or the 48-hour answer; **Save changes** lights up once something has changed. With changes not saved, tapping another day, **Close**, another screen, **Change** beside your name, or the Back button asks first. **Delete** removes the workout; the day's check-in stays. **Copy for a chat** copies the workout as text, with how each exercise compares with last time, ready to paste into a chat with an AI coach. Walks can be added to or removed from any past day here; nothing can be logged on a day that hasn't happened yet.
+
+**Undo:** deleting a workout, a weigh-in, a walk or a bodyweight goal, or clearing a lift's goal, offers **Undo** at the foot of the screen for 30 seconds, while you stay on that screen, to put it back. Undoing a deleted weigh-in keeps a newer one saved for that day since.
 
 ### How you've been
 

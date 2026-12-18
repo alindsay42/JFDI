@@ -59,6 +59,27 @@ test("Today left open overnight moves on to the new day, and files the check-in 
   await expect(page.getByRole("gridcell", { name: /^Monday, 4 January 2027, Amber day/ })).toBeVisible();
 });
 
+test("Skip to next workout and × on a set can be undone", async ({ page }) => {
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Skip to next workout" }).click();
+  await expect(page.getByRole("heading", { name: "Session B" })).toBeVisible();
+  const undo = page.locator(".undo-bar");
+  await expect(undo).toContainText("Skipped Session A.");
+  await undo.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("heading", { name: "Session A" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Start workout" }).click();
+  const squat = page.getByRole("region", { name: "Back squat" });
+  await squat.getByLabel("Set 3 weight").fill("37.5");
+  await squat.getByRole("button", { name: "Remove Set 3" }).click();
+  await expect(squat.locator(".set-row")).toHaveCount(4);
+  await expect(undo).toContainText("Set 3 of Back squat removed.");
+  await undo.getByRole("button", { name: "Undo" }).click();
+  await expect(squat.locator(".set-row")).toHaveCount(5);
+  await expect(squat.getByLabel("Set 3 weight")).toHaveValue("37.5");
+});
+
 test("do a workout: tick sets, change a weight, rest timer, remove and add exercises, finish", async ({ page }) => {
   await dianeOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();

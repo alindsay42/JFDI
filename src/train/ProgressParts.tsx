@@ -1,5 +1,6 @@
+import { guardLeaving } from "../shared/route.ts";
 import { chatSummary, type ChatSession } from "../engine/chat.ts";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { addDays, bodyweightView, calendarWeeks, liftSeries, liftsLogged, weeklyChange, type Pace, type PaceStatus } from "../engine/progress.ts";
 import { setDaysOn } from "../engine/schedule.ts";
 import { howYouveBeen, type Level } from "../engine/wellbeing.ts";
@@ -13,7 +14,10 @@ import { db } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
 import { CHECK_ANSWERS } from "./Check48h.tsx";
 import { Walks } from "./Walks.tsx";
-import { type CheckAnswer, addBodyweightGoal, clearGoal, deleteSession, deleteWeighIn, putWeighIn, removeBodyweightGoal, saveSession, setGoal } from "../store/progress.ts";
+import {
+  type CheckAnswer, addBodyweightGoal, before, clearGoal, deleteSession, deleteWeighIn, putBack, putWeighIn, removeBodyweightGoal, saveSession, setGoal,
+} from "../store/progress.ts";
+import { offerUndo } from "../shared/UndoBar.tsx";
 import { fieldOf, insteadOf, swappedOut, type LoggedSet, type SetField } from "../store/session.ts";
 
 export interface ProgressData {
@@ -257,7 +261,15 @@ function SessionLog({ s, p, person, history }: { s: SessionRecord; p: Programme 
       )}
       {editing ? <SessionEditor s={s} p={p} done={() => setEditing(false)} /> : <SessionSummary s={s} p={p} />}
       <Confirm open={deleting} title={`Delete ${s.session.name}?`} confirmLabel="Delete" danger onCancel={() => setDeleting(false)}
-        onConfirm={() => { setDeleting(false); void deleteSession(db, s.profile, s.id); }}>
+        onConfirm={() => {
+          setDeleting(false);
+          void (async () => {
+            // The day too, as deleting can move the check-in onto it
+            const was = await before(db, { table: "sessions", key: [s.profile, s.id] }, { table: "days", key: [s.profile, s.date] });
+            await deleteSession(db, s.profile, s.id);
+            offerUndo(`${s.session.name} on ${formatShortDate(s.date)} deleted.`, () => putBack(db, was));
+          })();
+        }}>
         <p>This workout and its sets are removed from {formatShortDate(s.date)}. Next time's weights are worked out without it.</p>
         {s.readiness && <p>The day's check-in stays.</p>}
       </Confirm>
@@ -303,6 +315,31 @@ function SessionEditor({ s, p, done }: { s: SessionRecord; p: Programme | null; 
   const [error, setError] = useState("");
   const changed = JSON.stringify(draft) !== JSON.stringify(s);
   const edit = (fn: (x: SessionRecord) => void) => setDraft((d) => { const n = structuredClone(d); fn(n); return n; });
+  // With changes not saved, leaving (another day, another screen, Close, closing the app) asks first
+  const form = useRef<HTMLFormElement>(null);
+  const letGo = useRef(false);
+  const [leaving, setLeaving] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    if (!changed) return;
+    // The Back button, Change person and anything else that changes the address
+    const release = guardLeaving((leave) => setLeaving(() => leave));
+    const onClick = (ev: MouseEvent) => {
+      if (letGo.current) return;
+      const el = (ev.target as Element | null)?.closest<HTMLElement>('a[href^="#"], [role="gridcell"], .history-row, #day-log > .week-head button, section[aria-labelledby="been-heading"] .link-btn');
+      if (!el || form.current?.contains(el)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      setLeaving(() => () => { release(); letGo.current = true; el.click(); letGo.current = false; });
+    };
+    const onUnload = (ev: BeforeUnloadEvent) => ev.preventDefault();
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("beforeunload", onUnload);
+    return () => {
+      release();
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("beforeunload", onUnload);
+    };
+  }, [changed]);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -315,7 +352,12 @@ function SessionEditor({ s, p, done }: { s: SessionRecord; p: Programme | null; 
   };
 
   return (
-    <form onSubmit={(e) => void save(e)} className="session-editor">
+    <form ref={form} onSubmit={(e) => void save(e)} className="session-editor">
+      <Confirm open={leaving !== null} title="Leave without saving?" confirmLabel="Leave without saving" danger
+        onCancel={() => setLeaving(null)} onConfirm={() => { const go = leaving!; setLeaving(null); go(); }}>
+        <p>Your changes to {s.session.name} on {formatShortDate(s.date)} aren't saved yet. Leaving throws them away.</p>
+        <p>Cancel to go back and <strong>Save changes</strong>.</p>
+      </Confirm>
       {(s.check48h || p?.readiness.check48h) && (
         <label className="field field-inline">
           <span>48-hour check</span>
@@ -457,7 +499,7 @@ export function LiftProgress({ profile, sessions }: { profile: JFDIProfile; sess
       ) : (
         <p className="hint">No sets of 15 reps or fewer to estimate from yet. Try Heaviest weight.</p>
       )}
-      <Goal profile={profile} exercise={exercise!} current={goal} />
+      <Goal profile={profile} exercise={exercise!} name={name} current={goal} />
       <details className="lift-table">
         <summary>Every session ({series.length})</summary>
         <table className="loads">
@@ -478,7 +520,7 @@ export function LiftProgress({ profile, sessions }: { profile: JFDIProfile; sess
   );
 }
 
-function Goal({ profile, exercise, current }: { profile: JFDIProfile; exercise: string; current: { kg?: number; by?: string } | undefined }) {
+function Goal({ profile, exercise, name, current }: { profile: JFDIProfile; exercise: string; name: string; current: { kg?: number; by?: string } | undefined }) {
   const [open, setOpen] = useState(false);
   const [kg, setKg] = useState(current?.kg ? String(current.kg) : "");
   const [by, setBy] = useState(current?.by ?? "");
@@ -489,7 +531,11 @@ function Goal({ profile, exercise, current }: { profile: JFDIProfile; exercise: 
         <button type="button" className="btn btn-quiet btn-small" onClick={() => { setKg(current?.kg ? String(current.kg) : ""); setBy(current?.by ?? ""); setOpen(true); }}>
           {current ? "Change goal" : "Set a goal"}
         </button>
-        {current && <button type="button" className="btn btn-quiet btn-small" onClick={() => void clearGoal(db, profile.id, exercise)}>Clear goal</button>}
+        {current && <button type="button" className="btn btn-quiet btn-small" onClick={() => void (async () => {
+          const was = await before(db, { table: "profiles", key: profile.id });
+          await clearGoal(db, profile.id, exercise);
+          offerUndo(`Goal for ${name} cleared.`, () => putBack(db, was));
+        })()}>Clear goal</button>}
       </div>
     );
   }
@@ -582,7 +628,11 @@ export function Bodyweight({ profile, weighIns }: { profile: JFDIProfile; weighI
                 <span className="history-date">{formatShortDate(w.date)}</span>
                 <span className="history-name">{formatKg(w.kg)}{w.fasted && <span className="muted"> · fasted</span>}</span>
                 <span className="history-meta">
-                  <button type="button" className="icon-btn set-remove" aria-label={`Delete weigh-in on ${formatShortDate(w.date)}`} onClick={() => void deleteWeighIn(db, profile.id, w.date)}>×</button>
+                  <button type="button" className="icon-btn set-remove" aria-label={`Delete weigh-in on ${formatShortDate(w.date)}`} onClick={() => void (async () => {
+                    const was = await before(db, { table: "weighIns", key: [profile.id, w.date] });
+                    await deleteWeighIn(db, profile.id, w.date);
+                    offerUndo(`Weigh-in on ${formatShortDate(w.date)} deleted.`, () => putBack(db, was, true));
+                  })()}>×</button>
                 </span>
               </li>
             ))}
@@ -641,7 +691,11 @@ function BodyweightGoals({ profileId, goals, next, today }: {
           {goals.map((g) => (
             <li key={g.by}>
               <span>{name(g)}</span>
-              <button type="button" className="icon-btn set-remove" aria-label={`Remove goal for ${formatShortDate(g.by)}`} onClick={() => void removeBodyweightGoal(db, profileId, g.by)}>×</button>
+              <button type="button" className="icon-btn set-remove" aria-label={`Remove goal for ${formatShortDate(g.by)}`} onClick={() => void (async () => {
+                const was = await before(db, { table: "profiles", key: profileId });
+                await removeBodyweightGoal(db, profileId, g.by);
+                offerUndo(`Goal for ${formatShortDate(g.by)} removed.`, () => putBack(db, was));
+              })()}>×</button>
             </li>
           ))}
         </ul>

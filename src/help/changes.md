@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.43.0 · 15 December 2026
+
+- **Undo, for things that went straight away.** Skip to next workout, × on a set during a workout (the set comes back with what you'd typed), and deleting a workout, weigh-in, walk or goal in Progress now offer **Undo** at the foot of the screen.
+- **Back to the week before's numbers.** At the start of a block, after **Use week 3's numbers**, **Back to week 2's numbers** steps back.
+- **Unsaved changes to a past workout ask first.** Tapping another day, Close or another screen while editing now asks before throwing the changes away.
+
 ## 0.42.0 · 15 December 2026
 
 - **Removing weighted kit asks first.** Removing kettlebells, or any weighted kit, that your own exercises are done with now names those exercises and asks, instead of leaving them stuck without a word.

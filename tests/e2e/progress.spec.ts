@@ -150,3 +150,71 @@ test("a bodyweight goal on the same date as another asks before replacing it", a
   await dialog.getByRole("button", { name: "Replace it" }).click();
   await expect(bw.locator(".bw-goals li > span")).toHaveText(["Stretch: 80kg by Sun, 27 Dec 2026"]);
 });
+
+test("deletes in Progress can be undone: a weigh-in, a walk and a workout", async ({ page }) => {
+  await withHistory(page);
+  const undo = page.locator(".undo-bar");
+  const bw = page.locator(".card", { has: page.getByRole("heading", { name: "Bodyweight" }) });
+  await bw.getByRole("button", { name: "Delete weigh-in on Mon, 2 Nov 2026" }).click();
+  await expect(undo).toContainText("Weigh-in on Mon, 2 Nov 2026 deleted.");
+  await expect(bw.getByRole("button", { name: "Delete weigh-in on Mon, 2 Nov 2026" })).toHaveCount(0);
+  await undo.getByRole("button", { name: "Undo" }).click();
+  await expect(bw.getByRole("button", { name: "Delete weigh-in on Mon, 2 Nov 2026" })).toBeVisible();
+  await expect(undo).toHaveCount(0);
+
+  await page.getByRole("gridcell", { name: /Wednesday, 4 November 2026/ }).click();
+  const log = page.locator(".day-log");
+  await log.getByRole("button", { name: "Remove Walk, 55 minutes" }).click();
+  await expect(undo).toContainText("Walk, 55 minutes removed.");
+  await undo.getByRole("button", { name: "Undo" }).click();
+  await expect(log).toContainText("Walk, 55 minutes");
+
+  await log.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(log.locator(".session-log")).toHaveCount(0);
+  await expect(undo).toContainText("Session B on Wed, 4 Nov 2026 deleted.");
+  await undo.getByRole("button", { name: "Undo" }).click();
+  await expect(log.locator(".session-log")).toHaveCount(1);
+  await expect(page.getByText("26 sessions,")).toBeVisible();
+});
+
+test("changes to a past workout ask before they're left unsaved", async ({ page }) => {
+  await withHistory(page);
+  await page.getByRole("gridcell", { name: /Wednesday, 4 November 2026/ }).click();
+  const log = page.locator(".day-log");
+  await log.getByRole("button", { name: "Edit" }).click();
+  const weight = log.getByRole("textbox", { name: /set 1 weight/ }).first();
+  await weight.fill("99");
+  const dialog = page.getByRole("dialog", { name: "Leave without saving?" });
+
+  // Another day: asked, and Cancel keeps the change
+  await page.getByRole("gridcell", { name: /Monday, 2 November 2026/ }).click();
+  await expect(dialog).toContainText("Your changes to Session B on Wed, 4 Nov 2026 aren't saved yet.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(weight).toHaveValue("99");
+  await expect(page.getByRole("heading", { name: "Wednesday, 4 November 2026" })).toBeVisible();
+
+  // Another screen: asked, and leaving goes there without saving
+  await page.getByRole("link", { name: "Today" }).click();
+  await dialog.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page).toHaveURL(/#\/today/);
+  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("gridcell", { name: /Wednesday, 4 November 2026/ }).click();
+  await expect(page.locator(".day-log .log-sets").first()).not.toContainText("99kg");
+
+  // The Back button and Change person ask too; Cancel stays put with the change
+  await log.getByRole("button", { name: "Edit" }).click();
+  await weight.fill("99");
+  await page.goBack();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(/#\/progress/);
+  await expect(weight).toHaveValue("99");
+  await page.getByRole("button", { name: /Change person/ }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(weight).toHaveValue("99");
+  await page.getByRole("button", { name: /Change person/ }).click();
+  await dialog.getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page).toHaveURL(/#\/who/);
+});
