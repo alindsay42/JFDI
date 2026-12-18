@@ -653,3 +653,79 @@ test("fewer repeat weeks, a set day changed away from Workout, and Copy week 1 h
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("heading", { name: "Every week" })).toBeVisible();
 });
+
+test("removing a day with exercises asks first; an empty day goes without asking", async ({ page }) => {
+  await startAs(page, "Sam");
+  await createProgramme(page, "Days");
+  await fillWorkout(page, /Day 1/, "A", ["Back squat"]);
+  await page.getByRole("button", { name: "+ Add day" }).click();
+  await fillWorkout(page, /Day 2/, "B", ["Deadlift"]);
+  await page.getByRole("button", { name: "+ Add day" }).click();
+  const dialog = page.getByRole("dialog");
+
+  // Day 3 has nothing in it, so nothing is lost
+  await page.getByRole("button", { name: "Remove day 3" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Day 3/ })).toHaveCount(0);
+
+  // B has an exercise: asked, Escape and Cancel both keep it
+  await page.getByRole("button", { name: "Remove day 2" }).click();
+  await expect(dialog).toContainText("Remove day 2?");
+  await expect(dialog).toContainText("This throws away B, with its exercises.");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /B/ })).toBeVisible();
+  await page.getByRole("button", { name: "Remove day 2" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("link", { name: /B/ })).toBeVisible();
+});
+
+test("fewer weeks names only the workouts that would really go", async ({ page }) => {
+  await startAs(page, "Sam");
+  await createProgramme(page, "Weeks");
+  await fillWorkout(page, /Day 1/, "A", ["Back squat"]);
+  await page.getByRole("button", { name: "+ Add day" }).click();
+  await fillWorkout(page, /Day 2/, "B", ["Deadlift"]);
+  await page.getByRole("radio", { name: "3 weeks", exact: true }).check();
+  const dialog = page.getByRole("dialog");
+
+  // Week 2's B gets its own exercises; week 3 gets its own A, still called A
+  await fillWorkout(page, /B/, "B", ["Barbell row"], "Week 2");
+  await fillWorkout(page, /A/, "A", ["Front squat"], "Week 3");
+
+  // 3 weeks to 2: only week 3's A goes (its B is still week 1's)
+  await page.getByRole("radio", { name: "2 weeks", exact: true }).click();
+  await expect(dialog).toContainText("This throws away A, with its exercises.");
+  await dialog.getByRole("button", { name: "Throw them away" }).click();
+  await expect(page.getByRole("heading", { name: "Week 3" })).toHaveCount(0);
+
+  // 2 weeks to 1: only week 2's B, not its A
+  await page.getByRole("radio", { name: "1 week", exact: true }).click();
+  await expect(dialog).toContainText("This throws away B, with its exercises.");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  // Copy week 1 here makes week 2 the same again, and then 1 week goes without asking
+  await page.getByRole("region", { name: "Week 2" }).getByRole("button", { name: "Copy week 1 here" }).click();
+  await dialog.getByRole("button", { name: "Throw them away" }).click();
+  await page.getByRole("radio", { name: "1 week", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: "1 week", exact: true })).toBeChecked();
+});
+
+test("after throwing a week away, Discard brings back the saved programme", async ({ page }) => {
+  await startAs(page, "Sam");
+  await createProgramme(page, "Saved");
+  await fillWorkout(page, /Day 1/, "Heavy", ["Back squat"]);
+  await page.getByRole("radio", { name: "2 weeks", exact: true }).check();
+  await fillWorkout(page, /Heavy/, "Light", ["Front squat"], "Week 2");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+
+  await page.getByRole("radio", { name: "1 week", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Throw them away" }).click();
+  await expect(page.getByRole("heading", { name: "Week 2" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Discard" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Discard" }).click();
+  await expect(page.getByRole("radio", { name: "2 weeks", exact: true })).toBeChecked();
+  await expect(page.getByRole("region", { name: "Week 2" })).toContainText("Light");
+});
