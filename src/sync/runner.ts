@@ -30,10 +30,18 @@ export function useLink(): Link {
 }
 
 let running: Promise<SyncResult | null> | null = null;
+let queued: Promise<SyncResult | null> | null = null;
 
-/** One sync now, unless one's already under way. Failures are kept for the status line, not thrown. */
+/**
+ * One sync now. If one's already under way, another follows it, since a change made meanwhile may have missed
+ * it and would otherwise wait for the next change from elsewhere. Failures are kept for the status line, not thrown.
+ */
 export function syncNow(db: JfdiDatabase): Promise<SyncResult | null> {
-  running ??= (async () => {
+  if (running) {
+    queued ??= running.then(() => { queued = null; return syncNow(db); });
+    return queued;
+  }
+  running = (async () => {
     if (!(await getConfig(db))) { setLink("none"); return null; }
     try {
       const r = await syncOnce(db, db.name);

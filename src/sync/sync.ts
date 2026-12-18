@@ -3,8 +3,10 @@
 //
 // How a change is found: each pass compares every synced record with how it looked last time (a hash kept in
 // syncMeta). Anything new, changed or gone is marked pending, with the time it was noticed. Pending changes go
-// to the PC, which keeps whichever change to a record is newest and sends back everything this device hasn't
-// had. A change from the PC is taken unless this device changed the same record later.
+// to the PC, which takes a change to the copy the device last heard of, settles a clash between two devices
+// (a day's record keeps both; anything else keeps the later change, with the times put right for a device
+// whose clock is out), and sends back everything this device hasn't had, including its copy of anything it
+// turned down. A change from the PC is taken unless this device changed the same record since.
 import type { JfdiDatabase, SyncMeta } from "../store/db.ts";
 
 export const SYNCED_TABLES = ["profiles", "programmes", "sessions", "days", "weighIns", "settings"] as const;
@@ -174,7 +176,7 @@ export async function syncOnce(db: JfdiDatabase, space: string, f: Fetch = fetch
       if (value) changes.push({ table, key, at: m.at, value });
     }
   }
-  const answer = await call<{ seq: number; changes: Change[]; rejected: string[] }>(config, "/api/sync", space, f, { since, changes });
+  const answer = await call<{ seq: number; changes: Change[]; rejected: string[] }>(config, "/api/sync", space, f, { since, changes, clock: now });
 
   let received = 0;
   await db.transaction("rw", [...tables(db), db.syncMeta, db.syncState], async () => {
@@ -185,7 +187,11 @@ export async function syncOnce(db: JfdiDatabase, space: string, f: Fetch = fetch
       const k = metaKey(c.table, c.key);
       const m = await db.syncMeta.get(k);
       if (m?.pending && m.at > c.at) continue; // changed here since: this device's change goes next time
-      if (m && !m.pending && m.at === c.at && (c.deleted ? m.deleted : m.hash === hashOf(c.value))) continue; // already in step
+      if (m && !m.pending && (c.deleted ? m.deleted : m.hash === hashOf(c.value))) {
+        // Already in step; the PC may have put the time right (a device clock that's out)
+        if (m.at !== c.at) await db.syncMeta.put({ ...m, at: c.at });
+        continue;
+      }
       const table = db.table(c.table);
       if (c.deleted) await table.delete(c.key);
       else await table.put(c.value);

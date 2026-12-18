@@ -236,10 +236,11 @@ Keeps the tablet, phone and the PC's browser in step through a small sync progra
 
 - **Setting up the PC (once):** download the sync program from this card, unzip it, and follow its README. It starts whenever you sign in to Windows, and shows a PC address and a pairing code.
 - **Connecting a device:** type the address and pairing code here, then **Connect**. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.
-- If the same thing is changed on two devices before they sync, the later change wins.
+- If the same thing is changed on two devices before they sync, the later change wins. A change made after a device has heard of the other always counts, and a device whose clock is wrong is put right, so it doesn't win every time. A device whose change lost takes the PC's copy.
+- A day's walks, check-in and notes changed on two devices before they sync are kept together: a walk logged on each is two walks, and both notes are kept.
 - The first time, Chrome may ask to let the app reach devices on your local network. Choose **Allow**.
 - A workout in progress stays on its own device until it's finished.
-- **Updating the sync program:** download it again, unzip it over the old folder, and run `install.cmd`.
+- **Updating the sync program:** download it again, unzip it over the old folder, and run `install.cmd`. Version 0.38.0 of the app needs the sync program from that version or later for the two points above.
 
 ## Light or dark
 

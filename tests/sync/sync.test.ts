@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error: the PC program is plain JavaScript
-import { createSyncServer, pairingCode } from "../../server/jfdi-sync.mjs";
+import { applyChanges, createSyncServer, mergeDays, pairingCode } from "../../server/jfdi-sync.mjs";
 import { parseBackup, restoreBackup } from "../../src/store/backup.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
 import { connect, disconnect, getConfig, hashOf, heardUpTo, hello, isSynced, scan, stableJson, syncOnce, urlOf, waitForChange } from "../../src/sync/sync.ts";
@@ -56,7 +56,7 @@ describe("syncing with the home PC", () => {
     const tablet = fresh(), pc = fresh();
     await restoreBackup(tablet, parseBackup(demo));
     await tablet.settings.put({ key: "currentProfile", value: "sam-demo" });
-    expect(await hello(config(), "jfdi")).toEqual({ app: "jfdi-sync", version: "2", records: 0 });
+    expect(await hello(config(), "jfdi")).toEqual({ app: "jfdi-sync", version: "3", records: 0 });
 
     const up = await connect(tablet, config(), "combine", "jfdi");
     expect(up.sent).toBeGreaterThan(50);
@@ -118,6 +118,83 @@ describe("syncing with the home PC", () => {
     expect((await b.profiles.get("sam-demo"))!.name).toBe("Sam from B");
   });
 
+  it("a walk logged for the same day on two devices while the PC is off: both are kept, whichever syncs first", async () => {
+    for (const first of ["tablet", "desk"] as const) {
+      const space = `walks-${first}`;
+      const tablet = fresh(), desk = fresh();
+      await connect(tablet, config(), "combine", space);
+      await connect(desk, config(), "combine", space);
+      const t = Date.now();
+      await desk.days.put({ profile: "alex", date: "2026-12-10", readiness: "green", activities: [{ exercise: "walk", minutes: 30 }], notes: "Sunny" } as never);
+      await scan(desk, t);
+      await tablet.days.put({ profile: "alex", date: "2026-12-10", activities: [{ exercise: "walk", minutes: 50 }], notes: "Windy" } as never);
+      await scan(tablet, t + 1000);
+      const [a, b] = first === "tablet" ? [tablet, desk] : [desk, tablet];
+      await syncOnce(a, space);
+      await syncOnce(b, space);
+      await syncOnce(a, space);
+      for (const db of [tablet, desk]) {
+        const day = (await db.days.get(["alex", "2026-12-10"])) as unknown as { readiness: string; activities: { minutes: number }[]; notes: string };
+        expect(day.activities.map((x) => x.minutes).sort()).toEqual([30, 50]);
+        expect(day.readiness).toBe("green");
+        expect(day.notes).toBe("Windy\nSunny");
+      }
+      expect(await syncOnce(tablet, space)).toEqual({ sent: 0, received: 0, turnedDown: 0 });
+      expect(await syncOnce(desk, space)).toEqual({ sent: 0, received: 0, turnedDown: 0 });
+    }
+  });
+
+  it("a device with a fast clock doesn't win every clash, and a device turned down takes the PC's copy", async () => {
+    const tablet = fresh(), desk = fresh();
+    await restoreBackup(tablet, parseBackup(demo));
+    await connect(tablet, config(), "combine", "clock");
+    await connect(desk, config(), "use-pc", "clock");
+    const p = (await tablet.profiles.get("sam-demo"))!;
+    const fast = 2 * 60 * 60 * 1000;
+
+    // The tablet's clock is 2 hours fast. It renames Sam; the desk hears of it, then renames Sam again.
+    await tablet.profiles.put({ ...p, name: "Sam on the tablet" });
+    await syncOnce(tablet, "clock", fetch, Date.now() + fast);
+    await syncOnce(desk, "clock");
+    expect((await desk.profiles.get("sam-demo"))!.name).toBe("Sam on the tablet");
+    await desk.profiles.put({ ...p, name: "Sam on the desk" });
+    expect(await syncOnce(desk, "clock")).toMatchObject({ sent: 1, turnedDown: 0 });
+    await syncOnce(tablet, "clock", fetch, Date.now() + fast);
+    expect((await tablet.profiles.get("sam-demo"))!.name).toBe("Sam on the desk");
+
+    // Both offline: the tablet renames first, the desk a minute later. The desk's later change wins on both.
+    const t = Date.now();
+    await tablet.profiles.put({ ...p, name: "Early" });
+    await scan(tablet, t + fast);
+    await desk.profiles.put({ ...p, name: "Late" });
+    await scan(desk, t + 60_000);
+    await syncOnce(desk, "clock", fetch, t + 60_000);
+    expect(await syncOnce(tablet, "clock", fetch, t + fast + 60_000)).toMatchObject({ turnedDown: 1, received: 1 });
+    expect((await tablet.profiles.get("sam-demo"))!.name).toBe("Late");
+    await syncOnce(desk, "clock");
+    expect((await desk.profiles.get("sam-demo"))!.name).toBe("Late");
+    expect(await syncOnce(tablet, "clock", fetch, Date.now() + fast)).toEqual({ sent: 0, received: 0, turnedDown: 0 });
+  });
+
+  it("a device turned down takes the PC's copy, even one it had heard of before", () => {
+    const space = { seq: 0, records: {} as Record<string, { at: number; seq: number; value?: unknown }> };
+    const key = ["alex", "2026-12-10"];
+    applyChanges(space, [{ table: "profiles", key: "alex", at: 2000, value: { name: "A" } }], 0);
+    // Heard of it at seq 1, but sends an older change made with a slow clock: still taken, it's newer in fact
+    expect(applyChanges(space, [{ table: "profiles", key: "alex", at: 1000, value: { name: "B" } }], 1)).toEqual([]);
+    expect(space.records['profiles|"alex"']).toMatchObject({ at: 2000, value: { name: "B" } });
+    // A clash with an older change is turned down
+    expect(applyChanges(space, [{ table: "profiles", key: "alex", at: 1500, value: { name: "C" } }], 0)).toEqual(['profiles|"alex"']);
+    // A day deleted on one device and changed on another: the later wins
+    applyChanges(space, [{ table: "days", key, at: 3000, value: { activities: [] } }], 2);
+    expect(applyChanges(space, [{ table: "days", key, at: 2500, deleted: true }], 0)).toHaveLength(1);
+    // Merging days: no walks either side, and notes where one already has the other's
+    expect(mergeDays({ notes: "Sunny" }, { notes: "Sunny, then rain" })).toEqual({ notes: "Sunny, then rain" });
+    expect(mergeDays({ readiness: "red" }, {})).toEqual({ readiness: "red" });
+    expect(mergeDays({ activities: [{ exercise: "walk", minutes: 30 }] }, { activities: [{ minutes: 30, exercise: "walk" }] }))
+      .toEqual({ activities: [{ minutes: 30, exercise: "walk" }] });
+  });
+
   it("keeps each app's data apart, needs the pairing code, and disconnects cleanly", async () => {
     const a = fresh();
     await restoreBackup(a, parseBackup(demo));
@@ -137,7 +214,7 @@ describe("syncing with the home PC", () => {
     server.backUp("2026-12-07");
     server.backUp("2026-12-07");
     expect(readdirSync(join(dir, "backups")).filter((f) => f.endsWith("2026-12-07.json")).sort()).toEqual(
-      ["conflict-2026-12-07.json", "jfdi-2026-12-07.json", "jfdi-test-copy-2026-12-07.json", "wait-2026-12-07.json"]);
+      ["clock-2026-12-07.json", "conflict-2026-12-07.json", "jfdi-2026-12-07.json", "jfdi-test-copy-2026-12-07.json", "wait-2026-12-07.json", "walks-desk-2026-12-07.json", "walks-tablet-2026-12-07.json"]);
     expect(pairingCode()).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   });
 

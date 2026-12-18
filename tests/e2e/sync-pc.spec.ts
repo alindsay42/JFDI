@@ -189,6 +189,9 @@ test("a workout in progress stays on its device; once finished it reaches the PC
   await whoIsTraining(desk);
   await choose(desk, /Sam/);
   await go(desk, "#/");
+  // Today's plan shown, not still loading, before noting what the screen says
+  const plan = desk.locator("main h2:not(#walks-heading):not(#updated-heading)").first();
+  await expect(plan).toBeVisible();
   await expect(desk.getByText(/is under way/)).toHaveCount(0);
   const before = await desk.locator("body").innerText();
 
@@ -199,8 +202,9 @@ test("a workout in progress stays on its device; once finished it reaches the PC
   // Finished, it reaches the other device, whose Today moves on
   await expect(async () => {
     await desk.reload();
+    await expect(plan).toBeVisible();
     expect(await desk.locator("body").innerText()).not.toBe(before);
-  }).toPass({ timeout: 10000 });
+  }).toPass({ timeout: 15000 });
   pc.stop();
 });
 
@@ -236,6 +240,44 @@ test("PC off: changes wait and go across when the app is next opened; the later 
   await expect(tablet.locator(".sync-line").first()).not.toContainText("waiting");
   await desk.reload();
   await expect(desk.locator(".you-bar")).toContainText("Alex late");
+  pc.stop();
+});
+
+test("PC off: a walk logged for the same person on the same day on two devices keeps both", async ({ browser }) => {
+  const pc = await homePc();
+  const tablet = await newDevice(browser);
+  await addPerson(tablet, "Alex");
+  await typeIn(tablet, pc.address);
+  await connected(tablet);
+  const desk = await newDevice(browser);
+  await typeIn(desk, pc.address);
+  await connected(desk);
+  await whoIsTraining(desk);
+  await choose(desk, /Alex/);
+
+  pc.stop();
+  await expect(tablet.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
+  await expect(desk.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
+  for (const [page, minutes] of [[desk, "30"], [tablet, "50"]] as const) {
+    await go(page, "#/today");
+    await page.getByRole("button", { name: "Log a walk" }).click();
+    await page.getByLabel("Walk minutes").fill(minutes);
+    await page.getByRole("button", { name: "Log walk" }).click();
+    await expect(page.getByText(`Walk, ${minutes} minutes`)).toBeVisible();
+  }
+
+  await pc.start();
+  for (const page of [desk, tablet]) {
+    await go(page, "#/settings");
+    await page.reload();
+    await connected(page);
+  }
+  await desk.reload();
+  for (const page of [tablet, desk]) {
+    await go(page, "#/today");
+    await expect(page.getByText("Walk, 30 minutes")).toBeVisible({ timeout: 8000 });
+    await expect(page.getByText("Walk, 50 minutes")).toBeVisible();
+  }
   pc.stop();
 });
 
