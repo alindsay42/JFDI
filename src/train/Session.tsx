@@ -13,7 +13,9 @@ import { lastTime, setsText } from "../engine/progress.ts";
 import { swapOptions } from "../engine/swaps.ts";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 import { getGymChoice, getGyms, gymFor } from "../store/gyms.ts";
-import { formatDayMonth } from "../shared/format.ts";
+import { formatDayMonth, formatLongDate } from "../shared/format.ts";
+import { localDate } from "../store/programmes.ts";
+import { LEFT_OPEN } from "./Today.tsx";
 import { db, type SessionRecord } from "../store/db.ts";
 import { library } from "../store/household.ts";
 import {
@@ -50,7 +52,12 @@ export function Session({ profile }: { profile: JFDIProfile }) {
   const [s, setS] = useState<SessionRecord | null>(null);
   const latest = useRef<SessionRecord | null>(null);
   const queue = useRef(Promise.resolve());
-  const [rest, setRest] = useState<{ until: number; total: number } | null>(null);
+  // The rest timer is kept on this device, so it carries on if the app is closed and opened again mid-rest
+  const [rest, setRestState] = useState<Rest | null>(() => savedRest(profile.id));
+  const setRest = (r: Rest | null) => {
+    setRestState(r);
+    try { if (r) localStorage.setItem(REST_KEY + profile.id, JSON.stringify(r)); else localStorage.removeItem(REST_KEY + profile.id); } catch { /* storage full or off */ }
+  };
 
   useEffect(() => {
     if (loaded && !latest.current) { latest.current = loaded.s; setS(loaded.s); }
@@ -133,6 +140,7 @@ function Workout({ s, p, edit, startRest }: { s: SessionRecord; p: Programme | n
         <h1 className="page-title">{s.session.name}</h1>
         <span className="muted">{done} of {plural(planned, "set")} done · <SessionClock since={s.startedAt} /></span>
       </div>
+      {s.date < localDate(new Date()) && <p className="add-bar" role="note">Started on {formatLongDate(s.date)}. {LEFT_OPEN}</p>}
 
       {groups.map((g, gi) => {
         const item = g.item;
@@ -519,7 +527,19 @@ function SessionClock({ since }: { since: string }) {
   return <time className="session-clock" aria-label="Time so far">{clockText(now - Date.parse(since))}</time>;
 }
 
-function RestTimer({ rest, change, stop }: { rest: { until: number; total: number }; change: (d: number) => void; stop: () => void }) {
+interface Rest { until: number; total: number }
+const REST_KEY = "jfdi:rest:";
+/** A rest still running when the workout screen opens */
+function savedRest(profile: string): Rest | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(REST_KEY + profile) ?? "null") as Rest | null;
+    return r && typeof r.until === "number" && r.until > Date.now() ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+function RestTimer({ rest, change, stop }: { rest: Rest; change: (d: number) => void; stop: () => void }) {
   const [now, setNow] = useState(Date.now());
   const alerted = useRef(false);
   useEffect(() => {

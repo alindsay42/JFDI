@@ -388,3 +388,24 @@ test("after Remove anyway, adding the weighted kit back puts the exercise and To
   await page.getByRole("link", { name: "Today" }).click();
   await expect(target(page, "KB swing")).toContainText("12kg");
 });
+
+test("kit added while another waits under Match your kit gets its own guess, and Save keeps every match", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./#/equipment");
+  const match = page.getByRole("region", { name: "Match your kit" });
+  const other = page.getByRole("region", { name: "Other kit" });
+  await expect(match.getByLabel("Bench is")).toHaveValue("abx-bench");
+  // Added while the bench still waits
+  await page.getByLabel("New kit name").fill("Cable machine");
+  await other.getByRole("button", { name: "Add" }).click();
+  await expect(match.getByLabel("Cable machine is")).toHaveValue("cable-pulleys");
+  await match.getByLabel("Bench is").selectOption({ label: "Nothing on the list" });
+  await page.getByLabel("New kit name").fill("Cable tower");
+  await other.getByRole("button", { name: "Add" }).click();
+  await expect(match.getByLabel("Cable tower is")).toHaveValue("cable-pulleys");
+  await match.getByRole("button", { name: "Save these 3 matches" }).click();
+  await expect(match).toHaveCount(0);
+  await expect(other.getByLabel("Bench: counts as")).not.toHaveValue("abx-bench");
+  await expect(other.getByLabel("Cable machine: counts as")).toHaveValue("cable-pulleys");
+  await expect(other.getByLabel("Cable tower: counts as")).toHaveValue("cable-pulleys");
+});

@@ -217,7 +217,9 @@ const kitOptions = (
 
 /** Kit added in the app that looks like something on the app's list: confirm each, all in one go. */
 function MatchKit({ toMatch, save }: { toMatch: ReturnType<typeof unmatched>; save: (picks: Record<string, string>) => void }) {
-  const [picks, setPicks] = useState<Record<string, string>>(() => Object.fromEntries(toMatch.map((m) => [m.item.id, m.guess])));
+  // Only what's been changed by hand: kit added while this is open gets its own guess, and is saved too
+  const [chosen, setPicks] = useState<Record<string, string>>({});
+  const picks: Record<string, string> = Object.fromEntries(toMatch.map((m) => [m.item.id, chosen[m.item.id] ?? m.guess]));
   return (
     <section className="card match-kit" aria-labelledby="match-heading">
       <h2 id="match-heading">Match your kit</h2>
@@ -226,7 +228,7 @@ function MatchKit({ toMatch, save }: { toMatch: ReturnType<typeof unmatched>; sa
         {toMatch.map(({ item }) => (
           <li key={item.id} className="kit-row">
             <span className="match-name">{item.name}</span>
-            <select aria-label={`${item.name} is`} value={picks[item.id] ?? item.id} onChange={(e) => setPicks({ ...picks, [item.id]: e.target.value })}>{kitOptions}</select>
+            <select aria-label={`${item.name} is`} value={picks[item.id]} onChange={(e) => setPicks({ ...chosen, [item.id]: e.target.value })}>{kitOptions}</select>
           </li>
         ))}
       </ul>
@@ -411,6 +413,7 @@ function WeightedKit({ items, change, remove, add }: Editing) {
 function Dumbbells({ items, change, remove, add }: Editing) {
   const sets = items.filter((i) => i.kind === "dumbbells");
   const [pair, setPair] = useState<Record<string, string>>({});
+  const fourOfASize = items.some((i) => i.kind === "plates" && (i.plates ?? []).some((pl) => pl.count >= 4));
   return (
     <section className="card" aria-labelledby="dumbbells-heading">
       <h2 id="dumbbells-heading">Dumbbells</h2>
@@ -428,6 +431,9 @@ function Dumbbells({ items, change, remove, add }: Editing) {
                 <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
               </div>
               {s.kg === undefined && <p className="hint">Weigh a handle and enter it here, and they'll be used for dumbbell targets.</p>}
+              {s.kg !== undefined && !fourOfASize && (
+                <p className="hint" role="note">Plates go on both ends of both handles, so a size needs 4 plates to be used here. Set the plate count above to 4 of the sizes you have for the handles.</p>
+              )}
             </div>
           );
         }

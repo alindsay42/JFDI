@@ -59,6 +59,27 @@ test("Today left open overnight moves on to the new day, and files the check-in 
   await expect(page.getByRole("gridcell", { name: /^Monday, 4 January 2027, Amber day/ })).toBeVisible();
 });
 
+test("the rest timer carries on if the app is reopened mid-rest; a workout left open overnight says so", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-01-04T21:00:00") });
+  await dianeOnBlock1(page);
+  await page.getByRole("radio", { name: /Green/ }).check();
+  await page.getByRole("button", { name: "Start workout" }).click();
+  await page.getByRole("region", { name: "Back squat" }).getByRole("button", { name: "Set 1 done" }).click();
+  await expect(page.getByRole("timer")).toContainText("Rest");
+  await page.clock.fastForward(20_000);
+  await page.reload();
+  await expect(page.getByRole("timer")).toContainText(/Rest [0-9]:[0-9]{2}/);
+  await expect(page.getByRole("note").filter({ hasText: "left open" })).toHaveCount(0);
+
+  // The next morning it's still open
+  await page.clock.fastForward("12:00:00");
+  await page.reload();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await expect(page.getByRole("note").filter({ hasText: "left open" })).toContainText("Started on Monday, 4 January 2027");
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.getByRole("note").filter({ hasText: "left open" })).toBeVisible();
+});
+
 test("Skip to next workout and × on a set can be undone", async ({ page }) => {
   await dianeOnBlock1(page);
   await page.getByRole("radio", { name: /Green/ }).check();

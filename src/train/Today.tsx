@@ -91,7 +91,7 @@ export function Today({ profile, now: fixed }: { profile: JFDIProfile; now?: Dat
       <UpdatedNote />
       {data && !data.inProgress && <GymPicker profileId={profile.id} gyms={data.gyms} current={gym} />}
       {data === undefined ? null : data.inProgress ? (
-        <InProgress s={data.inProgress} />
+        <InProgress s={data.inProgress} date={date} />
       ) : !active || !data.programme ? (
         <section className="card empty">
           <h2>No programme yet</h2>
@@ -143,12 +143,16 @@ function TodayWalks({ profile, p, day, now }: { profile: JFDIProfile; p: Program
   );
 }
 
-function InProgress({ s }: { s: SessionRecord }) {
+/** A workout started on an earlier day and never finished. */
+export const LEFT_OPEN = "It was left open. Finish it and it's logged on the day it was started; today's workout comes after.";
+
+function InProgress({ s, date }: { s: SessionRecord; date: string }) {
   const done = s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0);
   return (
     <section className="card in-progress">
       <h2>{s.session.name} is under way</h2>
-      <p>Started at {timeFormat.format(new Date(s.startedAt))}. {plural(done, "set")} done so far.</p>
+      <p>Started {s.date < date ? `on ${formatLongDate(s.date)} ` : ""}at {timeFormat.format(new Date(s.startedAt))}. {plural(done, "set")} done so far.</p>
+      {s.date < date && <p className="add-bar" role="note">{LEFT_OPEN}</p>}
       <div className="actions actions-start">
         <a className="btn btn-you btn-big" href={href("session")}>Carry on</a>
       </div>

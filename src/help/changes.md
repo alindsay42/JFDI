@@ -7,6 +7,10 @@ The newest version is first. The version you're running is at the bottom of ever
 - **Stretches and holds can stay the same.** Bodyweight and timed exercises in a programme now have **Next time**: the reps or time rise, or **Stays the same**. Stretches and mobility start on Stays the same.
 - **A heavy top set's lighter sets are lighter.** The sets after the top set are now at 85% of it, on Today and in the workout, instead of all at the top weight.
 - **The tablet finds the PC once it's switched on.** An app opened while the PC was off now keeps trying, and goes green by itself when the PC comes on.
+- **Match your kit saves every match.** Kit added while others were waiting showed "Rack or cage" and only the first match was saved; each now gets its own guess, and Save keeps them all. Loadable handles say when no plate size has the 4 they need.
+- **RPE in Edit.** Editing a past workout in Progress now has the RPE box the help talks about.
+- **The rest timer survives a reopen.** Closing the app or changing screen mid-rest no longer loses the timer.
+- **A workout left open overnight says so,** on Today and in the workout.
 
 ## 0.43.0 · 15 December 2026
 
