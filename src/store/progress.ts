@@ -25,8 +25,17 @@ export async function saveSession(db: JfdiDatabase, s: SessionRecord): Promise<v
   });
 }
 
+/**
+ * Deletes a finished workout. The day's check-in stays: a check-in can stand alone (a Red day), so if the
+ * workout was the only place it was kept, it moves onto the day.
+ */
 export async function deleteSession(db: JfdiDatabase, profile: string, id: string): Promise<void> {
-  await db.transaction("rw", db.sessions, db.settings, async () => {
+  await db.transaction("rw", db.sessions, db.days, db.settings, async () => {
+    const s = await db.sessions.get([profile, id]);
+    if (s?.readiness) {
+      const day = (await db.days.get([profile, s.date])) ?? { profile, date: s.date };
+      if (!day.readiness) await db.days.put({ ...day, readiness: s.readiness });
+    }
     await db.sessions.delete([profile, id]);
     await markChanged(db);
   });

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 /** Andrew, with the sample Rebuild Log history (imported on the PC and backed up), on 5 November 2026. */
@@ -103,4 +104,49 @@ test("bodyweight goal: the target pace and the goal show on the chart, and it ca
   await bw.getByRole("button", { name: "Remove goal for Sun, 27 Dec 2026" }).click();
   await expect(bw.locator(".chart-band")).toHaveCount(0);
   await expect(bw.getByText("Set a goal weight and a date")).toBeVisible();
+});
+
+test("deleting a workout keeps that day's check-in", async ({ page }) => {
+  // The demo's check-ins are kept on its workouts, with nothing else on the day
+  await page.clock.install({ time: new Date("2026-12-07T10:00:00") });
+  await page.goto("./");
+  await page.getByRole("link", { name: "Restore a backup instead" }).click();
+  await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "demo.json", mimeType: "application/json", buffer: readFileSync("test-copy/demo.json") });
+  await page.getByRole("dialog").getByRole("button", { name: "Restore", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Restored");
+  await page.getByRole("link", { name: "Back" }).click();
+  await page.getByRole("button", { name: /Sam/ }).click();
+  await page.getByRole("link", { name: "Progress" }).click();
+
+  await page.getByRole("gridcell", { name: /^Wednesday, 2 December 2026, 1 workout/ }).click();
+  await page.locator(".day-log").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("dialog")).toContainText("The day's check-in stays.");
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator(".day-log .session-log")).toHaveCount(0);
+  await expect(page.getByRole("gridcell", { name: /^Wednesday, 2 December 2026, Amber day/ })).toBeVisible();
+});
+
+test("a bodyweight goal on the same date as another asks before replacing it", async ({ page }) => {
+  await withHistory(page);
+  const bw = page.locator(".card", { has: page.getByRole("heading", { name: "Bodyweight" }) });
+  const addGoal = async (kg: string, name: string) => {
+    await bw.getByRole("button", { name: /Set a goal weight|Add another goal/ }).click();
+    await bw.getByLabel("Goal bodyweight").fill(kg);
+    await bw.getByLabel("Reach it by").fill("2026-12-27");
+    await bw.getByLabel("Goal name").fill(name);
+    await bw.getByRole("button", { name: "Save goal" }).click();
+  };
+  await addGoal("77", "End Phase 1");
+  await expect(bw.locator(".bw-goals li > span")).toHaveText(["End Phase 1: 77kg by Sun, 27 Dec 2026"]);
+
+  await addGoal("80", "Stretch");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Replace the goal for Sun, 27 Dec 2026?");
+  await expect(dialog).toContainText("End Phase 1: 77kg by Sun, 27 Dec 2026 is already a goal on that date");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(bw.locator(".bw-goals li > span")).toHaveText(["End Phase 1: 77kg by Sun, 27 Dec 2026"]);
+
+  await bw.getByRole("button", { name: "Save goal" }).click();
+  await dialog.getByRole("button", { name: "Replace it" }).click();
+  await expect(bw.locator(".bw-goals li > span")).toHaveText(["Stretch: 80kg by Sun, 27 Dec 2026"]);
 });
