@@ -2,6 +2,13 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.41.0 · 15 December 2026
+
+- **Import from Rebuild Log asks first, and can be undone.** It names whose history the sessions go into, warns if they're already in someone else's, and **Undo this import** puts everything back.
+- **A tablet keeps Undo this restore** after the app is reopened, and no longer offers another restore once it has data on it.
+- **Undo and Replace everything say exactly what goes,** such as a weigh-in added since, or a workout under way, and wait for a tick.
+- **Add what's missing keeps a different exercise apart.** One of your own exercises in a backup with the same name as one here, but counting something else, comes in under a name of its own, such as "Ab wheel rollout (2)", instead of being mixed up with this device's.
+
 ## 0.40.0 · 15 December 2026
 
 - **Deleting a workout keeps the day's check-in.** Before, if the check-in was only kept with the workout, it went too, and How you've been lost that day.

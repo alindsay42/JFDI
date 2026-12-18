@@ -115,16 +115,21 @@ export async function restoreBackup(db: JfdiDatabase, backup: JFDIBackup, { back
   await syncBundledProgrammes(db);
 }
 
-/** How a restore treats what's already on the device. "undo" puts back what was there before the last restore. */
-export type RestoreKind = "add" | "replace" | "undo";
+/**
+ * How a restore treats what's already on the device. "undo" puts back what was there before the last restore;
+ * "import" is bringing in a Rebuild Log backup, which can be undone the same way.
+ */
+export type RestoreKind = "add" | "replace" | "undo" | "import";
 
 /** What was on this device just before the last restore, kept on this device only so the restore can be undone. */
 export interface BeforeRestore {
   at: string;
   kind: RestoreKind;
-  /** When the backup that was restored was made (for an undo, when the restore it undid happened) */
+  /** When the backup that was restored was made (for an undo, when the restore it undid happened; for an import, whose history it went into) */
   from: string;
   backup: JFDIBackup;
+  /** Everything just after it, to tell what was added since from what it brought (none before 0.41.0) */
+  after?: JFDIBackup;
 }
 
 export const BEFORE_RESTORE = "beforeRestore";
@@ -136,13 +141,14 @@ export const BEFORE_RESTORE = "beforeRestore";
  */
 export async function restoreSafely(
   db: JfdiDatabase, file: JFDIBackup, kind: "add" | "replace", app: { version: string; commit?: string }, now = new Date(),
-): Promise<Counts | null> {
+): Promise<{ added: Counts; renamed: Array<{ from: string; to: string }> } | null> {
   const here = await buildBackup(db, app, now);
   const combined = kind === "add" ? combine(here, file) : null;
   const before: BeforeRestore = { at: now.toISOString(), kind, from: file.exportedAt, backup: here };
   await db.settings.put({ key: BEFORE_RESTORE, value: before });
   await restoreBackup(db, combined ? combined.result : file, { backedUp: kind === "replace" });
-  return combined ? combined.added : null;
+  await db.settings.put({ key: BEFORE_RESTORE, value: { ...before, after: await buildBackup(db, app, now) } satisfies BeforeRestore });
+  return combined ? { added: combined.added, renamed: combined.renamed } : null;
 }
 
 /** Puts back everything as it was before the last restore. It can itself be undone, which redoes the restore. */
@@ -152,6 +158,10 @@ export async function undoRestore(db: JfdiDatabase, app: { version: string; comm
   const here = await buildBackup(db, app, now);
   await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "undo", from: before.at, backup: here } satisfies BeforeRestore });
   await restoreBackup(db, before.backup, { backedUp: false });
+  await db.settings.put({
+    key: BEFORE_RESTORE,
+    value: { at: now.toISOString(), kind: "undo", from: before.at, backup: here, after: await buildBackup(db, app, now) } satisfies BeforeRestore,
+  });
 }
 
 export interface ImportSummary {
@@ -165,11 +175,46 @@ export interface ImportSummary {
   problems: string[];
 }
 
-/**
- * Brings a Rebuild Log backup into one person's history. Safe to repeat with a newer backup:
- * sessions from Rebuild Log are added or updated, and days and weigh-ins only fill dates that are empty.
- */
-export async function importRebuildLog(db: JfdiDatabase, profileId: string, text: string): Promise<ImportSummary> {
+/** What a Rebuild Log backup would bring into one person's history, to ask about first. */
+export interface ImportCheck {
+  sessions: number;
+  /** Other people whose history already has these sessions, with how many: importing would double them */
+  elsewhere: Array<{ profile: string; name: string; sessions: number }>;
+  /** Whether this person's history already has every one of them */
+  alreadyHere: boolean;
+}
+
+/** Reads a Rebuild Log backup without bringing anything in, to say what an import would do. */
+export async function checkRebuildLog(db: JfdiDatabase, profileId: string, text: string): Promise<ImportCheck> {
+  const { log } = convertForImport(text, profileId);
+  const ids = new Set(log.sessions.map((s) => s.id));
+  const imported = await db.sessions.filter((s) => s.importedFrom === "rebuild-log" && ids.has(s.id)).toArray();
+  const names = new Map((await db.profiles.toArray()).map((p) => [p.id, p.name]));
+  const counts = new Map<string, number>();
+  for (const s of imported) counts.set(s.profile, (counts.get(s.profile) ?? 0) + 1);
+  const mine = counts.get(profileId) ?? 0;
+  counts.delete(profileId);
+  return {
+    sessions: log.sessions.length,
+    elsewhere: [...counts].map(([profile, n]) => ({ profile, name: names.get(profile) ?? profile, sessions: n })),
+    alreadyHere: log.sessions.length > 0 && mine === log.sessions.length,
+  };
+}
+
+/** Imports a Rebuild Log backup, first keeping a copy of everything on this device so it can be undone. */
+export async function importRebuildLogSafely(
+  db: JfdiDatabase, profileId: string, text: string, app: { version: string; commit?: string }, now = new Date(),
+): Promise<ImportSummary> {
+  convertForImport(text, profileId);
+  const here = await buildBackup(db, app, now);
+  const name = (await db.profiles.get(profileId))?.name ?? profileId;
+  const summary = await importRebuildLog(db, profileId, text);
+  const after = await buildBackup(db, app, now);
+  await db.settings.put({ key: BEFORE_RESTORE, value: { at: now.toISOString(), kind: "import", from: name, backup: here, after } satisfies BeforeRestore });
+  return summary;
+}
+
+function convertForImport(text: string, profileId: string): ReturnType<typeof convertRebuildLog> {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -184,9 +229,17 @@ export async function importRebuildLog(db: JfdiDatabase, profileId: string, text
   } catch {
     throw new BackupError("This isn't a Rebuild Log backup. In Rebuild Log, use Backup to save one.");
   }
-  const { log, problems } = converted;
-  const errors = validateLog(log, { profiles: null, programmes: new Map(), library });
+  const errors = validateLog(converted.log, { profiles: null, programmes: new Map(), library });
   if (errors.length) throw new BackupError("This backup couldn't be brought across, so nothing was imported.", errors);
+  return converted;
+}
+
+/**
+ * Brings a Rebuild Log backup into one person's history. Safe to repeat with a newer backup:
+ * sessions from Rebuild Log are added or updated, and days and weigh-ins only fill dates that are empty.
+ */
+export async function importRebuildLog(db: JfdiDatabase, profileId: string, text: string): Promise<ImportSummary> {
+  const { log, problems } = convertForImport(text, profileId);
 
   return db.transaction("rw", [db.profiles, db.sessions, db.days, db.weighIns, db.settings], async () => {
     if (!(await db.profiles.get(profileId))) throw new BackupError(`No profile "${profileId}"`);

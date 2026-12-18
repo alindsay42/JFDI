@@ -225,12 +225,12 @@ Everything is kept on the device, and on the home PC if you sync, so back up now
 - **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage.
 - **Share a backup:** on a tablet or phone that can share files, such as Android, this sends the backup file straight to another app, such as Google Drive or email, instead of to Downloads.
 - **Restore a backup:** brings back what's in a backup file. Choose the file, then:
-  - **Add what's missing** keeps everything on this device and adds only what the backup has that this device doesn't, such as a person or sessions removed by mistake. Nothing already here changes.
-  - **Replace everything** makes this device match the backup exactly. It first lists what's on this device but not in the backup, which would be removed, and warns if the backup is older than what's here. Tick **I understand these will be removed** to go ahead.
+  - **Add what's missing** keeps everything on this device and adds only what the backup has that this device doesn't, such as a person or sessions removed by mistake. Nothing already here changes. If the backup has one of your own exercises with the same name as one here but counting something else (time rather than weight and reps, say), it's added as a separate exercise with a number on its name, such as "Ab wheel rollout (2)", and the result says so. Rename it under **Your exercises**.
+  - **Replace everything** makes this device match the backup exactly. It first lists what's on this device but not in the backup, which would be removed, including any workout under way, and warns if the backup is older than what's here. Tick **I understand these will be removed** to go ahead.
   - On a device with nothing on it yet, such as a new test copy, **Restore** simply brings everything in.
-- **Undo this restore:** every restore first keeps a copy of what was on this device. **Undo this restore** puts it back, and can itself be undone. It's on the device the restore was done on, and on a synced device the undo reaches the other devices too.
+- **Undo this restore:** every restore first keeps a copy of what was on this device. **Undo this restore** puts it back, and can itself be undone. It first says what the restore brought in, which goes, and lists apart anything added since that would be removed too, such as a weigh-in, and asks you to tick **I understand these will be removed**. It's on the device the restore was done on, even a tablet after the app is reopened, and on a synced device the undo reaches the other devices too.
 - **Moving to a new tablet:** connect it to the home PC (see below) rather than restoring.
-- **Import from Rebuild Log** (on the PC): brings in history from a Rebuild Log backup for the person you choose. Importing the same file again doesn't double anything up.
+- **Import from Rebuild Log** (on the PC): brings in history from a Rebuild Log backup for the person you choose. It asks first, naming the person. If those sessions are already in someone else's history, it says so and waits for you to tick that you mean to put them in both. Importing the same file again for the same person doesn't double anything up. **Undo this import**, under Restore a backup, puts everything back as it was before.
 
 ### Sync with the home PC
 
