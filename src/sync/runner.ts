@@ -1,7 +1,8 @@
 // Keeps this device in step with the home PC while the app is open. The device keeps a request open with the
 // PC that comes back the moment another device sends a change, so changes arrive within a second or two; and
 // a change made here goes a second later. While that request is held, the PC is known to be there (the green
-// dot); if it fails, the PC can't be reached (the orange dot), and the device tries again every few seconds.
+// dot); if it fails, the PC can't be reached (the orange dot), and the device tries again every few seconds,
+// with a separate timer as well, so a device opened before the PC is switched on still finds it.
 // Going off screen notes what's changed, so each change keeps the time it was made.
 import Dexie from "dexie";
 import { useSyncExternalStore } from "react";
@@ -76,7 +77,8 @@ async function watch(db: JfdiDatabase): Promise<never> {
     if (document.visibilityState !== "visible") { await nap(60_000); continue; }
     const config = await getConfig(db).catch(() => null);
     if (!config) { setLink("none"); await nap(60_000); continue; }
-    if (linkNow() === "checking" || linkNow() === "none") { await syncNow(db); if (linkNow() === "off") { await nap(5000); continue; } }
+    // Not connected yet, or the PC was away: a plain sync every few seconds until it answers
+    if (linkNow() !== "on") { await syncNow(db); if (linkNow() === "off") { await nap(5000); continue; } }
     try {
       const since = await heardUpTo(db);
       const news = await waitForChange(config, db.name, since);
@@ -95,8 +97,16 @@ async function watch(db: JfdiDatabase): Promise<never> {
   }
 }
 
+/** How often a device that can't reach the PC tries again on its own, whatever the watch loop is waiting on */
+export const RETRY_MS = 15_000;
+
 export function startSyncing(db: JfdiDatabase): void {
   void watch(db);
+  // A second, separate try while the dot is orange, so the PC coming on is always noticed
+  setInterval(() => {
+    if (document.visibilityState !== "visible" || linkNow() !== "off") return;
+    void syncNow(db).then(() => { if (linkNow() === "on") nudgeSync(); });
+  }, RETRY_MS);
   addEventListener("online", nudgeSync);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") nudgeSync();

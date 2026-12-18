@@ -312,7 +312,10 @@ export const targetField = (ex: Pick<Exercise, "measure">) => MEASURE_FIELD[ex.m
 export function newSlot(ex: Exercise, p: Programme): Slot {
   const field = targetField(ex);
   const loaded = ex.weights ? (p.progressions.find((x) => x.type === "double" && x.id !== "accessory") ?? p.progressions.find((x) => x.type === "linear")) : p.progressions.find((x) => x.type === "linear");
-  const progression = ex.measure === "load" ? (loaded ?? p.progressions[0]!) : (p.progressions.find((x) => x.id === "accessory") ?? p.progressions.find((x) => x.type === "none") ?? p.progressions[0]!);
+  // Stretches and mobility stay the same to start with; other bodyweight and timed targets rise
+  const still = p.progressions.find((x) => x.type === "none");
+  const progression = ex.measure === "load" ? (loaded ?? p.progressions[0]!)
+    : (ex.pattern === "mobility" ? still : p.progressions.find((x) => x.id === "accessory")) ?? still ?? p.progressions[0]!;
   const slot = { exercise: ex.id, sets: 3, progression: progression.id, [field]: { ...DEFAULT_TARGET[field]! } } as Slot;
   if (ex.weights && ex.measure === "load") slot.reps = { min: 8, max: 12 };
   if (ex.bar) slot.start = { kg: "bar" };

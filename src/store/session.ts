@@ -22,9 +22,11 @@ export function fieldOf(p: Programme | null, exercise: string): SetField {
 }
 
 /** A planned set, filled in with the target so a set done as planned is one tap. */
-function plannedSet(next: Next | undefined, field: SetField): LoggedSet {
+function plannedSet(next: Next | undefined, field: SetField, n = 0): LoggedSet {
   const s: LoggedSet = { done: false };
-  if (next?.kg !== null && next?.kg !== undefined) s.kg = next.kg;
+  // A heavy top set first, then the lighter back-off sets
+  const kg = n > 0 && next?.backoffKg !== undefined ? next.backoffKg : next?.kg;
+  if (kg !== null && kg !== undefined) s.kg = kg;
   if (next) s[field] = next.reps.min === next.reps.max ? next.reps.max : next.reps.min;
   return s;
 }
@@ -46,7 +48,7 @@ export async function startSession(
       exercise: slot.exercise,
       name: ex?.name ?? slot.exercise,
       slot: `${i}.${j}`,
-      sets: Array.from({ length: setsIn(item, j) }, () => plannedSet(next, field)),
+      sets: Array.from({ length: setsIn(item, j) }, (_, n) => plannedSet(next, field, n)),
     };
     if (ex?.loadPer) entry.loadPer = ex.loadPer;
     if (next) entry.why = next.why;

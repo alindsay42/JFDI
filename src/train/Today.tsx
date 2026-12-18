@@ -360,7 +360,13 @@ function targetText(p: Programme, item: Item, j: number, next: Next | undefined)
   const r = next?.reps ?? { min: 0, max: 0 };
   const reps = r.min === r.max ? `${r.max}${unit}` : `${r.min}-${r.max}${unit}`;
   const ex = p.exercises.find((e) => e.id === slot.exercise);
-  const kg = next?.kg != null ? `${formatKg(next.kg)}${ex?.loadPer === "each" ? " each" : ex?.loadPer === "plates" ? " of plates" : ""} · ` : "";
+  const per = ex?.loadPer === "each" ? " each" : ex?.loadPer === "plates" ? " of plates" : "";
+  const kg = next?.kg != null ? `${formatKg(next.kg)}${per} · ` : "";
+  const sets = slot.sets ?? 1;
+  // A heavy top set, then lighter sets: say both weights
+  if (item.type === "single" && next?.kg != null && next.backoffKg !== undefined && sets > 1) {
+    return `${kg}1 × ${reps}, then ${formatKg(next.backoffKg)}${per} · ${sets - 1} × ${reps}`;
+  }
   return item.type === "single" ? `${kg}${slot.sets} × ${reps}` : `${kg}${reps}`;
 }
 

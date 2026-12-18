@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.44.0 · 18 December 2026
+
+- **Stretches and holds can stay the same.** Bodyweight and timed exercises in a programme now have **Next time**: the reps or time rise, or **Stays the same**. Stretches and mobility start on Stays the same.
+- **A heavy top set's lighter sets are lighter.** The sets after the top set are now at 85% of it, on Today and in the workout, instead of all at the top weight.
+- **The tablet finds the PC once it's switched on.** An app opened while the PC was off now keeps trying, and goes green by itself when the PC comes on.
+
 ## 0.43.0 · 15 December 2026
 
 - **Undo, for things that went straight away.** Skip to next workout, × on a set during a workout (the set comes back with what you'd typed), and deleting a workout, weigh-in, walk or goal in Progress now offer **Undo** at the foot of the screen.

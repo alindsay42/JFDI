@@ -57,9 +57,11 @@ Under each weighted exercise is a line saying what happens next time, such as "+
 - **Jump:** how much it goes up, from 0.5kg to 10kg.
 - **After a number of misses, drop a percentage:** what happens when it stalls. Untick it to never drop.
 
+With **a heavy top set, then lighter sets**, the first set is the heavy one and the rest are at 85% of it, rounded to weights the gym can make. Today shows both, such as "30kg · 1 × 5, then 25kg · 4 × 5", and the workout fills them in that way. The top set goes up when it feels easier, and the lighter sets follow it.
+
 A session's weight is the one most of its sets were done at. A single heavier set is a try: it doesn't move the weight up, and falling short on it isn't a miss.
 
-Bodyweight and timed exercises (pull-ups, ring rows, planks) have no weight to add, so their target rises instead. Once every set reaches the top of the target, next time it goes up to the fewest done in a set, and by at least a step: 1 rep when the target is under 6 reps, otherwise 2 reps, or 5 seconds. So someone who did 16, 20 and 20 ring rows on a target of 8 is asked for 16 next time. A set short keeps the target where it is.
+Bodyweight and timed exercises (pull-ups, ring rows, planks) have no weight to add, so their target rises instead. Once every set reaches the top of the target, next time it goes up to the fewest done in a set, and by at least a step: 1 rep when the target is under 6 reps, otherwise 2 reps, or 5 seconds. So someone who did 16, 20 and 20 ring rows on a target of 8 is asked for 16 next time. A set short keeps the target where it is. Under each one, **Next time** chooses whether its reps or time rise like this, or it **Stays the same**, for stretches and holds you don't want to grow. Stretches and mobility added to a programme start on Stays the same.
 
 When you're done with a workout, tap **Done** to go back to the plan.
 
@@ -236,7 +238,7 @@ Everything is kept on the device, and on the home PC if you sync, so back up now
 
 ### Sync with the home PC
 
-Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. While the app is open on the home Wi-Fi and the PC is on, a change on one device shows on the others within a second or two. Each device carries on working without the PC; whatever's changed goes across the next time it can reach it. A dot in the top left corner shows how it stands: **green** while the PC is there, **orange** when it can't be reached. Tap it for more. The footer shows when this device last synced.
+Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. While the app is open on the home Wi-Fi and the PC is on, a change on one device shows on the others within a second or two. Each device carries on working without the PC; whatever's changed goes across the next time it can reach it. A dot in the top left corner shows how it stands: **green** while the PC is there, **orange** when it can't be reached. While it's orange the app keeps trying by itself, so a tablet opened before the PC is switched on goes green within about 15 seconds of the PC coming on, and its changes go across. Tap it for more. The footer shows when this device last synced.
 
 - **Setting up the PC (once):** download the sync program from this card, unzip it, and follow its README. It starts whenever you sign in to Windows, and shows a PC address and a pairing code.
 - **Connecting a device:** type the address and pairing code here, then **Connect**. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.

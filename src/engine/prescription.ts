@@ -206,9 +206,7 @@ export function today(input: {
     const restart = restartFrom ? restartKg(info, slot.exercise, restartFrom) : null;
     if (restart) {
       restarted = true;
-      next = rule.type === "topSetBackoff"
-        ? { kg: restart.kg, backoffKg: roundKg((restart.kg * rule.backoffPercent) / 100), reps: target, why: "new block" }
-        : { kg: restart.kg, reps: target, why: "new block" };
+      next = { kg: restart.kg, reps: target, why: "new block" };
     }
     if (deload && next.kg !== null) next.kg = roundKg((next.kg * deloadRule!.loadPercent) / 100);
     // Only weights the gym can make
@@ -222,11 +220,12 @@ export function today(input: {
       : null;
     if (loads && next.kg !== null) {
       const dir = directionOf(next.why, deload);
-      const kg = snapKg(loads, next.kg, dir);
-      // Back-off sets follow the top set that will actually be lifted
-      next = rule.type === "topSetBackoff" && next.backoffKg !== undefined
-        ? { ...next, kg, backoffKg: snapKg(loads, roundKg((kg * rule.backoffPercent) / 100), "nearest") }
-        : { ...next, kg };
+      next = { ...next, kg: snapKg(loads, next.kg, dir) };
+    }
+    // Back-off sets follow the top set that will actually be lifted: after a start, a new block or a deload too
+    if (rule.type === "topSetBackoff" && next.kg !== null) {
+      const backoffKg = roundKg((next.kg * rule.backoffPercent) / 100);
+      next = { ...next, backoffKg: loads ? snapKg(loads, backoffKg, "nearest") : backoffKg };
     }
     targets[`${i}.${j}`] = next;
   }));

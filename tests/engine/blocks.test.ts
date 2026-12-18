@@ -108,6 +108,16 @@ describe("blocks in the day's targets", () => {
     const t = today({ programme: p, assignment, sessions: history, date: "2027-02-04", readiness: "green" });
     expect(squat(t)).toMatchObject({ kg: 30, backoffKg: 24, why: "new block" });
   });
+
+  it("a top set's back-off sets are lighter from the start, and in a deload week", () => {
+    const p = withBlocks({ onDemand: true, setsPercent: 50, loadPercent: 60 });
+    p.progressions.push({ id: "top", type: "topSetBackoff", incrementKg: 2.5, topRpe: 8, backoffPercent: 80 });
+    p.workouts.find((w) => w.id === "session-a")!.items[0]!.slots[0]!.progression = "top";
+    const first = today({ programme: p, assignment, sessions: [], date: "2027-01-01", readiness: "green" });
+    expect(squat(first)).toMatchObject({ kg: 30, backoffKg: 24, why: "start" });
+    const deload = today({ programme: p, assignment, sessions: [], date: "2027-01-01", readiness: "green", deloadWeek: true });
+    expect(squat(deload)).toMatchObject({ kg: 18, backoffKg: 14.5 });
+  });
 });
 
 describe("what a deload's note says happens afterwards", () => {
