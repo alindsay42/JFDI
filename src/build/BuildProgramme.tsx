@@ -16,7 +16,7 @@ import { library } from "../store/household.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Frame } from "./Frame.tsx";
 import {
-  addDay, amberChoices, copyOf, copyWeek, MAX_DAYS, MAX_WEEKS, moveDay, removeDay, setAmber, setCheck48h, setCheckStyle, setDay,
+  addDay, amberChoices, copyOf, copyWeek, lostWorkouts, MAX_DAYS, MAX_WEEKS, moveDay, removeDay, setAmber, setCheck48h, setCheckStyle, setDay,
   setLevelDescription, setMinRestDays, setMode, setWeekCount, type AmberChoices, type CheckStyle,
   DEFAULT_DELOAD, deloadOf, ownWeights, setDeload, setWeightsMode, startingWeights, type DeloadChoices,
 } from "./model.ts";
@@ -116,9 +116,25 @@ function CopyProgramme({ p }: { p: Programme }) {
   );
 }
 
+/** A change that would throw away workouts with exercises in them, waiting for a yes */
+interface Asking { next: Programme; lost: string[]; what: string }
+
+/**
+ * Makes a change to the plan, asking first if it would throw away a workout with exercises in it
+ * (fewer repeat weeks, a set day changed away from Workout, Copy week 1 here, removing a day).
+ */
+export type Guard = (change: (p: Programme) => Programme, what: string) => void;
+
 function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDIProfile | undefined; runners: JFDIProfile[] }) {
   const p = draft.programme!;
-  const { update } = draft;
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const update = draft.update;
+  const guard: Guard = (change, what) => {
+    const next = change(p);
+    const lost = lostWorkouts(p, next);
+    if (lost.length) setAsking({ next, lost: lost.map((w) => w.name), what });
+    else update(() => next);
+  };
   const plan = p.plan;
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -158,7 +174,8 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
             <legend>Workouts repeat every</legend>
             {Array.from({ length: MAX_WEEKS }, (_, i) => i + 1).map((n) => (
               <label key={n}>
-                <input type="radio" name="weeks" checked={plan.weeks.length === n} onChange={() => update((q) => setWeekCount(q, n))} />
+                <input type="radio" name="weeks" checked={plan.weeks.length === n}
+                  onChange={() => guard((q) => setWeekCount(q, n), n === 1 ? "Repeat every week" : `Repeat every ${n} weeks`)} />
                 <span>{n === 1 ? "1 week" : `${n} weeks`}</span>
               </label>
             ))}
@@ -194,18 +211,25 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
           <div className="week-head">
             <h2 id={`week-${wi}`}>{plan.weeks.length > 1 ? `Week ${wi + 1}` : "Every week"}</h2>
             {wi > 0 && (
-              <button type="button" className="btn btn-quiet btn-small" onClick={() => update((q) => copyWeek(q, 0, wi))}>
+              <button type="button" className="btn btn-quiet btn-small" onClick={() => guard((q) => copyWeek(q, 0, wi), `Copy week 1 over week ${wi + 1}`)}>
                 Copy week 1 here
               </button>
             )}
           </div>
-          {plan.mode === "adhoc" ? <AdhocWeek draft={draft} week={wi} /> : <SetDaysWeek draft={draft} week={wi} />}
+          {plan.mode === "adhoc" ? <AdhocWeek draft={draft} week={wi} guard={guard} /> : <SetDaysWeek draft={draft} week={wi} guard={guard} />}
         </section>
       ))}
 
       <Weights draft={draft} />
       <Deloads draft={draft} />
       <DailyCheck draft={draft} />
+
+      <Confirm open={asking !== null} title={`${asking?.what ?? ""}?`} confirmLabel="Throw them away" danger
+        onCancel={() => setAsking(null)}
+        onConfirm={() => { const next = asking!.next; setAsking(null); update(() => next); }}>
+        <p>{asking && asking.lost.length === 1 ? `This throws away ${asking.lost[0]}, with its exercises.` : `This throws away ${asking?.lost.join(", ")}, with their exercises.`}</p>
+        <p>Until you save, <strong>Discard</strong> still brings {asking && asking.lost.length === 1 ? "it" : "them"} back.</p>
+      </Confirm>
 
       {!draft.isNew && <CopyProgramme p={p} />}
 
@@ -306,7 +330,7 @@ function workoutSummary(p: Programme, id: string) {
   return { name: w?.name ?? id, count: n ? plural(n, "exercise") : "No exercises yet" };
 }
 
-function AdhocWeek({ draft, week }: { draft: DraftState; week: number }) {
+function AdhocWeek({ draft, week, guard }: { draft: DraftState; week: number; guard: Guard }) {
   const p = draft.programme!;
   const plan = p.plan as Extract<Programme["plan"], { mode: "adhoc" }>;
   const ids = plan.weeks[week]!.workouts;
@@ -326,7 +350,7 @@ function AdhocWeek({ draft, week }: { draft: DraftState; week: number }) {
               <span className="day-tools">
                 <button type="button" className="icon-btn" aria-label={`Move day ${d + 1} earlier`} disabled={d === 0} onClick={() => update((q) => moveDay(q, week, d, d - 1))}>↑</button>
                 <button type="button" className="icon-btn" aria-label={`Move day ${d + 1} later`} disabled={d === ids.length - 1} onClick={() => update((q) => moveDay(q, week, d, d + 1))}>↓</button>
-                <button type="button" className="icon-btn" aria-label={`Remove day ${d + 1}`} disabled={ids.length === 1} onClick={() => update((q) => removeDay(q, week, d))}>×</button>
+                <button type="button" className="icon-btn" aria-label={`Remove day ${d + 1}`} disabled={ids.length === 1} onClick={() => guard((q) => removeDay(q, week, d), `Remove day ${d + 1}`)}>×</button>
               </span>
             </li>
           );
@@ -341,13 +365,14 @@ function AdhocWeek({ draft, week }: { draft: DraftState; week: number }) {
 
 type DayChoice = "workout" | "conditioning" | "rest" | "free";
 
-function SetDaysWeek({ draft, week }: { draft: DraftState; week: number }) {
+function SetDaysWeek({ draft, week, guard }: { draft: DraftState; week: number; guard: Guard }) {
   const p = draft.programme!;
   const plan = p.plan as Extract<Programme["plan"], { mode: "setDays" }>;
   const days = plan.weeks[week]!.days;
-  const { update } = draft;
+  const label = { workout: "Workout", conditioning: "Walk", rest: "Rest", free: "Free" } as const;
   const choose = (d: Weekday, c: DayChoice) =>
-    update((q) => setDay(q, week, d, c === "conditioning" ? { type: "conditioning", activity: "Walk" } : { type: c }));
+    guard((q) => setDay(q, week, d, c === "conditioning" ? { type: "conditioning", activity: "Walk" } : { type: c }),
+      `Make ${DAY_NAMES[d]}${plan.weeks.length > 1 ? ` in week ${week + 1}` : ""} ${label[c]}`);
   return (
     <ol className="weekdays">
       {WEEKDAYS.map((d) => {

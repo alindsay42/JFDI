@@ -2,6 +2,10 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.39.0 · 15 December 2026
+
+- **Building a programme asks before throwing workouts away.** Fewer repeat weeks, changing a set day from Workout to Walk, Rest or Free, **Copy week 1 here**, and removing a day now ask first, naming the workouts that would go. Before, they went without a word.
+
 ## 0.38.0 · 15 December 2026
 
 - **Sync keeps both walks.** A walk logged for the same person on the same day on two devices while the PC was off now keeps both, with both days' notes, instead of only one.

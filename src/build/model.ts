@@ -221,6 +221,16 @@ export function setMinRestDays(p: Programme, days: number | null): Programme {
   return q;
 }
 
+/**
+ * Workouts with exercises in them that a change would throw away, so the builder can ask first. One just
+ * like a workout that stays (an untouched copy of week 1's, say) isn't counted: nothing is lost with it.
+ */
+export function lostWorkouts(before: Programme, after: Programme): Workout[] {
+  const kept = new Set(after.workouts.map((w) => w.id));
+  const same = new Set(after.workouts.map((w) => JSON.stringify(w.items)));
+  return before.workouts.filter((w) => !kept.has(w.id) && w.items.length > 0 && !same.has(JSON.stringify(w.items)));
+}
+
 /** Drops workouts no longer in the plan or used by a readiness rule, then exercises no workout uses. */
 export function pruneWorkouts(p: Programme): Programme {
   const used = new Set<string>();
