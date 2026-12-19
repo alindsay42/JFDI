@@ -8,6 +8,7 @@ import { combine, type Counts } from "../engine/restore.ts";
 import { markChanged, type DayRecord, type JfdiDatabase, type SessionRecord, type WeighInRecord } from "./db.ts";
 import { getOwnExercises, loadOwnExercises } from "./exercises.ts";
 import { getGyms } from "./gyms.ts";
+import { getPeople, setPeopleOrderIn } from "./profiles.ts";
 import { bundledLibrary, equipment, library } from "./household.ts";
 import { localDate, syncBundledProgrammes } from "./programmes.ts";
 
@@ -33,7 +34,8 @@ export async function logFor(db: JfdiDatabase, profile: string): Promise<JFDITra
 /** Everything the app holds, as one backup file. */
 export async function buildBackup(db: JfdiDatabase, app: { version: string; commit?: string }, now = new Date()): Promise<JFDIBackup> {
   return db.transaction("r", [db.profiles, db.programmes, db.sessions, db.days, db.weighIns, db.settings], async () => {
-    const profiles = await db.profiles.orderBy("name").toArray();
+    // In the order they're arranged on Who's training, so a restore keeps it
+    const profiles = await getPeople(db);
     const exercises = await getOwnExercises(db);
     return {
       format: "jfdi-backup",
@@ -102,6 +104,7 @@ export async function restoreBackup(db: JfdiDatabase, backup: JFDIBackup, { back
     await db.settings.put({ key: "gyms", value: backup.gyms?.length ? backup.gyms : [{ id: "home", kit: structuredClone(equipment) }] });
     if (backup.exercises?.length) await db.settings.put({ key: "exercises", value: backup.exercises });
     else await db.settings.delete("exercises");
+    await setPeopleOrderIn(db, backup.profiles.map((p) => p.id));
     const current = (await db.settings.get("currentProfile"))?.value;
     if (typeof current === "string" && !backup.profiles.some((p) => p.id === current)) {
       await db.settings.put({ key: "currentProfile", value: null });

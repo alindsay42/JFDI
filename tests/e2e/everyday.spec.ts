@@ -240,7 +240,7 @@ test.describe("on a PC", () => {
     await calendar.getByRole("radio", { name: "Year" }).click();
     await expect(calendar).toContainText("Mar");
     // Dates the wrong way round, a 30 February, or only one end: still a dashboard
-    for (const q of ["from=2026-04-01&to=2026-03-01", "from=2026-02-30&to=2026-03-31", "from=2026-03-01", "to=2026-03-01"]) {
+    for (const q of ["from=2026-04-01&to=2026-03-01", "from=2026-02-30&to=2026-03-31", "from=2026-03-01", "to=2026-03-01", "from=banana&to=garbage&day=nope"]) {
       await page.goto(`./#/dashboard/overview?when=custom&${q}`);
       await page.reload();
       await expect(calendar.getByRole("heading", { name: "Calendar" })).toBeVisible();
