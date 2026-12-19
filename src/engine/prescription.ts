@@ -226,7 +226,10 @@ export function today(input: {
     // Back-off sets follow the top set that will actually be lifted: after a start, a new block or a deload too
     if (rule.type === "topSetBackoff" && next.kg !== null) {
       const backoffKg = roundKg((next.kg * rule.backoffPercent) / 100);
-      next = { ...next, backoffKg: loads ? snapKg(loads, backoffKg, "nearest") : backoffKg };
+      // Rounded to what the gym can load, but never up to the top set's own weight: then the next lighter one
+      let snapped = loads ? snapKg(loads, backoffKg, "nearest") : backoffKg;
+      if (loads && snapped >= next.kg) snapped = snapKg(loads, next.kg - 0.25, "down");
+      next = { ...next, backoffKg: Math.min(snapped, next.kg) };
     }
     targets[`${i}.${j}`] = next;
   }));

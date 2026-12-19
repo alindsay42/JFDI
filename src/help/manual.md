@@ -57,7 +57,7 @@ Under each weighted exercise is a line saying what happens next time, such as "+
 - **Jump:** how much it goes up, from 0.5kg to 10kg.
 - **After a number of misses, drop a percentage:** what happens when it stalls. Untick it to never drop.
 
-With **a heavy top set, then lighter sets**, the first set is the heavy one and the rest are at 85% of it, rounded to weights the gym can make. Today shows both, such as "30kg · 1 × 5, then 25kg · 4 × 5", and the workout fills them in that way. The top set goes up when it feels easier, and the lighter sets follow it.
+With **a heavy top set, then lighter sets**, the first set is the heavy one and the rest are at 85% of it, rounded to weights the gym can make, and never rounded up to the top set's own weight: with only 10kg plates, say, they go down to the next lighter weight. Today shows both, such as "30kg · 1 × 5, then 25kg · 4 × 5", and the workout fills them in that way. The top set goes up when it feels easier, and the lighter sets follow it.
 
 A session's weight is the one most of its sets were done at. A single heavier set is a try: it doesn't move the weight up, and falling short on it isn't a miss.
 
