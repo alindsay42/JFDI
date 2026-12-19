@@ -399,6 +399,8 @@ test("deload when you choose: started from Today, lighter for 7 days, and can be
   await expect(page.getByText("Deload week until 7 Jan.")).toBeVisible();
   // 60% of 30kg is 18kg, less than the empty bar, so the bar it is
   await expect(squat.locator(".preview-target")).toContainText("20kg");
+  // No "up" or "down" tags beside the deload weights: the Deload week tag says why
+  await expect(page.locator(".preview-row .tag")).toHaveCount(0);
   await page.reload();
   await expect(page.getByText("Deload week until 7 Jan.")).toBeVisible();
   await page.getByRole("button", { name: "End deload" }).click();

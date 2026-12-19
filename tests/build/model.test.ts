@@ -348,6 +348,9 @@ describe("weights and deloads", () => {
     expect(problems(p)).toEqual([]);
     expect(setDeload(p, { onDemand: true, everyWeeks: 5, loadPercent: 70, setsPercent: 40, restartWeek: null }).phases[0]!.blocks[0]!.deload)
       .toEqual({ onDemand: true, everyWeeks: 5, setsPercent: 40, loadPercent: 70 });
+    // Only a training week can be restarted from: in a 4-week block, week 3 at the latest
+    expect(setDeload(p, { onDemand: false, everyWeeks: 4, loadPercent: 60, setsPercent: 50, restartWeek: 6 }).phases[0]!.blocks[0]!.deload)
+      .toMatchObject({ everyWeeks: 4, restartWeek: 3 });
     p = setDeload(p, null);
     expect(p.phases[0]!.blocks[0]).not.toHaveProperty("deload");
     expect(deloadOf(p)).toBeNull();

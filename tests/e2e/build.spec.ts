@@ -491,11 +491,16 @@ test("ad hoc every 2 weeks with rest days: Today waits out the rest days and run
     await onDay(page, date);
     await expect(page.getByRole("heading", { name: workout, exact: true })).toBeVisible();
     await doTodaysWorkout(page);
-    // The next day is a rest day, with the count down to the next workout
+    // The day you trained isn't counted as a rest day
+    await expect(page.locator("main")).toContainText("after 2 rest days.");
+    // The next day is a rest day, saying when the next workout is
     const dayAfter = new Date(`${date}T10:00:00`);
     dayAfter.setDate(dayAfter.getDate() + 1);
     await onDay(page, dayAfter.toISOString().slice(0, 10));
-    await expect(page.locator("main")).toContainText("2 more rest days before");
+    await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
+    const due = new Date(`${date}T10:00:00`);
+    due.setDate(due.getDate() + 3);
+    await expect(page.locator("main")).toContainText(` is next, on ${due.toLocaleDateString("en-GB", { weekday: "long" })}.`);
     await expect(page.getByRole("button", { name: "Train today anyway" })).toBeVisible();
   }
 });

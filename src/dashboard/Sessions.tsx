@@ -65,7 +65,7 @@ export function Sessions({ profile, data, range, query, open, selected }: {
   const by = (key: SortKey) => setSort((s) => ({ key, dir: s.key === key ? (s.dir === "asc" ? "desc" : "asc") : key === "date" || key === "volumeKg" || key === "setsDone" ? "desc" : "asc" }));
 
   const save = () => {
-    const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\uFEFF", toCsv(rows)], { type: "text/csv;charset=utf-8" }) /* the UTF-8 marker, so Excel reads · and accents right */);
     const a = document.createElement("a");
     a.href = url;
     a.download = `jfdi-sessions-${profile.id}-${range.from ?? "start"}-to-${range.to}.csv`;

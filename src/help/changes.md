@@ -11,6 +11,12 @@ The newest version is first. The version you're running is at the bottom of ever
 - **RPE in Edit.** Editing a past workout in Progress now has the RPE box the help talks about.
 - **The rest timer survives a reopen.** Closing the app or changing screen mid-rest no longer loses the timer.
 - **A workout left open overnight says so,** on Today and in the workout.
+- **No "up" or "down" tags in a deload week.** The Deload week tag says why the weights are lighter.
+- **A gym with a bar but no plates** asks for just the bar, and says its barbell exercises need plates.
+- **Updates show up on a tablet left open.** The app looks for a new version every half hour and when you come back to it.
+- **The dashboard calendar follows When,** and Save for Excel files show "·" and accents properly in Excel.
+- **Restart at week only offers the block's training weeks.**
+- **Rest days are counted right.** Today says the day the next workout is due, and the day you trained no longer counts as a rest day.
 
 ## 0.43.0 · 15 December 2026
 

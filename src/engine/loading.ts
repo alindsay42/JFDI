@@ -117,7 +117,9 @@ export function loadsFor(kit: Kit, exercise: { id: string; implement: string; ba
   if (exercise.implement === "barbell" && exercise.barType) {
     const bar = barFor(kit, exercise.id, exercise.barType);
     const barKg = bar?.kg ?? exercise.barKg;
-    if (barKg === undefined || !kit.plates.length) return null;
+    if (barKg === undefined) return null;
+    // A bar and no plates: only the bar itself (a gym's own bar; without one, nothing to snap to)
+    if (!kit.plates.length) return bar ? [bar.kg] : null;
     return barbellLoads(barKg, kit.plates);
   }
   if (exercise.implement === "plate") return kit.plates.length ? kit.plates.map((p) => p.kg).sort((a, b) => a - b) : null;

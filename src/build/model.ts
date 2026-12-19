@@ -603,10 +603,12 @@ export function setDeload(p: Programme, d: DeloadChoices | null): Programme {
   if (!first) return p;
   const [blk, ...blocks] = first.blocks;
   const { deload: _old, ...rest } = blk!;
+  // Only a training week of the block can be restarted from: the last week is the deload
+  const restartWeek = d?.restartWeek && d.everyWeeks ? Math.min(d.restartWeek, Math.max(1, d.everyWeeks - 1)) : d?.restartWeek;
   const next = d && (d.onDemand || d.everyWeeks)
     ? { ...rest, deload: {
         ...(d.onDemand ? { onDemand: true } : {}), ...(d.everyWeeks ? { everyWeeks: d.everyWeeks } : {}),
-        setsPercent: d.setsPercent, loadPercent: d.loadPercent, ...(d.restartWeek ? { restartWeek: d.restartWeek } : {}),
+        setsPercent: d.setsPercent, loadPercent: d.loadPercent, ...(restartWeek ? { restartWeek } : {}),
       } }
     : rest;
   return { ...p, phases: [{ ...first, blocks: [next, ...blocks] }, ...phases] } as Programme;

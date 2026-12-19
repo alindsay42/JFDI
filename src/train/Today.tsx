@@ -23,11 +23,14 @@ import { offerUndo, UndoBar } from "../shared/UndoBar.tsx";
 import { useNow } from "../shared/useToday.ts";
 import { db, type DayRecord, type SessionRecord } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
+import { addDays } from "../engine/progress.ts";
 import { placesOf } from "../build/model.ts";
 import {
   activeSession, deloadInForce, endDeloadWeek, fieldOf, getDeloadWeek, getRestartSkip, getSkip, putBackSkip, restartSkipFor, setRestartSkip, skipInForce, skipWorkout,
   startDeloadWeek, startSession, type DeloadWeek, type RestartSkip,
 } from "../store/session.ts";
+
+const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 
 const todayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -262,11 +265,14 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
   }
   if (t.kind === "resting") {
     const next = p.workouts.find((w) => w.id === t.next.workout);
+    // Said as the day it's due, so the day you trained isn't counted as a rest day
+    const due = addDays(localDate(now), t.daysLeft);
+    const trainedToday = p.plan.mode === "adhoc" && t.daysLeft > (p.plan.minRestDays ?? 0);
     return (
       <section className="card">
         {heading}
         <h2>Rest day</h2>
-        <p>{plural(t.daysLeft, "more rest day")} before {next?.name ?? "the next workout"}.</p>
+        <p>{next?.name ?? "The next workout"} is next, {t.daysLeft === 1 ? "tomorrow" : `on ${WEEKDAY.format(new Date(`${due}T12:00:00`))}`}{trainedToday ? `, after ${plural(t.daysLeft - 1, "rest day")}` : ""}.</p>
         <div className="actions actions-start">
           <button type="button" className="btn btn-quiet" onClick={() => setAnyway(true)}>Train today anyway</button>
         </div>
@@ -397,7 +403,7 @@ function Preview({ p, t }: { p: Programme; t: Extract<TodayPlan, { kind: "workou
                 <span key={j} className="preview-row">
                   <span className="preview-name">{ex?.name ?? slot.exercise}</span>
                   <span className="preview-target">{targetText(p, item, j, next)}</span>
-                  {next && WHY[next.why] && <span className={`tag why-${next.why.split(":")[0]}`}>{WHY[next.why]}</span>}
+                  {next && !t.deload && WHY[next.why] && <span className={`tag why-${next.why.split(":")[0]}`}>{WHY[next.why]}</span>}
                 </span>
               );
             })}

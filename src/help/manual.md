@@ -79,7 +79,7 @@ A **block** is a run of training weeks that ends with a lighter **deload** week 
 - **Blocks of a number of weeks:** type how long a block is. The last week is the deload.
 - **Let me start a deload week from Today:** adds a button on Today for when you've plateaued or feel worn down. The deload lasts 7 days.
 - **Deload weights and sets:** how much lighter a deload is, as a percentage of normal.
-- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload. This is one rule for every deload, whether it's the block's last week or one started from Today. A restart week the block hasn't reached yet carries on instead.
+- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload. This is one rule for every deload, whether it's the block's last week or one started from Today. With blocks of a set length, only the block's training weeks can be picked (in a 4-week block, weeks 1 to 3), and a shorter block brings a later choice down to its last training week. A restart week the block hasn't reached yet carries on instead.
 
 ### Daily check
 
@@ -130,13 +130,13 @@ Changes save as you go.
 
 **Counts as:** the app's exercises say what they need in their own words: a rack, a GHD, bumper plates. So each piece of kit (apart from bars, which have a type) says which of those it is, in **counts as**. Kit you've added that looks like something on that list shows under **Match your kit**, with a best guess from its name; check them and save them in one go. Kit added while others are waiting gets its own guess, and is saved with them. Choose **Nothing on the list** for kit that isn't any of them. Swaps on the day only offer what this gym can do, once its kit is matched.
 
-**Kit the programmes need:** if a programme someone trains with here has an exercise needing kit this gym hasn't got, such as a GHD sit-up with no GHD, it says so, naming the exercises. They stay in the plan; swap them on the day or change the programme. The programme builder says the same about home. Any plates or dumbbells will do for this.
+**Kit the programmes need:** if a programme someone trains with here has an exercise needing kit this gym hasn't got, such as a GHD sit-up with no GHD, it says so, naming the exercises. They stay in the plan; swap them on the day or change the programme. The programme builder says the same about home. Any plates or dumbbells will do for this. A gym with a bar but no plates, such as a hotel, says its barbell exercises need plates, and their targets are the bar alone.
 
 **How targets round:** a target going up rounds up to the next weight the gym can make, a drop (after a stall, or a deload) rounds down, and anything else goes to the nearest. Below the empty bar is the bar. So with no 1.25kg plates, a barbell goes up in 5kg steps. A landmine counts only the plates on the bar, not the bar, so its weight starts at 0kg with the empty bar, and rounds to any plates you have, single plates rather than pairs.
 
 ## Today
 
-Today shows what's next, with the targets for each exercise. A tag beside a target says why it is what it is: **up** (the weight's gone up), **down 10%** (after stalling), **held** (last time was hard, sets were skipped, or the check-in held it), **build reps** (more reps before more weight), **target up** (more reps or a longer hold, with no weight to add) or **new block**.
+Today shows what's next, with the targets for each exercise. A tag beside a target says why it is what it is: **up** (the weight's gone up), **down 10%** (after stalling), **held** (last time was hard, sets were skipped, or the check-in held it), **build reps** (more reps before more weight), **target up** (more reps or a longer hold, with no weight to add) or **new block**. In a deload week there are no tags: the **Deload week** tag at the top says why the weights are lighter.
 
 - **Training at:** with more than one gym, pick where you're training. Targets round to that gym's kit, and the app remembers your pick until you change it.
 
@@ -144,7 +144,7 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **How are you today?** If the daily check is on, pick Green, Amber or Red first. The workout below changes to match, and the pick is saved straight away, so Red days are recorded too.
 - **Start workout** begins it.
 - **Skip to next workout** (ad hoc) moves on to the next one in order. **Undo**, at the foot of the screen, takes it back.
-- **Train today anyway** appears on a rest day.
+- **Rest days:** Today says which workout is next and on which day, such as "B is next, on Thursday"; just after a workout it also says how many rest days come first, not counting the day you trained. **Train today anyway** appears on a rest day.
 - **Do a different workout today** (set days) runs another day's workout.
 - **Make this a deload week** starts a 7-day deload, if the programme allows it. A note says when it ends and what comes after, from the programme's After a deload setting: such as "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". **End deload** finishes it early.
 - **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time, and **Back to week 2's numbers** steps back again.
@@ -202,7 +202,7 @@ On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide scree
 - **Down the left:** the views, and links to the rest of the app. More views (Lifts, Balance, Body and wellbeing, Programme, Compare) come in later updates.
 - **Across the top:** **Who**, and **When**: this programme (the default), this phase, this block, the last 4 weeks, 12 weeks, 6 months or year, all time, or any two dates. Everything on the screen follows them. The address keeps them too, so a bookmark opens the dashboard just as it was.
 - **Overview:** workouts done (against those planned, when the programme has set days), weight lifted (kilos times reps, against the same length of time before), bodyweight and the next goal, and Green, Amber and Red days. Then:
-    - **Calendar:** a month, 3 months, 6 months or a year. A month or 3 months show a row for each week, labelled with the Monday it begins, and the workout done each day. 6 months or a year show a compact grid, a column a week with Monday at the top; hover a day to see its week summed up. A square's colour is the day's check-in, a dot a workout, and a ring a walk.
+    - **Calendar:** a month, 3 months, 6 months or a year, ending where the period chosen under **When** ends. A month or 3 months show a row for each week, labelled with the Monday it begins, and the workout done each day. 6 months or a year show a compact grid, a column a week with Monday at the top; hover a day to see its week summed up. A square's colour is the day's check-in, a dot a workout, and a ring a walk.
     - **Strength:** switch between **Estimated max** (worked out from weight and reps) and **Heaviest set** (the heaviest weight lifted) for every chart at once. Tick the lifts to show; the dashboard remembers them for each person. The first chart puts every ticked lift on one chart as its change since the start of the period. Below, a chart for each: its lowest and highest values, the latest at the end of the line, a crown on the best session, and the programme's blocks shaded behind. A block's band runs as long as sessions were logged in it.
     - **Latest sessions.**
 - **Lifts:** one exercise in depth. Pick it under **Lift** (grouped by family), or click a lift's name on the Overview. Its chart shows **Estimated max**, **Heaviest set** or **Weight lifted** each session, with the programme's blocks behind, a gold ring on each new best (a best ever, not just in the period) and a crown on the best of the period. **Compare with** adds up to 3 more lifts to the chart; × takes one off. Below: its **best for each number of reps** (the heaviest weight lifted for at least that many reps, so a set of 5 counts for 1 to 5), in the period and ever, with the one-rep max each points to, and a crown where the period set a new best; and **every set** logged for it, with what it stood in for when swapped.
@@ -210,7 +210,7 @@ On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide scree
 - **Programme:** your programme's phases (the long-term stages) and blocks (the 4 to 10 week cycles) on one timeline over the weeks, with deload weeks marked; workouts done each week (against those planned, when the programme has set days); and **block by block**, each main lift's estimated max at the end of the block and how far it moved during it, leaving out deload sessions.
 - **Balance:** sets (or weight lifted) each week by kind of movement: squat (knee-led legs), lunge, hinge (hip-led, like deadlifts), push, pull, carry, core, and the rest (arm and shoulder work, conditioning, mobility). Below, each kind's share of the period, pull sets for every push set, and how long sessions take each week.
 - **Compare:** the person and period chosen at the top set beside another person over the same dates, or beside another time: the period before, the same dates a year before, or any block trained in. A table of workouts, weight lifted, check-ins and each main lift's best estimated max, with the difference; workouts each week on the same scale; and one lift's estimated max for both on one chart (two periods line up from each one's first day).
-- **Sessions:** every session in the period in one table. Click a column to sort by it (again to reverse), pick **Amber days**, **Ended early** and the like to show only those, and search notes, exercises and workouts with the box at the top. **Save for Excel (CSV)** saves what the table shows as a file Excel opens.
+- **Sessions:** every session in the period in one table. Click a column to sort by it (again to reverse), pick **Amber days**, **Ended early** and the like to show only those, and search notes, exercises and workouts with the box at the top. **Save for Excel (CSV)** saves what the table shows as a file Excel opens, with "·", accents and curly quotes shown as they should be.
 - **The side panel:** clicking a session, a day in the calendar or a point on a chart opens that day beside the view, with **Edit** and **Delete** as on the Progress tab. Drag its left edge to make it wider or narrower (double-click the edge to put it back); it stays that width next time. **Close** or Esc closes it.
 - **Keys:** **1** to **7** switch views, **/** jumps to the search box, **j** and **k** move up and down the sessions table, **Enter** opens a row, and **Esc** closes the side panel.
 
@@ -255,7 +255,7 @@ In **Settings**, under **This device**, choose **Light** or **Dark**, or **Match
 
 ## Updates and working offline
 
-The app works without a connection once it's been opened. When a new version is ready, a banner offers **Update**; tap it when you're not mid-workout. Afterwards, Today says what's changed until you tap **Got it**. **What's new**, at the bottom of every screen next to the version number, lists every update.
+The app works without a connection once it's been opened. The app looks for a new version when it opens, every half hour while it's left open, and when you come back to it. When one is ready, a banner offers **Update**; tap it when you're not mid-workout. **Later** hides the banner until the app is next opened. Afterwards, Today says what's changed until you tap **Got it**. **What's new**, at the bottom of every screen next to the version number, lists every update.
 
 ## Words used
 

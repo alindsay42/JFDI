@@ -88,6 +88,9 @@ describe("a gym's kit", () => {
     expect(loadsFor(kit, { id: "swing", implement: "other", weights: "sandbags" })).toBeNull();
     const bare: Kit = { bars: [], plates: [], dumbbellPairs: [], handleKg: null, weights: [] };
     expect(loadsFor(bare, { id: "back-squat", implement: "barbell", barType: "standard", barKg: 20 })).toBeNull();
+    // A bar and no plates: only the bar
+    const barOnly: Kit = { ...bare, bars: [{ id: "bar", barType: "standard", kg: 20, preferredFor: [] }] };
+    expect(loadsFor(barOnly, { id: "back-squat", implement: "barbell", barType: "standard", barKg: 15 })).toEqual([20]);
     expect(loadsFor(bare, { id: "curl", implement: "dumbbell" })).toBeNull();
     expect(loadsFor(bare, { id: "plate-raise", implement: "plate" })).toBeNull();
   });

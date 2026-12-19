@@ -569,11 +569,11 @@ function Deloads({ draft }: { draft: DraftState }) {
             <legend className="field-legend">After a deload</legend>
             <span className="check">
               <input type="radio" name="restart" aria-label="Start the next block from an earlier week's numbers" checked={!!d.restartWeek}
-                onChange={() => set({ restartWeek: 2 })} />
+                onChange={() => set({ restartWeek: d.everyWeeks === 2 ? 1 : 2 })} />
               <span>Restart at week</span>
-              <select aria-label="Week of the last block to start from" value={d.restartWeek ?? 2} disabled={!d.restartWeek}
+              <select aria-label="Week of the last block to start from" value={d.restartWeek ?? (d.everyWeeks === 2 ? 1 : 2)} disabled={!d.restartWeek}
                 onChange={(e) => set({ restartWeek: Number(e.target.value) })}>
-                {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
+                {Array.from({ length: d.everyWeeks ? Math.max(1, d.everyWeeks - 1) : 6 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
               </select>
               <span>of the last block</span>
             </span>

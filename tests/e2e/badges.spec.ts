@@ -156,13 +156,13 @@ test("building reps, but at another weight today: nothing to beat", async ({ pag
   await expect(tag).toHaveText("build reps");
 });
 
-test("building reps in a deload week: lighter, so nothing to beat", async ({ page }) => {
+test("building reps in a deload week: lighter, so no tag and nothing to beat", async ({ page }) => {
   await setUp(page, false, true);
   await sessionA(page, { rdl: [{ reps: "7" }, { reps: "6" }, { reps: "6" }] });
   await nextA(page);
   await page.getByRole("button", { name: "Make this a deload week" }).click();
   await expect(page.getByText(/Deload week until/)).toBeVisible();
-  await expect(await during(page, "Romanian deadlift")).toHaveText("build reps");
+  await expect(await during(page, "Romanian deadlift")).toHaveCount(0);
 });
 
 test("the first time there's nothing to say; in a superset each exercise gets its own", async ({ page }) => {
