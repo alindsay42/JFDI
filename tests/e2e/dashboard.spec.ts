@@ -82,7 +82,10 @@ test("sessions: every one in a table, searched, sorted, filtered, saved for Exce
   await page.getByRole("button", { name: "Save for Excel (CSV)" }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^jfdi-sessions-sam-demo-2025-12-08-to-\d{4}-\d\d-\d\d\.csv$/);
-  const csv = readFileSync((await file.path())!, "utf8");
+  const raw = readFileSync((await file.path())!, "utf8");
+  // Starts with the UTF-8 marker, so Excel shows "·" and accents right
+  expect(raw.startsWith("\uFEFF")).toBe(true);
+  const csv = raw.slice(1);
   expect(csv.split("\r\n")[0]).toBe("Date,Workout,Programme week,Check-in,Sets done,Weight lifted (kg),Minutes,Swaps,Ended early,48-hour check,Notes");
   expect(csv.trim().split("\r\n")).toHaveLength(27);
 
@@ -122,6 +125,11 @@ test("strength: one switch for every chart, the lifts chosen remembered, and a c
   await page.getByRole("radio", { name: "Year" }).click();
   await page.locator(".dash-col").nth(30).hover();
   await expect(page.locator(".dash-card", { has: page.getByRole("heading", { name: "Calendar" }) }).locator(".dash-readout")).toContainText(/^Week beginning Monday, .*: \d+ workouts?/);
+
+  // The calendar follows When: with March picked, it ends in March
+  await page.evaluate(() => { location.hash = "#/dashboard/overview?when=custom&from=2026-03-01&to=2026-03-31"; });
+  await page.getByRole("radio", { name: "Month", exact: true }).click();
+  await expect(page.locator(".dash-wc").last()).toHaveText("w/c 30 Mar");
 });
 
 test("lifts: one in depth from the Overview, its bests for each number of reps, every set, and others compared", async ({ page }) => {

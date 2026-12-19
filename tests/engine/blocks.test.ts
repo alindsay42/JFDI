@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterDeload, blockInfo, restartKg } from "../../src/engine/blocks.ts";
+import { afterDeload, blockInfo, restartKg, restartWeekOf } from "../../src/engine/blocks.ts";
 import { today, type LoggedSession } from "../../src/engine/prescription.ts";
 import { BLOCK1 } from "../helpers/block1.ts";
 import { asProgramme, type Programme } from "../../src/formats/programme.ts";
@@ -91,6 +91,15 @@ describe("blocks in the day's targets", () => {
     expect(skipped.kind === "workout" && skipped.block).toMatchObject({ restartFrom: 3, canSkip: false });
   });
 
+  it("a restart week past the block's training weeks comes down to its last one", () => {
+    expect(restartWeekOf({ everyWeeks: 4, restartWeek: 5 })).toBe(3);
+    expect(restartWeekOf({ everyWeeks: 4, restartWeek: 2 })).toBe(2);
+    expect(restartWeekOf({ everyWeeks: 1, restartWeek: 2 })).toBe(1);
+    expect(restartWeekOf({ restartWeek: 6 })).toBe(6);
+    expect(restartWeekOf({ everyWeeks: 4 })).toBeUndefined();
+    expect(restartWeekOf(undefined)).toBeUndefined();
+  });
+
   it("without a restart week, weights carry on from before the deload; with no deload there's no block", () => {
     const carry = today({ programme: withBlocks({ onDemand: true, setsPercent: 50, loadPercent: 60 }), assignment, sessions: history, date: "2027-02-04", readiness: "green" });
     expect(squat(carry)).toMatchObject({ kg: 37.5, why: "add" });
@@ -107,6 +116,16 @@ describe("blocks in the day's targets", () => {
     p.workouts.find((w) => w.id === "session-a")!.items[0]!.slots[0]!.progression = "top";
     const t = today({ programme: p, assignment, sessions: history, date: "2027-02-04", readiness: "green" });
     expect(squat(t)).toMatchObject({ kg: 30, backoffKg: 24, why: "new block" });
+  });
+
+  it("a top set's back-off sets are lighter from the start, and in a deload week", () => {
+    const p = withBlocks({ onDemand: true, setsPercent: 50, loadPercent: 60 });
+    p.progressions.push({ id: "top", type: "topSetBackoff", incrementKg: 2.5, topRpe: 8, backoffPercent: 80 });
+    p.workouts.find((w) => w.id === "session-a")!.items[0]!.slots[0]!.progression = "top";
+    const first = today({ programme: p, assignment, sessions: [], date: "2027-01-01", readiness: "green" });
+    expect(squat(first)).toMatchObject({ kg: 30, backoffKg: 24, why: "start" });
+    const deload = today({ programme: p, assignment, sessions: [], date: "2027-01-01", readiness: "green", deloadWeek: true });
+    expect(squat(deload)).toMatchObject({ kg: 18, backoffKg: 14.5 });
   });
 });
 

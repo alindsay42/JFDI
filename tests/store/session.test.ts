@@ -55,6 +55,17 @@ describe("starting a workout", () => {
     expect(await valid()).toEqual([]);
   });
 
+  it("a heavy top set comes first, then the lighter sets at their own weight", async () => {
+    const q = structuredClone(BLOCK1);
+    q.progressions.push({ id: "top", type: "topSetBackoff", incrementKg: 2.5, topRpe: 8, backoffPercent: 80 } as never);
+    (q.workouts[0]!.items[0]!.slots as Array<{ progression: string }>)[0]!.progression = "top";
+    const prog = asProgramme(q);
+    const t = today({ programme: prog, assignment: (await profile()).programmes.active!, sessions: [], date: "2027-01-01", readiness: "green" });
+    if (t.kind !== "workout") throw new Error(t.kind);
+    const s = await startSession(db, await profile(), prog, t, "green", at("2027-01-01"));
+    expect(s.exercises[0]!.sets.map((x) => x.kg)).toEqual([30, 24, 24, 24, 24]);
+  });
+
   it("gives a second workout on the same day its own id", async () => {
     await startSession(db, await profile(), p, await plan("2027-01-01"), "green", at("2027-01-01"));
     const again = await startSession(db, await profile(), p, await plan("2027-01-01"), "green", at("2027-01-01", "19:00"));

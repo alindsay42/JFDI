@@ -44,9 +44,12 @@ test("amend a finished workout: Save changes only once something changes; delete
   await weight.fill(before);
   await expect(save).toBeDisabled();
   await weight.fill(String(Number(before) + 2.5));
+  // RPE can be changed too, as the help says
+  await log.getByRole("combobox", { name: /set 1 RPE/ }).first().selectOption("8.5");
   await save.click();
   await expect(log.getByRole("button", { name: "Edit" })).toBeVisible();
   await expect(log.locator(".log-sets").first()).toContainText(`${Number(before) + 2.5}kg`);
+  await expect(log.locator(".log-sets").first()).toContainText("@8.5");
 
   await log.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();

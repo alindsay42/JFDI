@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 // copied the exercise before the library said only the plates count.
 
 let day = 1;
-async function setUp(page: Page, { plates }: { plates?: number[] } = {}) {
+async function setUp(page: Page, { plates, topSet }: { plates?: number[]; topSet?: boolean } = {}) {
   day = 1;
   await page.clock.install({ time: new Date("2027-01-01T10:00:00") });
   const block1 = JSON.parse(readFileSync("examples/programmes/strength-block-1.json", "utf8"));
@@ -20,6 +20,10 @@ async function setUp(page: Page, { plates }: { plates?: number[] } = {}) {
   block1.workouts[0].items.push(
     { type: "single", tier: "tertiary", slots: [{ exercise: "ring-row", sets: 3, reps: { min: 8, max: 8 }, progression: "accessory" }] },
     { type: "single", tier: "tertiary", slots: [{ exercise: "deep-squat-hold", sets: 3, seconds: { min: 20, max: 20 }, progression: "none" }] });
+  if (topSet) {
+    block1.progressions.push({ id: "top", type: "topSetBackoff", incrementKg: 2.5, topRpe: 8, backoffPercent: 85 });
+    block1.workouts[0].items[0].slots[0].progression = "top";
+  }
   const backup: Record<string, unknown> = { format: "jfdi-backup", formatVersion: 2, exportedAt: "2026-11-07T17:00:00Z", app: { version: "test" }, profiles: [], programmes: [block1], logs: [] };
   if (plates) backup.gyms = [{ id: "home", kit: { format: "jfdi-equipment", formatVersion: 1, name: "Home gym", updatedAt: "2026-12-02T12:00:00Z", items: [
     { id: "barbell", name: "Barbell", kind: "bar", barType: "standard", kg: 20 },
@@ -167,4 +171,18 @@ test("a landmine goes up by one plate, not a pair, when the smallest plate is 5k
   await nextA(page);
   // One 5kg plate on, not two
   await expect(today(page, "Landmine press")).toContainText("15kg of plates · 3 × 8");
+});
+
+test("a heavy top set, then lighter sets: the other sets are at the percentage, on Today and in the workout", async ({ page }) => {
+  await setUp(page, { topSet: true });
+  await expect(today(page, "Back squat")).toContainText("30kg · 1 × 5, then 25kg · 4 × 5");
+  await start(page);
+  const squat = page.getByRole("region", { name: "Back squat" });
+  await expect(squat.getByLabel("Set 1 weight")).toHaveValue("30");
+  for (const n of [2, 3, 4, 5]) await expect(squat.getByLabel(`Set ${n} weight`)).toHaveValue("25");
+  for (const n of [1, 2, 3, 4, 5]) await squat.getByRole("button", { name: `Set ${n} done` }).click();
+  await finish(page);
+  // The top set goes up; the lighter sets follow it
+  await nextA(page);
+  await expect(today(page, "Back squat")).toContainText("32.5kg · 1 × 5, then 27.5kg · 4 × 5");
 });

@@ -223,6 +223,9 @@ test("each exercise's progression: how it goes up, by how much, and what a stall
   await page.getByRole("button", { name: /^Barbell row progression/ }).click();
   await page.getByLabel("Barbell row: how it goes up").selectOption({ label: "Keep it the same" });
   await expect(page.getByRole("button", { name: "Barbell row progression: Stays the same" })).toBeVisible();
+  // A hold has no weight: its time rises, or stays the same
+  await expect(page.getByLabel("Plank: next time")).toHaveValue("on");
+  await page.getByLabel("Plank: next time").selectOption({ label: "Stays the same" });
   await page.getByRole("link", { name: "Done" }).first().click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("Saved.");
@@ -231,12 +234,14 @@ test("each exercise's progression: how it goes up, by how much, and what a stall
   await expect(page.getByRole("button", { name: "Back squat progression: +5kg when you hit your reps" })).toBeVisible();
   // Bench press shared the squat's old rule and keeps it
   await expect(page.getByRole("button", { name: "Bench press progression: +2.5kg when you hit your reps. After 2 misses, drop 10%" })).toBeVisible();
+  await expect(page.getByLabel("Plank: next time")).toHaveValue("off");
 
   // With "show what I did last time", there's nothing to set
   await page.getByRole("link", { name: "Done" }).first().click();
   await page.getByRole("radio", { name: /Show what I did last time/ }).check();
   await page.getByRole("link", { name: /Day 1/ }).click();
   await expect(page.getByRole("button", { name: /progression:/ })).toHaveCount(0);
+  await expect(page.getByLabel(/: next time$/)).toHaveCount(0);
 });
 
 test("your own exercises: add one that needs new kit, find it by that kit, make one while building, and it stays once used", async ({ page }) => {
@@ -486,11 +491,16 @@ test("ad hoc every 2 weeks with rest days: Today waits out the rest days and run
     await onDay(page, date);
     await expect(page.getByRole("heading", { name: workout, exact: true })).toBeVisible();
     await doTodaysWorkout(page);
-    // The next day is a rest day, with the count down to the next workout
+    // The day you trained isn't counted as a rest day
+    await expect(page.locator("main")).toContainText("after 2 rest days.");
+    // The next day is a rest day, saying when the next workout is
     const dayAfter = new Date(`${date}T10:00:00`);
     dayAfter.setDate(dayAfter.getDate() + 1);
     await onDay(page, dayAfter.toISOString().slice(0, 10));
-    await expect(page.locator("main")).toContainText("2 more rest days before");
+    await expect(page.getByRole("heading", { name: "Rest day" })).toBeVisible();
+    const due = new Date(`${date}T10:00:00`);
+    due.setDate(due.getDate() + 3);
+    await expect(page.locator("main")).toContainText(` is next, on ${due.toLocaleDateString("en-GB", { weekday: "long" })}.`);
     await expect(page.getByRole("button", { name: "Train today anyway" })).toBeVisible();
   }
 });

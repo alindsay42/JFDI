@@ -2,7 +2,7 @@
 import type { Day, Exercise, Item, Programme, Slot, Workout } from "../formats/programme.ts";
 import { nextTarget, roundKg, type Next, type Performance, type ProgressionRule, type SetDone } from "./progression.ts";
 import { applyDeload, applyRules, type Rule } from "./readiness.ts";
-import { blockInfo, restartKg } from "./blocks.ts";
+import { blockInfo, restartKg, restartWeekOf } from "./blocks.ts";
 import { barFor, loadsFor, snapKg, type BarType, type Direction, type Kit } from "./loading.ts";
 import { daysBetween, mondayOf, nextAdhoc, restDaysLeft, setDaysOn, WEEKDAYS as WEEKDAY_LIST, type Position } from "./schedule.ts";
 
@@ -182,7 +182,8 @@ export function today(input: {
   const deloadRule = block(p)?.deload;
   const info = blockInfo(sessions, p.id, a.startDate, date, deloadRule?.everyWeeks ?? null);
   const deload = !!deloadRule && (info.scheduledDeload || !!input.deloadWeek);
-  const restartFrom = deloadRule?.restartWeek && !deload ? deloadRule.restartWeek + (input.restartSkip ?? 0) : null;
+  const restartWeek = restartWeekOf(deloadRule);
+  const restartFrom = restartWeek && !deload ? restartWeek + (input.restartSkip ?? 0) : null;
   let restarted = false;
   let workout = unlocked(applied.workout, weekNumber);
   if (deload) workout = applyDeload(workout, deloadRule!.setsPercent);
@@ -206,9 +207,7 @@ export function today(input: {
     const restart = restartFrom ? restartKg(info, slot.exercise, restartFrom) : null;
     if (restart) {
       restarted = true;
-      next = rule.type === "topSetBackoff"
-        ? { kg: restart.kg, backoffKg: roundKg((restart.kg * rule.backoffPercent) / 100), reps: target, why: "new block" }
-        : { kg: restart.kg, reps: target, why: "new block" };
+      next = { kg: restart.kg, reps: target, why: "new block" };
     }
     if (deload && next.kg !== null) next.kg = roundKg((next.kg * deloadRule!.loadPercent) / 100);
     // Only weights the gym can make
@@ -222,11 +221,15 @@ export function today(input: {
       : null;
     if (loads && next.kg !== null) {
       const dir = directionOf(next.why, deload);
-      const kg = snapKg(loads, next.kg, dir);
-      // Back-off sets follow the top set that will actually be lifted
-      next = rule.type === "topSetBackoff" && next.backoffKg !== undefined
-        ? { ...next, kg, backoffKg: snapKg(loads, roundKg((kg * rule.backoffPercent) / 100), "nearest") }
-        : { ...next, kg };
+      next = { ...next, kg: snapKg(loads, next.kg, dir) };
+    }
+    // Back-off sets follow the top set that will actually be lifted: after a start, a new block or a deload too
+    if (rule.type === "topSetBackoff" && next.kg !== null) {
+      const backoffKg = roundKg((next.kg * rule.backoffPercent) / 100);
+      // Rounded to what the gym can load, but never up to the top set's own weight: then the next lighter one
+      let snapped = loads ? snapKg(loads, backoffKg, "nearest") : backoffKg;
+      if (loads && snapped >= next.kg) snapped = snapKg(loads, next.kg - 0.25, "down");
+      next = { ...next, backoffKg: Math.min(snapped, next.kg) };
     }
     targets[`${i}.${j}`] = next;
   }));

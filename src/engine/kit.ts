@@ -114,7 +114,8 @@ export function missingKit(
       if (!ex) continue;
       if (ex.weights && !here.has(ex.weights)) note(ex.weights, named.get(ex.weights) ?? "Kit that's been removed", copy.name, p.name);
       if (ex.implement === "dumbbell" && !kinds.has("dumbbells")) note("dumbbells", "Dumbbells", copy.name, p.name);
-      if (ex.implement === "plate" && !kinds.has("plates")) note("plates", "Plates", copy.name, p.name);
+      // A barbell with no plates is only ever the bar; with no bar at all, the missing bar is pointed out instead
+      if ((ex.implement === "plate" || (ex.implement === "barbell" && kinds.has("bar"))) && !kinds.has("plates")) note("plates", "Plates", copy.name, p.name);
       for (const r of ex.requires) {
         // Any plates or dumbbells will do for pointing out what's missing; swaps can be choosier
         if (here.has(r) || (r.startsWith("plates-") && kinds.has("plates")) || ((r === "dumbbells" || r === "db-loadable") && kinds.has("dumbbells"))) continue;

@@ -161,6 +161,16 @@ describe("kit a programme needs that a gym hasn't got", () => {
     ]);
   });
 
+  it("a bar with no plates: barbell exercises need plates", () => {
+    const hotel = { items: [item("bar", "bar", "Barbell", { barType: "standard", kg: 20 })] };
+    expect(missingKit([programme("A", ["deficit-pull", "db-press"])], exercises, hotel, [hotel])).toEqual([
+      { id: "plates", name: "Plates", exercises: ["deficit-pull!"], programmes: ["A"] },
+      { id: "plates-bumper", name: "Bumper plates", exercises: ["deficit-pull!"], programmes: ["A"] },
+      { id: "db-loadable", name: "Loadable dumbbell handles", exercises: ["deficit-pull!"], programmes: ["A"] },
+      { id: "dumbbells", name: "Dumbbells", exercises: ["db-press!"], programmes: ["A"] },
+    ]);
+  });
+
   it("is nothing when the gym has it all, matched or by the app's own ids", () => {
     const kit = { items: [
       item("station-ghd", "station", "GHD", { standard: "ghd" }), item("mats", "accessory", "Mats"),

@@ -384,6 +384,12 @@ function SessionEditor({ s, p, done }: { s: SessionRecord; p: Programme | null; 
                 <EditNum label={`${e.name} set ${j + 1} weight`} value={set.kg} decimals suffix="kg" onChange={(v) => edit((x) => { setOrDelete(x.exercises[k]!.sets[j]!, "kg", v); })} />
                 <EditNum label={`${e.name} set ${j + 1} ${UNITS[field]}`} value={set[field]} decimals={field === "metres"} suffix={UNITS[field]}
                   onChange={(v) => edit((x) => { setOrDelete(x.exercises[k]!.sets[j]!, field, v); })} />
+                <select className="rpe" aria-label={`${e.name} set ${j + 1} RPE`} value={set.rpe ?? ""}
+                  onChange={(ev) => edit((x) => { setOrDelete(x.exercises[k]!.sets[j]!, "rpe", ev.target.value ? Number(ev.target.value) : undefined); })}>
+                  <option value="">RPE</option>
+                  {RPE.map((r) => <option key={r} value={r}>{r}</option>)}
+                  {set.rpe !== undefined && !RPE.includes(set.rpe) && <option value={set.rpe}>{set.rpe}</option>}
+                </select>
                 <label className="check edit-done">
                   <input type="checkbox" checked={set.done} onChange={(ev) => edit((x) => { x.exercises[k]!.sets[j]!.done = ev.target.checked; })} />
                   <span>Done</span>
@@ -412,6 +418,8 @@ function SessionEditor({ s, p, done }: { s: SessionRecord; p: Programme | null; 
     </form>
   );
 }
+
+const RPE = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 function setOrDelete(set: LoggedSet, field: keyof LoggedSet, v: number | undefined) {
   if (v === undefined) delete set[field];

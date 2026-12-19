@@ -17,17 +17,20 @@ import { chooseGym, getGymChoice, getGyms, gymFor, type Gym } from "../store/gym
 import { setDayReadiness } from "../store/progress.ts";
 import { Walks } from "./Walks.tsx";
 import { setDaysOn } from "../engine/schedule.ts";
-import { afterDeload } from "../engine/blocks.ts";
+import { afterDeload, restartWeekOf } from "../engine/blocks.ts";
 import { Screen } from "../shared/Screen.tsx";
 import { offerUndo, UndoBar } from "../shared/UndoBar.tsx";
 import { useNow } from "../shared/useToday.ts";
 import { db, type DayRecord, type SessionRecord } from "../store/db.ts";
 import { localDate } from "../store/programmes.ts";
+import { addDays } from "../engine/progress.ts";
 import { placesOf } from "../build/model.ts";
 import {
   activeSession, deloadInForce, endDeloadWeek, fieldOf, getDeloadWeek, getRestartSkip, getSkip, putBackSkip, restartSkipFor, setRestartSkip, skipInForce, skipWorkout,
   startDeloadWeek, startSession, type DeloadWeek, type RestartSkip,
 } from "../store/session.ts";
+
+const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long" });
 
 const todayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -91,7 +94,7 @@ export function Today({ profile, now: fixed }: { profile: JFDIProfile; now?: Dat
       <UpdatedNote />
       {data && !data.inProgress && <GymPicker profileId={profile.id} gyms={data.gyms} current={gym} />}
       {data === undefined ? null : data.inProgress ? (
-        <InProgress s={data.inProgress} />
+        <InProgress s={data.inProgress} date={date} />
       ) : !active || !data.programme ? (
         <section className="card empty">
           <h2>No programme yet</h2>
@@ -143,12 +146,16 @@ function TodayWalks({ profile, p, day, now }: { profile: JFDIProfile; p: Program
   );
 }
 
-function InProgress({ s }: { s: SessionRecord }) {
+/** A workout started on an earlier day and never finished. */
+export const LEFT_OPEN = "It was left open. Finish it and it's logged on the day it was started; today's workout comes after.";
+
+function InProgress({ s, date }: { s: SessionRecord; date: string }) {
   const done = s.exercises.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0);
   return (
     <section className="card in-progress">
       <h2>{s.session.name} is under way</h2>
-      <p>Started at {timeFormat.format(new Date(s.startedAt))}. {plural(done, "set")} done so far.</p>
+      <p>Started {s.date < date ? `on ${formatLongDate(s.date)} ` : ""}at {timeFormat.format(new Date(s.startedAt))}. {plural(done, "set")} done so far.</p>
+      {s.date < date && <p className="add-bar" role="note">{LEFT_OPEN}</p>}
       <div className="actions actions-start">
         <a className="btn btn-you btn-big" href={href("session")}>Carry on</a>
       </div>
@@ -195,7 +202,7 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
   const inDeload = deloadInForce(deloadWeek, p.id, date);
   // What happens afterwards is the programme's one rule, the same as after a planned deload
   const restartWeek = inDeload
-    ? afterDeload(logged, p.id, assignment.startDate, date, deloadWeek!.until, p.phases[0]?.blocks[0]?.deload?.restartWeek)
+    ? afterDeload(logged, p.id, assignment.startDate, date, deloadWeek!.until, restartWeekOf(p.phases[0]?.blocks[0]?.deload))
     : null;
   // Set days: any workout in the programme can be done on any day
   const other = p.plan.mode === "setDays" ? <OtherWorkout p={p} chosen={chosen} choose={setChosen} /> : null;
@@ -258,11 +265,14 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
   }
   if (t.kind === "resting") {
     const next = p.workouts.find((w) => w.id === t.next.workout);
+    // Said as the day it's due, so the day you trained isn't counted as a rest day
+    const due = addDays(localDate(now), t.daysLeft);
+    const trainedToday = p.plan.mode === "adhoc" && t.daysLeft > (p.plan.minRestDays ?? 0);
     return (
       <section className="card">
         {heading}
         <h2>Rest day</h2>
-        <p>{plural(t.daysLeft, "more rest day")} before {next?.name ?? "the next workout"}.</p>
+        <p>{next?.name ?? "The next workout"} is next, {t.daysLeft === 1 ? "tomorrow" : `on ${WEEKDAY.format(new Date(`${due}T12:00:00`))}`}{trainedToday ? `, after ${plural(t.daysLeft - 1, "rest day")}` : ""}.</p>
         <div className="actions actions-start">
           <button type="button" className="btn btn-quiet" onClick={() => setAnyway(true)}>Train today anyway</button>
         </div>
@@ -360,7 +370,13 @@ function targetText(p: Programme, item: Item, j: number, next: Next | undefined)
   const r = next?.reps ?? { min: 0, max: 0 };
   const reps = r.min === r.max ? `${r.max}${unit}` : `${r.min}-${r.max}${unit}`;
   const ex = p.exercises.find((e) => e.id === slot.exercise);
-  const kg = next?.kg != null ? `${formatKg(next.kg)}${ex?.loadPer === "each" ? " each" : ex?.loadPer === "plates" ? " of plates" : ""} · ` : "";
+  const per = ex?.loadPer === "each" ? " each" : ex?.loadPer === "plates" ? " of plates" : "";
+  const kg = next?.kg != null ? `${formatKg(next.kg)}${per} · ` : "";
+  const sets = slot.sets ?? 1;
+  // A heavy top set, then lighter sets: say both weights
+  if (item.type === "single" && next?.kg != null && next.backoffKg !== undefined && sets > 1) {
+    return `${kg}1 × ${reps}, then ${formatKg(next.backoffKg)}${per} · ${sets - 1} × ${reps}`;
+  }
   return item.type === "single" ? `${kg}${slot.sets} × ${reps}` : `${kg}${reps}`;
 }
 
@@ -387,7 +403,7 @@ function Preview({ p, t }: { p: Programme; t: Extract<TodayPlan, { kind: "workou
                 <span key={j} className="preview-row">
                   <span className="preview-name">{ex?.name ?? slot.exercise}</span>
                   <span className="preview-target">{targetText(p, item, j, next)}</span>
-                  {next && WHY[next.why] && <span className={`tag why-${next.why.split(":")[0]}`}>{WHY[next.why]}</span>}
+                  {next && !t.deload && WHY[next.why] && <span className={`tag why-${next.why.split(":")[0]}`}>{WHY[next.why]}</span>}
                 </span>
               );
             })}

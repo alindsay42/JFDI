@@ -81,3 +81,12 @@ export function afterDeload(sessions: LoggedSession[], programme: string, startD
   const info = blockInfo([...sessions.filter((s) => s.date <= date), deload(date), deload(until)], programme, startDate, next, null);
   return restartWeek <= info.previous.length ? restartWeek : null;
 }
+
+/**
+ * The week a new block restarts from: only a training week of the block can be, so a week past them (from a
+ * backup or an older version) comes down to the block's last training week.
+ */
+export function restartWeekOf(d: { restartWeek?: number; everyWeeks?: number } | undefined): number | undefined {
+  if (!d?.restartWeek) return undefined;
+  return d.everyWeeks ? Math.min(d.restartWeek, Math.max(1, d.everyWeeks - 1)) : d.restartWeek;
+}

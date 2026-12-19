@@ -243,6 +243,31 @@ test("PC off: changes wait and go across when the app is next opened; the later 
   pc.stop();
 });
 
+test("PC off when the app is opened: it reconnects by itself once the PC comes on", async ({ browser }) => {
+  const pc = await homePc();
+  const context = await browser.newContext();
+  const first = await context.newPage();
+  await addPerson(first, "Alex");
+  await typeIn(first, pc.address);
+  await connected(first);
+  await first.close();
+
+  // The tablet is opened before the PC is switched on
+  pc.stop();
+  const tablet = await context.newPage();
+  await tablet.goto("./");
+  await expect(tablet.getByRole("link", { name: "Can't reach the home PC" })).toBeVisible({ timeout: 8000 });
+  await rename(tablet, "Alex waiting");
+  await expect(tablet.locator(".sync-line").first()).toContainText("1 change waiting");
+
+  // The PC comes on: no reload, no Sync now
+  await tablet.waitForTimeout(12_000);
+  await pc.start();
+  await expect(tablet.getByRole("link", { name: "Connected to the home PC" })).toBeVisible({ timeout: 20_000 });
+  await expect(tablet.locator(".sync-line").first()).not.toContainText("waiting", { timeout: 5000 });
+  pc.stop();
+});
+
 test("PC off: a walk logged for the same person on the same day on two devices keeps both", async ({ browser }) => {
   const pc = await homePc();
   const tablet = await newDevice(browser);

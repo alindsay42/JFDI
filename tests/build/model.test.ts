@@ -37,6 +37,11 @@ describe("a new programme", () => {
     expect(startKg(p, squat!.slots[0])).toBe(20);
   });
 
+  it("stretches and mobility stay the same to start with", () => {
+    const p = add(newProgramme("P", [], now), "day-1", ["mobility-hamstrings", "open-book"]);
+    expect(p.workouts[0]!.items.map((i) => i.slots[0]!.progression)).toEqual(["none", "none"]);
+  });
+
   it("weighted kit, such as kettlebells, builds reps before moving up a weight", () => {
     const swing = { id: "own-swing", name: "Swing", family: "own", measure: "load" as const, implement: "other" as const, pattern: "hinge" as const, requires: [] as string[], weights: "weights-kettlebells", loadPer: "each" as const };
     const lib = { ...library, exercises: [...library.exercises, swing] } as typeof library;
@@ -343,6 +348,13 @@ describe("weights and deloads", () => {
     expect(problems(p)).toEqual([]);
     expect(setDeload(p, { onDemand: true, everyWeeks: 5, loadPercent: 70, setsPercent: 40, restartWeek: null }).phases[0]!.blocks[0]!.deload)
       .toEqual({ onDemand: true, everyWeeks: 5, setsPercent: 40, loadPercent: 70 });
+    // Set to week 5 of a 4-week block before (a backup, an older version): read as week 3
+    const old = structuredClone(p);
+    old.phases[0]!.blocks[0]!.deload = { everyWeeks: 4, setsPercent: 50, loadPercent: 60, restartWeek: 5 } as never;
+    expect(deloadOf(old)).toMatchObject({ everyWeeks: 4, restartWeek: 3 });
+    // Only a training week can be restarted from: in a 4-week block, week 3 at the latest
+    expect(setDeload(p, { onDemand: false, everyWeeks: 4, loadPercent: 60, setsPercent: 50, restartWeek: 6 }).phases[0]!.blocks[0]!.deload)
+      .toMatchObject({ everyWeeks: 4, restartWeek: 3 });
     p = setDeload(p, null);
     expect(p.phases[0]!.blocks[0]).not.toHaveProperty("deload");
     expect(deloadOf(p)).toBeNull();

@@ -1,5 +1,6 @@
 // Editing a programme in Build mode (docs/programme-editor.md). Pure functions: each takes a programme
 // and returns a changed copy, so screens stay simple and every edit can be tested on its own.
+import { restartWeekOf } from "../engine/blocks.ts";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
 import type { Exercise as LibraryExercise, JFDIExerciseLibrary } from "../formats/generated/library.ts";
 import {
@@ -312,7 +313,10 @@ export const targetField = (ex: Pick<Exercise, "measure">) => MEASURE_FIELD[ex.m
 export function newSlot(ex: Exercise, p: Programme): Slot {
   const field = targetField(ex);
   const loaded = ex.weights ? (p.progressions.find((x) => x.type === "double" && x.id !== "accessory") ?? p.progressions.find((x) => x.type === "linear")) : p.progressions.find((x) => x.type === "linear");
-  const progression = ex.measure === "load" ? (loaded ?? p.progressions[0]!) : (p.progressions.find((x) => x.id === "accessory") ?? p.progressions.find((x) => x.type === "none") ?? p.progressions[0]!);
+  // Stretches and mobility stay the same to start with; other bodyweight and timed targets rise
+  const still = p.progressions.find((x) => x.type === "none");
+  const progression = ex.measure === "load" ? (loaded ?? p.progressions[0]!)
+    : (ex.pattern === "mobility" ? still : p.progressions.find((x) => x.id === "accessory")) ?? still ?? p.progressions[0]!;
   const slot = { exercise: ex.id, sets: 3, progression: progression.id, [field]: { ...DEFAULT_TARGET[field]! } } as Slot;
   if (ex.weights && ex.measure === "load") slot.reps = { min: 8, max: 12 };
   if (ex.bar) slot.start = { kg: "bar" };
@@ -591,7 +595,7 @@ export const DEFAULT_DELOAD = { loadPercent: 60, setsPercent: 50, restartWeek: 2
 export function deloadOf(p: Programme): DeloadChoices | null {
   const d = p.phases[0]?.blocks[0]?.deload;
   if (!d) return null;
-  return { onDemand: !!d.onDemand, everyWeeks: d.everyWeeks ?? null, loadPercent: d.loadPercent, setsPercent: d.setsPercent, restartWeek: d.restartWeek ?? null };
+  return { onDemand: !!d.onDemand, everyWeeks: d.everyWeeks ?? null, loadPercent: d.loadPercent, setsPercent: d.setsPercent, restartWeek: restartWeekOf(d) ?? null };
 }
 
 /** Writes the deload settings; with neither on-demand nor a schedule, there's no deload. */
@@ -600,10 +604,12 @@ export function setDeload(p: Programme, d: DeloadChoices | null): Programme {
   if (!first) return p;
   const [blk, ...blocks] = first.blocks;
   const { deload: _old, ...rest } = blk!;
+  // Only a training week of the block can be restarted from: the last week is the deload
+  const restartWeek = restartWeekOf({ restartWeek: d?.restartWeek ?? undefined, everyWeeks: d?.everyWeeks ?? undefined });
   const next = d && (d.onDemand || d.everyWeeks)
     ? { ...rest, deload: {
         ...(d.onDemand ? { onDemand: true } : {}), ...(d.everyWeeks ? { everyWeeks: d.everyWeeks } : {}),
-        setsPercent: d.setsPercent, loadPercent: d.loadPercent, ...(d.restartWeek ? { restartWeek: d.restartWeek } : {}),
+        setsPercent: d.setsPercent, loadPercent: d.loadPercent, ...(restartWeek ? { restartWeek } : {}),
       } }
     : rest;
   return { ...p, phases: [{ ...first, blocks: [next, ...blocks] }, ...phases] } as Programme;

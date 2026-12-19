@@ -25,7 +25,8 @@ export function Calendar({ data, range, today, open, selected }: {
 }) {
   const [span, setSpan] = useState<Span>(() => (SPANS.find((s) => s[0] === store.get("jfdi-dash-calendar"))?.[0] ?? "3m"));
   const pick = (s: Span) => { setSpan(s); store.set("jfdi-dash-calendar", s); };
-  const weeks = calendarWeeks(today, SPANS.find((s) => s[0] === span)![2]);
+  // The calendar ends where the period chosen under When ends: today, or an earlier month or year
+  const weeks = calendarWeeks(range.to < today ? range.to : today, SPANS.find((s) => s[0] === span)![2]);
   const info = useMemo(() => {
     const m = new Map<string, DayInfo>();
     const get = (d: string) => m.get(d) ?? (m.set(d, { workouts: [], walk: 0 }), m.get(d)!);
@@ -63,6 +64,8 @@ export function Calendar({ data, range, today, open, selected }: {
     ].join(" ");
   };
   const [week, setWeek] = useState<string | null>(null);
+  // The week hovered, while it's still shown: changing When moves the weeks
+  const hovered = weeks.find((w) => w[0] === week);
   const rows = span === "1m" || span === "3m";
 
   return (
@@ -132,7 +135,7 @@ export function Calendar({ data, range, today, open, selected }: {
             </div>
           </div>
           <p className="dash-readout" role="status">
-            {week ? `Week beginning ${formatLongDate(week)}: ${summary(weeks.find((w) => w[0] === week)!)}` : "Hover a day to see its week. Each column is a week, Monday at the top."}
+            {hovered ? `Week beginning ${formatLongDate(week!)}: ${summary(hovered)}` : "Hover a day to see its week. Each column is a week, Monday at the top."}
           </p>
         </>
       )}

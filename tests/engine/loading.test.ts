@@ -88,6 +88,9 @@ describe("a gym's kit", () => {
     expect(loadsFor(kit, { id: "swing", implement: "other", weights: "sandbags" })).toBeNull();
     const bare: Kit = { bars: [], plates: [], dumbbellPairs: [], handleKg: null, weights: [] };
     expect(loadsFor(bare, { id: "back-squat", implement: "barbell", barType: "standard", barKg: 20 })).toBeNull();
+    // A bar and no plates: only the bar
+    const barOnly: Kit = { ...bare, bars: [{ id: "bar", barType: "standard", kg: 20, preferredFor: [] }] };
+    expect(loadsFor(barOnly, { id: "back-squat", implement: "barbell", barType: "standard", barKg: 15 })).toEqual([20]);
     expect(loadsFor(bare, { id: "curl", implement: "dumbbell" })).toBeNull();
     expect(loadsFor(bare, { id: "plate-raise", implement: "plate" })).toBeNull();
   });
@@ -153,5 +156,15 @@ describe("targets snap to the gym's kit", async () => {
     const sessions = [{ ...squatAt(40, [5, 5, 5], "2027-01-01"), exercises: [{ exercise: "back-squat", sets: [{ kg: 40, reps: 5, rpe: 7, done: true }, { kg: 34, reps: 5, done: true }] }] }, b("2027-01-04")];
     const t = today({ programme: p, assignment, sessions, date: "2027-01-07", readiness: "green", kit: fives });
     expect(squat(t)).toMatchObject({ kg: 45, backoffKg: 40 });
+    // Only 10kg plates: the back-off sets round down rather than up to the top set's weight
+    const tens = kitOf(gym([
+      { id: "bar", name: "Bar", kind: "bar", barType: "standard", kg: 20 },
+      { id: "p", name: "Plates", kind: "plates", plates: [{ kg: 10, count: 4 }] },
+    ]));
+    const top40 = [{ ...squatAt(40, [5], "2027-01-01"), exercises: [{ exercise: "back-squat", sets: [{ kg: 40, reps: 5, rpe: 9, done: true }, { kg: 20, reps: 5, done: true }] }] }, b("2027-01-04")];
+    expect(squat(today({ programme: p, assignment, sessions: top40, date: "2027-01-07", readiness: "green", kit: tens }))).toMatchObject({ kg: 40, backoffKg: 20 });
+    // Nothing lighter than the top set (the empty bar): it stays at the top set's weight
+    const bar = [{ ...squatAt(20, [5], "2027-01-01"), exercises: [{ exercise: "back-squat", sets: [{ kg: 20, reps: 5, rpe: 9, done: true }] }] }, b("2027-01-04")];
+    expect(squat(today({ programme: p, assignment, sessions: bar, date: "2027-01-07", readiness: "green", kit: tens }))).toMatchObject({ kg: 20, backoffKg: 20 });
   });
 });

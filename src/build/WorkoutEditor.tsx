@@ -206,6 +206,29 @@ function ExerciseRow({ p, workoutId, item, at, ex, handle, pairing, setPairing, 
         <Progression name={name} field={field} choice={slotProgression(p, workoutId, at)} steps={!!ex.weights}
           onChange={(c) => update((q) => setSlotProgression(q, workoutId, at, c))} />
       )}
+      {ex && NO_KG.has(ex.implement) && p.weights !== "repeat" && (field === "reps" || field === "seconds") && (
+        <Rises name={name} field={field} rises={slotProgression(p, workoutId, at).style !== "none"}
+          onChange={(on) => update((q) => setSlotProgression(q, workoutId, at, RISES[on ? "on" : "off"]))} />
+      )}
+    </div>
+  );
+}
+
+const RISES: Record<"on" | "off", ProgressionChoice> = {
+  on: { style: "double", jumpKg: 2.5, stall: null },
+  off: { style: "none", jumpKg: 2.5, stall: null },
+};
+
+/** No weight to add (bodyweight, bands, stretches and holds): the target rises, or stays the same. */
+function Rises({ name, field, rises, onChange }: { name: string; field: string; rises: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <div className="prog">
+      <label className="field field-inline"><span>Next time</span>
+        <select aria-label={`${name}: next time`} value={rises ? "on" : "off"} onChange={(e) => onChange(e.target.value === "on")}>
+          <option value="on">{field === "seconds" ? "Time rises" : "Reps rise"} when you hit it</option>
+          <option value="off">Stays the same</option>
+        </select>
+      </label>
     </div>
   );
 }
