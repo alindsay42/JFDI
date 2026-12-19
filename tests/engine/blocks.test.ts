@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterDeload, blockInfo, restartKg } from "../../src/engine/blocks.ts";
+import { afterDeload, blockInfo, restartKg, restartWeekOf } from "../../src/engine/blocks.ts";
 import { today, type LoggedSession } from "../../src/engine/prescription.ts";
 import { BLOCK1 } from "../helpers/block1.ts";
 import { asProgramme, type Programme } from "../../src/formats/programme.ts";
@@ -89,6 +89,15 @@ describe("blocks in the day's targets", () => {
     const skipped = today({ programme: p, assignment, sessions: history, date: "2027-02-04", readiness: "green", restartSkip: 1 });
     expect(squat(skipped)).toMatchObject({ kg: 35, why: "new block" });
     expect(skipped.kind === "workout" && skipped.block).toMatchObject({ restartFrom: 3, canSkip: false });
+  });
+
+  it("a restart week past the block's training weeks comes down to its last one", () => {
+    expect(restartWeekOf({ everyWeeks: 4, restartWeek: 5 })).toBe(3);
+    expect(restartWeekOf({ everyWeeks: 4, restartWeek: 2 })).toBe(2);
+    expect(restartWeekOf({ everyWeeks: 1, restartWeek: 2 })).toBe(1);
+    expect(restartWeekOf({ restartWeek: 6 })).toBe(6);
+    expect(restartWeekOf({ everyWeeks: 4 })).toBeUndefined();
+    expect(restartWeekOf(undefined)).toBeUndefined();
   });
 
   it("without a restart week, weights carry on from before the deload; with no deload there's no block", () => {

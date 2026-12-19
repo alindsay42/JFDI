@@ -79,7 +79,7 @@ A **block** is a run of training weeks that ends with a lighter **deload** week 
 - **Blocks of a number of weeks:** type how long a block is. The last week is the deload.
 - **Let me start a deload week from Today:** adds a button on Today for when you've plateaued or feel worn down. The deload lasts 7 days.
 - **Deload weights and sets:** how much lighter a deload is, as a percentage of normal.
-- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload. This is one rule for every deload, whether it's the block's last week or one started from Today. With blocks of a set length, only the block's training weeks can be picked (in a 4-week block, weeks 1 to 3), and a shorter block brings a later choice down to its last training week. A restart week the block hasn't reached yet carries on instead.
+- **After a deload:** either **restart at week 2** (or another week) of the last block, so each exercise starts from what you lifted that week and goes up from there; or carry on from where you were before the deload. This is one rule for every deload, whether it's the block's last week or one started from Today. With blocks of a set length, only the block's training weeks can be picked (in a 4-week block, weeks 1 to 3), and a week past them (after making the block shorter, or set before this) comes down to the block's last training week. A restart week the block hasn't reached yet carries on instead.
 
 ### Daily check
 

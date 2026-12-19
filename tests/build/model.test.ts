@@ -348,6 +348,10 @@ describe("weights and deloads", () => {
     expect(problems(p)).toEqual([]);
     expect(setDeload(p, { onDemand: true, everyWeeks: 5, loadPercent: 70, setsPercent: 40, restartWeek: null }).phases[0]!.blocks[0]!.deload)
       .toEqual({ onDemand: true, everyWeeks: 5, setsPercent: 40, loadPercent: 70 });
+    // Set to week 5 of a 4-week block before (a backup, an older version): read as week 3
+    const old = structuredClone(p);
+    old.phases[0]!.blocks[0]!.deload = { everyWeeks: 4, setsPercent: 50, loadPercent: 60, restartWeek: 5 } as never;
+    expect(deloadOf(old)).toMatchObject({ everyWeeks: 4, restartWeek: 3 });
     // Only a training week can be restarted from: in a 4-week block, week 3 at the latest
     expect(setDeload(p, { onDemand: false, everyWeeks: 4, loadPercent: 60, setsPercent: 50, restartWeek: 6 }).phases[0]!.blocks[0]!.deload)
       .toMatchObject({ everyWeeks: 4, restartWeek: 3 });

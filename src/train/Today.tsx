@@ -17,7 +17,7 @@ import { chooseGym, getGymChoice, getGyms, gymFor, type Gym } from "../store/gym
 import { setDayReadiness } from "../store/progress.ts";
 import { Walks } from "./Walks.tsx";
 import { setDaysOn } from "../engine/schedule.ts";
-import { afterDeload } from "../engine/blocks.ts";
+import { afterDeload, restartWeekOf } from "../engine/blocks.ts";
 import { Screen } from "../shared/Screen.tsx";
 import { offerUndo, UndoBar } from "../shared/UndoBar.tsx";
 import { useNow } from "../shared/useToday.ts";
@@ -202,7 +202,7 @@ function Plan({ profile, p, sessions, skipped, now, stamp, checkedIn, deloadWeek
   const inDeload = deloadInForce(deloadWeek, p.id, date);
   // What happens afterwards is the programme's one rule, the same as after a planned deload
   const restartWeek = inDeload
-    ? afterDeload(logged, p.id, assignment.startDate, date, deloadWeek!.until, p.phases[0]?.blocks[0]?.deload?.restartWeek)
+    ? afterDeload(logged, p.id, assignment.startDate, date, deloadWeek!.until, restartWeekOf(p.phases[0]?.blocks[0]?.deload))
     : null;
   // Set days: any workout in the programme can be done on any day
   const other = p.plan.mode === "setDays" ? <OtherWorkout p={p} chosen={chosen} choose={setChosen} /> : null;

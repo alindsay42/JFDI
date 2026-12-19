@@ -2,7 +2,7 @@
 import type { Day, Exercise, Item, Programme, Slot, Workout } from "../formats/programme.ts";
 import { nextTarget, roundKg, type Next, type Performance, type ProgressionRule, type SetDone } from "./progression.ts";
 import { applyDeload, applyRules, type Rule } from "./readiness.ts";
-import { blockInfo, restartKg } from "./blocks.ts";
+import { blockInfo, restartKg, restartWeekOf } from "./blocks.ts";
 import { barFor, loadsFor, snapKg, type BarType, type Direction, type Kit } from "./loading.ts";
 import { daysBetween, mondayOf, nextAdhoc, restDaysLeft, setDaysOn, WEEKDAYS as WEEKDAY_LIST, type Position } from "./schedule.ts";
 
@@ -182,7 +182,8 @@ export function today(input: {
   const deloadRule = block(p)?.deload;
   const info = blockInfo(sessions, p.id, a.startDate, date, deloadRule?.everyWeeks ?? null);
   const deload = !!deloadRule && (info.scheduledDeload || !!input.deloadWeek);
-  const restartFrom = deloadRule?.restartWeek && !deload ? deloadRule.restartWeek + (input.restartSkip ?? 0) : null;
+  const restartWeek = restartWeekOf(deloadRule);
+  const restartFrom = restartWeek && !deload ? restartWeek + (input.restartSkip ?? 0) : null;
   let restarted = false;
   let workout = unlocked(applied.workout, weekNumber);
   if (deload) workout = applyDeload(workout, deloadRule!.setsPercent);
