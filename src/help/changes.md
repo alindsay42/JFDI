@@ -2,6 +2,17 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.45.0 · 19 December 2026
+
+- **Long words fit.** A name, programme or Amber description that's one long word with no spaces (a pasted link, say) now breaks to fit instead of running off the screen.
+- **Emoji names get their emoji as the initial,** instead of a broken "?".
+- **Quieter buttons in dark mode.** Choose a picture, Choose a backup to restore, Choose a Rebuild Log backup and Make a copy no longer glare white.
+- **Nothing pokes out on a narrow phone,** such as Match your kit's lists.
+- **The screen is called Gyms and equipment,** as the button and the help say.
+- **Add person starts on a free colour,** and each colour says who has it.
+- **The order of people is kept in backups,** so a restore puts it back.
+- **A mistyped date in a dashboard link** opens the dashboard as if it had none, instead of a blank screen.
+
 ## 0.44.0 · 18 December 2026
 
 - **Stretches and holds can stay the same.** Bodyweight and timed exercises in a programme now have **Next time**: the reps or time rise, or **Stays the same**. Stretches and mobility start on Stays the same.

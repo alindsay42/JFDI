@@ -97,6 +97,9 @@ export async function getPeople(db: JfdiDatabase): Promise<JFDIProfile[]> {
   return inOrder(await db.profiles.orderBy("name").toArray(), Array.isArray(order) ? order as string[] : []);
 }
 
+/** Writes the order alone, inside a change that marks itself (a restore). */
+export const setPeopleOrderIn = (db: JfdiDatabase, ids: string[]) => db.settings.put({ key: ORDER, value: ids });
+
 /** Arranges the people, for everyone on every synced device. */
 export async function setPeopleOrder(db: JfdiDatabase, ids: string[]): Promise<void> {
   await db.settings.put({ key: ORDER, value: ids });

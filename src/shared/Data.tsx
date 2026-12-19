@@ -53,7 +53,7 @@ function FileButton({ label, onFile, disabled }: { label: string; onFile: (text:
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <button type="button" className="btn" disabled={disabled} onClick={() => input.current?.click()}>{label}</button>
+      <button type="button" className="btn btn-quiet" disabled={disabled} onClick={() => input.current?.click()}>{label}</button>
       <input
         ref={input}
         type="file"

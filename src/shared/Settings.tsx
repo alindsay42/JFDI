@@ -127,7 +127,7 @@ function PersonPhoto({ profile }: { profile: JFDIProfile }) {
       ) : (
         <div className="photo-row">
           <span style={youStyle(profile.colour)} className="you"><PersonBadge profile={profile} /></span>
-          <button type="button" className="btn" onClick={() => input.current?.click()}>{profile.photo ? "Change picture" : "Choose a picture"}</button>
+          <button type="button" className="btn btn-quiet" onClick={() => input.current?.click()}>{profile.photo ? "Change picture" : "Choose a picture"}</button>
           {profile.photo && (
             <button type="button" className="btn btn-quiet" onClick={() => void setProfilePhoto(db, profile.id, null)}>Remove picture</button>
           )}

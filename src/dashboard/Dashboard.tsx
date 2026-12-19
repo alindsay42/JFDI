@@ -51,6 +51,13 @@ export interface DashState {
   vs: string;
 }
 
+/** A real date from the address (2026-03-01), or nothing: a bookmark with a mistyped date opens as if it had none */
+function dateOr(text: string | null): string {
+  if (!text || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return "";
+  const d = new Date(`${text}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text ? text : "";
+}
+
 /** The dashboard's address for a state, leaving out what's at its default */
 export function dashHash(s: DashState, defaultWho: string): string {
   const q = new URLSearchParams();
@@ -74,10 +81,10 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     view: VIEWS.some((v) => v.id === params[0]) ? (params[0] as View) : "overview",
     who: profiles.some((p) => p.id === query.get("who")) ? query.get("who")! : current.id,
     when: (PERIODS as readonly string[]).includes(query.get("when") ?? "") ? (query.get("when") as PeriodKey) : "programme",
-    from: query.get("from") ?? "",
-    to: query.get("to") ?? "",
+    from: dateOr(query.get("from")),
+    to: dateOr(query.get("to")),
     q: query.get("q") ?? "",
-    day: query.get("day") ?? "",
+    day: dateOr(query.get("day")),
     lift: (query.get("lift") ?? "").split(",").filter(Boolean),
     vs: query.get("vs") ?? "",
   };

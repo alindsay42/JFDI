@@ -145,7 +145,7 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
 
       {profiles.length > 1 && <p className="hint who-hint">Drag a person to change the order (on a touch screen, hold them first). The order is the same on every device.</p>}
 
-      {adding && <AddPerson onCancel={profiles.length ? () => setAdding(false) : undefined} />}
+      {adding && <AddPerson people={profiles} onCancel={profiles.length ? () => setAdding(false) : undefined} />}
 
       <BackupReminder />
 
@@ -158,9 +158,12 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
   );
 }
 
-function AddPerson({ onCancel }: { onCancel: (() => void) | undefined }) {
+function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string; colour: string }>; onCancel: (() => void) | undefined }) {
   const [name, setName] = useState("");
-  const [colour, setColour] = useState<string>(PROFILE_COLOURS[0].hex);
+  // Who has each colour already, and the first one nobody has to start on
+  const others: Record<string, string[]> = {};
+  for (const p of people) (others[p.colour] ??= []).push(p.name);
+  const [colour, setColour] = useState<string>(() => (PROFILE_COLOURS.find((c) => !others[c.hex]) ?? PROFILE_COLOURS[0]).hex);
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {
@@ -185,7 +188,7 @@ function AddPerson({ onCancel }: { onCancel: (() => void) | undefined }) {
       <fieldset className="field">
         <legend>Colour</legend>
         <p className="hint">Shown on every screen, so nobody logs into the wrong person.</p>
-        <Swatches value={colour} onChange={setColour} />
+        <Swatches value={colour} onChange={setColour} others={others} />
       </fieldset>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
