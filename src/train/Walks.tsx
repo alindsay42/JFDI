@@ -52,7 +52,7 @@ export function Walks({ profile, date, day, planned, minutes }: {
         <form className="goal-form" onSubmit={save}>
           <label className="field field-inline"><span>Walk</span>
             <span className="num-field"><input aria-label="Walk minutes" inputMode="numeric" value={text} aria-invalid={bad || undefined} onChange={(e) => setText(e.target.value)} /><span aria-hidden="true">min</span>
-              {bad && <FieldError>Whole minutes, such as 3</FieldError>}</span>
+              {bad && <FieldError>{value > 1440 ? "Up to 1440 minutes, a whole day" : "Whole minutes, such as 3"}</FieldError>}</span>
           </label>
           {open && <button type="button" className="btn btn-quiet" onClick={() => setOpen(false)}>Cancel</button>}
           <button type="submit" className={planned ? "btn btn-you" : "btn"} disabled={!(value > 0) || bad}>Log walk</button>

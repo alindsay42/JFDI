@@ -36,9 +36,13 @@ test("walks: logged on a past day or today with sensible minutes, removed, and n
     await minutes.fill(bad);
     await expect(logWalk).toBeDisabled();
   }
+  // Too long, or part of a minute, says why beside the box rather than quietly changing it
   await minutes.fill("1441");
-  await logWalk.click();
-  await expect(log).toContainText("Minutes must be between 1 and 1440");
+  await expect(logWalk).toBeDisabled();
+  await expect(log.getByRole("alert")).toHaveText("Up to 1440 minutes, a whole day");
+  await minutes.fill("2.5");
+  await expect(logWalk).toBeDisabled();
+  await expect(log.getByRole("alert")).toHaveText("Whole minutes, such as 3");
   await minutes.fill("40");
   await logWalk.click();
   await expect(log).toContainText("Walk, 40 minutes");

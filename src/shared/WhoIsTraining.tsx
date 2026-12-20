@@ -29,11 +29,17 @@ function useArrange(profiles: JFDIProfile[]) {
   const [order, setOrder] = useState<string[] | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const moved = useRef(false);
-  // A change from elsewhere (another device) wins over an arrangement that's finished
-  useEffect(() => { if (!dragging) setOrder(null); }, [profiles, dragging]);
+  // A new order being saved: an older list of people arriving meanwhile mustn't undo it on screen
+  const saving = useRef(0);
+  // A change from elsewhere (another device) wins over an arrangement that's finished and saved
+  useEffect(() => { if (!dragging && !saving.current) setOrder(null); }, [profiles, dragging]);
   const ids = order ?? profiles.map((p) => p.id);
 
-  const save = (next: string[]) => { setOrder(next); void setPeopleOrder(db, next); };
+  const save = (next: string[]) => {
+    setOrder(next);
+    saving.current++;
+    void setPeopleOrder(db, next).finally(() => { saving.current--; });
+  };
   const moveTo = (list: string[], id: string, to: number) => {
     const next = list.filter((x) => x !== id);
     next.splice(to, 0, id);

@@ -30,7 +30,7 @@ test("import Rebuild Log history, then again without doubling it", async ({ page
 
   await page.getByTestId("Choose a Rebuild Log backup").setInputFiles(REBUILD_BACKUP);
   await page.getByRole("dialog", { name: /^Import into / }).getByRole("button", { name: "Import", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("0 new sessions, 26 updated");
+  await expect(page.getByRole("status")).toContainText("0 new sessions, 26 brought up to date as they'd changed");
 
   await page.getByRole("link", { name: "Progress" }).click();
   await expect(page.getByText("26 sessions, 54 days with a check-in or walk, 9 weigh-ins.")).toBeVisible();
