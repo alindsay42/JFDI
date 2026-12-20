@@ -69,7 +69,18 @@ export function SyncDot() {
 export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
   // Opened from the sync dot or Connect to the home PC: bring this card into view, once
   const card = useRef<HTMLElement>(null);
-  useEffect(() => { if (location.hash.startsWith("#/settings/sync")) card.current?.scrollIntoView({ block: "start" }); }, []);
+  // The cards above fill in a moment later and push it down, so it's brought back into view as they do,
+  // until the screen settles or the person scrolls themselves
+  useEffect(() => {
+    if (!location.hash.startsWith("#/settings/sync")) return;
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const timers = [0, 100, 250, 500, 900, 1500].map((ms) => setTimeout(() => { if (!stopped) card.current?.scrollIntoView({ block: "start" }); }, ms));
+    addEventListener("wheel", stop, { once: true });
+    addEventListener("touchstart", stop, { once: true });
+    addEventListener("keydown", stop, { once: true });
+    return () => { timers.forEach(clearTimeout); removeEventListener("wheel", stop); removeEventListener("touchstart", stop); removeEventListener("keydown", stop); };
+  }, []);
   const s = useSyncStatus();
   const [address, setAddress] = useState("");
   const [code, setCode] = useState("");

@@ -1,11 +1,10 @@
 // A bar a week, for the dashboard: stacked when there's more than one series (Green, Amber and Red days, say),
 // with an outline behind each bar where there's a target (workouts planned). Hovering a week says what's in it.
-import { niceTicks, useWidth } from "./chart.ts";
+import { monthTicks, niceTicks, t, useWidth } from "./chart.ts";
 
 /** A week, with numbers under any names */
 export type Week = { week: string };
 export interface Series<R extends Week = Week> { key: keyof R & string; name: string; colour: string }
-const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
 export function WeekChart<R extends Week>({ rows, series, target, label, describe, hover, height = 150, pick, picked, max }: {
   rows: R[]; series: Array<Series<R>>; target?: keyof R & string; label: string;
@@ -37,7 +36,6 @@ export function WeekChart<R extends Week>({ rows, series, target, label, describ
         {rows.map((r, i) => {
           const cx = L + band * (i + 0.5);
           let top = 0;
-          const m = r.week.slice(0, 7);
           return (
             <g key={r.week} onMouseEnter={() => hover(describe(r))}>
               <rect x={L + band * i} y={T} width={band} height={H - T - B} className="dash-hit" />
@@ -60,12 +58,13 @@ export function WeekChart<R extends Week>({ rows, series, target, label, describ
                   </rect>
                 );
               })}
-              {(i === 0 || m !== rows[i - 1]!.week.slice(0, 7)) && band * 3 > 30 && (
-                <text x={L + band * i} y={H - 7} className="dash-axis">{month.format(new Date(`${r.week}T12:00:00Z`))}</text>
-              )}
             </g>
           );
         })}
+        {/* Month labels, spaced out and with years over long periods, as on the line charts */}
+        {rows.length > 0 && monthTicks(t(rows[0]!.week), t(rows.at(-1)!.week) + 7 * 864e5).map((m) => (
+          <text key={m.at} x={L + band * ((m.at - t(rows[0]!.week)) / (7 * 864e5))} y={H - 7} className="dash-axis">{m.label}</text>
+        ))}
       </svg>
     </figure>
   );

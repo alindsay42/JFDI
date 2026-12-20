@@ -125,7 +125,7 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
   const canWeigh = fixed && !!exercise && exercise.measure === "reps";
   const kit = kitChoices(gyms);
   const sets = weightedKit(gyms);
-  const set = (patch: Partial<ExerciseInput>) => setV((x) => ({ ...x, ...patch }));
+  const set = (patch: Partial<ExerciseInput>) => { setV((x) => ({ ...x, ...patch })); if (patch.name !== undefined) setError(""); };
   const twoAtOnce = (!!v.weights || ["dumbbell", "kettlebell", "plate"].includes(v.implement)) && v.measure !== "reps";
   const ready = v.name.trim() !== "" && (v.pattern as string) !== "";
 

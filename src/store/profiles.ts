@@ -13,8 +13,9 @@ export const PROFILE_COLOURS = [
   { name: "Slate", hex: "#475569" },
 ] as const;
 
-/** Two names that read the same, whatever the capitals or spaces. */
-export const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+/** Two names that read the same, whatever the capitals or spaces (two spaces inside look like one). */
+const plain = (s: string) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+export const sameName = (a: string, b: string) => plain(a) === plain(b);
 
 /** A colour's name, for telling apart two people with the same name. */
 export const colourName = (hex: string) => PROFILE_COLOURS.find((c) => c.hex === hex.toLowerCase())?.name ?? "own colour";

@@ -92,7 +92,8 @@ function PersonName({ profile, profiles }: { profile: JFDIProfile; profiles: JFD
   const [name, setName] = useState(profile.name);
   const [saved, setSaved] = useState(false);
   useEffect(() => setName(profile.name), [profile.name]);
-  const twin = profiles.find((p) => p.id !== profile.id && sameName(p.name, name));
+  // Only once you type a new name: a same-named person already here isn't your mistake
+  const twin = sameName(name, profile.name) ? undefined : profiles.find((p) => p.id !== profile.id && sameName(p.name, name));
   const changed = name.trim() !== "" && name.trim() !== profile.name && !twin;
   function submit(e: FormEvent) {
     e.preventDefault();

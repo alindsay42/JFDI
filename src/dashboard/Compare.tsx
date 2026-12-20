@@ -33,7 +33,9 @@ export function Compare({ profiles, profile, data, range, open, vs, setVs }: {
     const all = blockBands(data.sessions, { from: null, to: range.to });
     const last = all.at(-1);
     const lastDone = data.sessions.filter((x) => x.status === "done" && x.date <= range.to).map((x) => x.date).sort().at(-1);
-    return (last && last.to === lastDone ? all.slice(0, -1) : all).reverse();
+    // A block can be in more than one band (its deload week, say), so every band of that block goes
+    const current = last && lastDone && last.from <= lastDone && last.to >= lastDone ? `${last.programme}/${last.block}` : null;
+    return all.filter((x) => `${x.programme}/${x.block}` !== current).reverse();
   }, [data.sessions, range.to]);
   const blockName = (programme: string, block: string) =>
     (data.programme?.id === programme ? data.programme.phases.flatMap((p) => p.blocks).find((b) => b.id === block)?.name : undefined) ?? block;
@@ -48,9 +50,9 @@ export function Compare({ profiles, profile, data, range, open, vs, setVs }: {
     days: await db.days.where("profile").equals(person.id).toArray(),
   } : null), [person?.id]);
 
-  const a: Side = { name: person ? profile.name : "This period", range, sessions: data.sessions, days: data.days };
+  const a: Side = { name: person ? personLabel(profile, profiles) : "This period", range, sessions: data.sessions, days: data.days };
   const b: Side | null = !otherRange ? null : person
-    ? (otherData ? { name: person.name, range, sessions: otherData.sessions, days: otherData.days } : null)
+    ? (otherData ? { name: personLabel(person, profiles), range, sessions: otherData.sessions, days: otherData.days } : null)
     : { name: block ? blockName(block.programme, block.block) : choice === "lastYear" ? "A year before" : "The period before", range: otherRange, sessions: data.sessions, days: data.days };
 
   return (

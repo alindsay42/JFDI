@@ -43,6 +43,6 @@ Write-Host ""
 Write-Host "Done. J.F.D.I. sync now starts whenever you sign in to Windows."
 node (Join-Path $here "jfdi-sync.mjs") --info
 Write-Host ""
-Write-Host "Type the address and pairing code into J.F.D.I. on each device: Backup, Sync with the home PC."
+Write-Host "Type the address and pairing code into J.F.D.I. on each device: Settings, then Sync with the home PC (or Connect to the home PC on a new device)."
 Write-Host "To see them again later, double-click show-pairing.cmd."
 Read-Host "Press Enter to close"
