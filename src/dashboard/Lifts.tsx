@@ -2,7 +2,7 @@
 // weight lifted) with every personal best marked and the programme's blocks behind, up to 3 more lifts to
 // compare, its best weight for each number of reps, and every set logged.
 import { useMemo, useState } from "react";
-import { blockBands, inRange, thinOut, type Range } from "../engine/dashboard.ts";
+import { blockBands, inRange, thinOut, withoutDeloads, type Range } from "../engine/dashboard.ts";
 import { impliedMax, liftHistory, newBests, rankLifts, repBests, volumeSeries, type LiftSession } from "../engine/lifts.ts";
 import { liftSeries, liftsLogged, setsText } from "../engine/progress.ts";
 import type { Programme } from "../formats/programme.ts";
@@ -27,7 +27,9 @@ interface Pt { date: string; value: number; words: string; best: boolean }
 interface Line { exercise: string; name: string; colour: string; dash: string; points: Pt[] }
 
 /** One lift's points over the period, from its whole history so a best means a best ever */
-function linePoints(sessions: ProgressData["sessions"], exercise: string, metric: Metric, range: Range): Pt[] {
+function linePoints(everything: ProgressData["sessions"], exercise: string, metric: Metric, range: Range): Pt[] {
+  // Deload weeks are planned lighter, so they're left out of the line rather than dropping it for a week
+  const sessions = withoutDeloads(everything);
   let all: Array<Omit<Pt, "best">>;
   if (metric === "volume") {
     const history = liftHistory(sessions, exercise);
@@ -114,7 +116,7 @@ export function Lifts({ data, range, open, selected, chosen, choose }: {
             <label className="dash-field"><span className="visually-hidden">Compare with</span>{picker("", (id) => choose([...shown, id]), "Compare with…", shown)}</label>
           )}
         </div>
-        <p className="dash-readout" role="status">{hover || "Hover a point for its numbers, or click it to open that day. Gold rings are new bests, the crown the best of the period."}</p>
+        <p className="dash-readout" role="status">{hover || `Hover a point for its numbers, or click it to open that day. Gold rings are new bests, the crown the best of the period.${inPeriod.some((s) => s.deload) ? " Deload weeks are left out of the lines." : ""}`}</p>
         {lines.some((l) => l.points.length) ? (
           <BigChart lines={lines} metric={metric} bands={blockBands(inPeriod, range)} programme={data.programme} range={range} hover={setHover} open={open} />
         ) : <p className="hint">{periodHistory.length

@@ -1,7 +1,7 @@
 // Every session in the period in one table: sort any column, filter, search (in the filter bar), and save it
 // for a spreadsheet. j and k move through the rows, Enter opens one in the side panel.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { matches, sessionRows, sortRows, toCsv, type Range, type SessionRow, type SortKey } from "../engine/dashboard.ts";
+import { matches, searchRange, sessionRows, sortRows, toCsv, type Range, type SessionRow, type SortKey } from "../engine/dashboard.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { formatShortDate, plural } from "../shared/format.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
@@ -29,10 +29,14 @@ const keep = (only: Only) => (r: SessionRow) =>
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName);
 
-export function Sessions({ profile, data, range, query, open, selected, only: asked, setOnly }: {
-  profile: JFDIProfile; data: ProgressData; range: Range; query: string; open: (date: string) => void; selected: string;
-  only: string; setOnly: (only: Only) => void;
+export function Sessions({ profile, data, range: period, today, query, open, selected, only: asked, setOnly, periodOnly, setPeriodOnly }: {
+  profile: JFDIProfile; data: ProgressData; range: Range; today: string; query: string; open: (date: string) => void; selected: string;
+  only: string; setOnly: (only: Only) => void; periodOnly: boolean; setPeriodOnly: (periodOnly: boolean) => void;
 }) {
+  // A search reaches back through the whole history, unless asked to keep to the period
+  const searching = query.trim() !== "";
+  const range = useMemo(() => searchRange(period, query, periodOnly, today), [period, query, periodOnly, today]);
+  const everything = searching && !periodOnly;
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
   const only: Only = ONLY.some(([k]) => k === asked) ? (asked as Only) : "";
   const [cursor, setCursor] = useState(-1);
@@ -76,7 +80,7 @@ export function Sessions({ profile, data, range, query, open, selected, only: as
 
   // A Red day filter can find no workouts when the Red days were rest days; say so rather than "no sessions"
   const emptyText = () => {
-    const where = `${query ? ` matching “${query}”` : ""} in this period`;
+    const where = `${query ? ` matching “${query}”` : ""} ${everything ? "in all of the history" : "in this period"}`;
     if (only !== "green" && only !== "amber" && only !== "red") return `No sessions${where}.`;
     const trained = new Set(data.sessions.filter((x) => x.status === "done").map((x) => x.date));
     const days = data.days.filter((d) => d.readiness === only && !trained.has(d.date) && d.date <= range.to && (!range.from || d.date >= range.from)).length;
@@ -98,8 +102,14 @@ export function Sessions({ profile, data, range, query, open, selected, only: as
       </div>
       <p className="muted dash-count" role="status">
         {plural(rows.length, "session")}, {plural(sets, "set")}, {number.format(kg)} kg lifted
-        {query && <> matching “{query}”</>}
+        {searching && <> matching “{query}” {everything ? "in all of the history" : "in this period"}</>}
       </p>
+      {searching && (
+        <label className="dash-scope">
+          <input type="checkbox" checked={periodOnly} onChange={(e) => { setPeriodOnly(e.target.checked); setCursor(-1); }} />
+          Only search this period
+        </label>
+      )}
       <div className="dash-table-wrap">
         <table className="dash-table">
           <thead>

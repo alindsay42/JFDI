@@ -275,6 +275,19 @@ export function blockBands(sessions: DashSession[], r: Range): Band[] {
   return bands;
 }
 
+/**
+ * The sessions a strength line is drawn through: deload weeks left out, as their lighter weights are planned
+ * and would otherwise drop every line by a third for a week.
+ */
+export function withoutDeloads<T extends { deload?: boolean }>(sessions: T[]): T[] {
+  return sessions.filter((s) => !s.deload);
+}
+
+/** The whole history when searching, unless asked to keep to the period: searches reach back to the start */
+export function searchRange(r: Range, query: string, periodOnly: boolean, today: string): Range {
+  return query.trim() && !periodOnly ? { from: null, to: today > r.to ? today : r.to } : r;
+}
+
 /** Each value as its change in per cent from the first */
 export function percentChange<T extends { value: number }>(points: T[]): Array<T & { change: number }> {
   const first = points[0]?.value;

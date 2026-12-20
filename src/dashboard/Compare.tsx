@@ -161,7 +161,7 @@ function Sides({ a, b, people, open }: { a: Side; b: Side; people: boolean; open
               {lifts.map(([ex, name]) => <option key={ex} value={ex}>{name}</option>)}
             </select>
           </div>
-          <p className="dash-readout" role="status">{hover.lift || (people ? "Both over the same dates. Hover a point; click it to open the day." : "Lined up from the first day of each. Hover a point; click it to open the day.")}</p>
+          <p className="dash-readout" role="status">{hover.lift || ((people ? "Both over the same dates. Hover a point; click it to open the day." : "Lined up from the first day of each. Hover a point; click it to open the day.") + (a.sessions.some((s) => s.deload) || b.sessions.some((s) => s.deload) ? " Deload weeks are left out." : ""))}</p>
           <Overlay a={a} b={b} exercise={shownLift} people={people} hover={(s) => setHover((h) => ({ ...h, lift: s }))} open={open} />
         </>
       )}
@@ -175,7 +175,7 @@ function Overlay({ a, b, exercise, people, hover, open }: {
 }) {
   const [ref, W] = useWidth(1000);
   const H = 260, L = 52, R = 140, T = 12, B = 28;
-  const pts = (s: Side) => liftSeries(s.sessions.filter((x) => x.status === "done" && x.date >= (s.range.from ?? "") && x.date <= s.range.to), exercise)
+  const pts = (s: Side) => liftSeries(s.sessions.filter((x) => x.status === "done" && !x.deload && x.date >= (s.range.from ?? "") && x.date <= s.range.to), exercise)
     .flatMap((p) => (p.e1rm === null ? [] : [{ date: p.date, value: p.e1rm, best: p.best }]));
   const lines = [{ side: a, cls: "dash-overlay-a", points: pts(a) }, { side: b, cls: "dash-overlay-b", points: pts(b) }];
   const all = lines.flatMap((l) => l.points);

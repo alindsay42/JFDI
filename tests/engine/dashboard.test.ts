@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  blockBands, headline, inRange, matches, percentChange, thinOut, periodRange, PERIODS, PERIOD_NAMES, previousRange, sessionRow, sessionRows, sortRows, toCsv,
+  blockBands, headline, inRange, matches, percentChange, thinOut, periodRange, PERIODS, PERIOD_NAMES, previousRange, searchRange, sessionRow, sessionRows, sortRows, toCsv, withoutDeloads,
   type DashSession, type SessionRow,
 } from "../../src/engine/dashboard.ts";
 import type { Plan } from "../../src/formats/programme.ts";
@@ -69,6 +69,16 @@ describe("dashboard periods", () => {
 });
 
 describe("the sessions table", () => {
+  it("searches the whole history unless asked to keep to the period", () => {
+    const r = { from: "2026-03-01", to: "2026-03-31" };
+    expect(searchRange(r, "squat", false, "2026-12-20")).toEqual({ from: null, to: "2026-12-20" });
+    expect(searchRange(r, "squat", true, "2026-12-20")).toBe(r);
+    expect(searchRange(r, "  ", false, "2026-12-20")).toBe(r);
+    expect(searchRange(r, "", false, "2026-12-20")).toBe(r);
+    // A period that runs past today (dates typed in) keeps its end
+    expect(searchRange({ from: null, to: "2027-01-05" }, "squat", false, "2026-12-20")).toEqual({ from: null, to: "2027-01-05" });
+  });
+
   it("sums up a session: sets done, weight lifted (both hands for each), time, swaps and answers", () => {
     const row = sessionRow(session("2027-03-01", {
       session: { name: "Session B", subtitle: "Pull" },
@@ -177,6 +187,13 @@ describe("headline numbers", () => {
 });
 
 describe("strength charts", () => {
+  it("draws the lines without deload weeks", () => {
+    type S = { id: string; deload?: boolean };
+    const a: S = { id: "a", deload: false }, b: S = { id: "b", deload: true }, c: S = { id: "c" };
+    expect(withoutDeloads<S>([a, b, c])).toEqual([a, c]);
+    expect(withoutDeloads([])).toEqual([]);
+  });
+
   it("shades each block trained in, from its first session until the next block starts", () => {
     const r = { from: "2027-01-01", to: "2027-03-31" };
     const bands = blockBands([

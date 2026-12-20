@@ -245,6 +245,94 @@ test("balance and compare: kinds of movement, push against pull, and this block 
   await expect(table.locator("tbody tr").first()).toContainText(/138\s*0/);
 });
 
+test("a search reaches back through the whole history, unless asked to keep to the period", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./#/dashboard/sessions?when=custom&from=2026-11-01&to=2026-11-30");
+  const table = page.locator(".dash-table tbody tr");
+  await expect(page.locator(".dash-count")).toContainText("11 sessions");
+  // The note is from February, long before November
+  await page.keyboard.press("/");
+  await page.keyboard.type("bar speed");
+  await expect(table).toHaveCount(1);
+  await expect(table.first()).toContainText("13 Feb");
+  await expect(page.locator(".dash-count")).toContainText("matching “bar speed” in all of the history");
+  // Keep it to the period: nothing, and the address remembers
+  await page.getByRole("checkbox", { name: "Only search this period" }).check();
+  await expect(table).toHaveCount(0);
+  await expect(page.getByText("No sessions matching “bar speed” in this period.")).toBeVisible();
+  await expect(page).toHaveURL(/within=period/);
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: "Only search this period" })).toBeChecked();
+  await expect(table).toHaveCount(0);
+  // With the search cleared, the table is the period again
+  await page.getByRole("searchbox").fill("");
+  await expect(page.getByRole("checkbox", { name: "Only search this period" })).toHaveCount(0);
+  await expect(page.locator(".dash-count")).toContainText("11 sessions");
+});
+
+test("strength lines leave out deload weeks, though their sets are still listed", async ({ page }) => {
+  await samDemo(page);
+  // Back squat around February's deload: 5 normal sessions at 45 to 47.5 kg, and the deload at 27.5 kg
+  await page.goto("./#/dashboard/lifts?when=custom&from=2026-01-26&to=2026-02-22&lift=back-squat");
+  await expect(page.getByRole("heading", { name: "Back squat", level: 2, exact: true })).toBeVisible();
+  await expect(page.locator(".dash-big-chart .dash-point")).toHaveCount(5);
+  await expect(page.locator(".dash-readout")).toContainText("Deload weeks are left out of the lines.");
+  await expect(page.locator(".dash-sets li")).toHaveCount(6);
+  await expect(page.locator(".dash-sets")).toContainText("27.5");
+
+  // The Overview's strength charts too
+  await page.keyboard.press("1");
+  const squat = page.locator(".dash-lift", { has: page.getByRole("button", { name: "Back squat", exact: true }) });
+  await expect(squat.locator(".dash-point")).toHaveCount(5);
+  await expect(squat.locator("figcaption")).toContainText("+3kg over the period");
+  await expect(page.locator(".dash-readout").first()).toContainText("Deload weeks are left out of the lines.");
+});
+
+test.describe("on a screen 1920 wide", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+  test("the middle gets a second column of panels, back to one when the side panel opens", async ({ page }) => {
+    await samDemo(page);
+    await page.goto("./#/dashboard");
+    const calendar = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Calendar" }) });
+    const latest = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Latest sessions" }) });
+    const strength = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Strength" }) });
+    await expect(latest).toBeVisible();
+    const side = async () => {
+      const [c, l] = [(await calendar.boundingBox())!, (await latest.boundingBox())!];
+      return l.x > c.x + c.width - 1 && Math.abs(l.y - c.y) < 2;
+    };
+    await expect.poll(side).toBe(true);
+    // Strength keeps the full width, below them
+    const [c, l, s] = [(await calendar.boundingBox())!, (await latest.boundingBox())!, (await strength.boundingBox())!];
+    expect(s.width).toBeGreaterThan(c.width + l.width);
+    expect(s.y).toBeGreaterThan(c.y);
+    // Nothing scrolls sideways
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1920);
+
+    // Body and wellbeing: bodyweight beside the check-ins
+    await page.keyboard.press("4");
+    const bw = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Bodyweight" }) });
+    const checks = page.locator(".dash-card", { has: page.locator("#checks-heading") });
+    await expect.poll(async () => (await checks.boundingBox())!.x > (await bw.boundingBox())!.x + 100).toBe(true);
+
+    // The side panel open: one column again
+    await page.keyboard.press("1");
+    await latest.locator(".dash-latest button").first().click();
+    await expect(page.getByRole("complementary", { name: "Details" })).toBeVisible();
+    await expect.poll(async () => (await latest.boundingBox())!.y > (await calendar.boundingBox())!.y + 50).toBe(true);
+  });
+
+  test("a PC screen 1440 wide keeps one column", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await samDemo(page);
+    await page.goto("./#/dashboard");
+    const calendar = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Calendar" }) });
+    const latest = page.locator(".dash-card", { has: page.getByRole("heading", { name: "Latest sessions" }) });
+    await expect(latest).toBeVisible();
+    expect((await latest.boundingBox())!.y).toBeGreaterThan((await calendar.boundingBox())!.y + 50);
+  });
+});
+
 test.describe("on a tablet", () => {
   test.use({ viewport: { width: 1180, height: 820 }, hasTouch: true });
   test("the app opens on Today, with no dashboard tab", async ({ page }) => {

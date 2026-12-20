@@ -70,7 +70,14 @@
 .dash-search { margin-left: auto; flex: 1 1 240px; max-width: 380px; }
 .dash-search input { width: 100%; font-weight: 400; }
 
-.dash-content { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 24px; }
+.dash-content { flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 24px; container: dash-middle / inline-size; }
+/* A screen 1920 wide or more (with the side panel closed) gets a second column of panels: the cards marked
+   dash-half sit side by side, and the rest keep the full width */
+@container dash-middle (min-width: 1560px) {
+  .dash-content .dash-two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-auto-flow: row dense; align-items: start; }
+  .dash-content .dash-two > * { grid-column: 1 / -1; }
+  .dash-content .dash-two > .dash-half { grid-column: auto; }
+}
 .dash-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-width: 0; container-type: inline-size; }
 .dash-card h2 { font-size: 1.1rem; }
 .dash-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -125,7 +132,7 @@
 .dash-day.lv-green { background: #16a34a; }
 .dash-day.lv-amber { background: #f59e0b; }
 .dash-day.lv-red { background: #dc2626; }
-.dash-day-n { font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
+.dash-day-n { font-size: 0.75rem; font-weight: 700; opacity: 0.75; flex-shrink: 0; white-space: nowrap; }
 .dash-day-w { font-size: 0.75rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .dash-day-w.is-walk { font-weight: 600; }
 .dash-weeks:not(.is-tall) .dash-day { flex-direction: row; align-items: center; gap: 6px; }
@@ -374,3 +381,4 @@
 .dash-overlay-b { fill: none; stroke: var(--other, var(--muted)); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
 .dash-overlay-a-dot { fill: var(--you-text); }
 .dash-overlay-b-dot { fill: var(--other, var(--muted)); }
+.dash-scope { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
