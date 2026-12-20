@@ -78,6 +78,11 @@ export function parseBackup(text: string): JFDIBackup {
       throw new BackupError("This is a Rebuild Log backup. Use Import from Rebuild Log instead.");
     throw new BackupError("This file isn't a J.F.D.I. backup.");
   }
+  const version = (data as { formatVersion?: unknown }).formatVersion;
+  if (typeof version === "number" && version > 2) {
+    const app = (data as { app?: { version?: unknown } }).app?.version;
+    throw new BackupError(`This backup was made by a newer version of the app${typeof app === "string" ? ` (${app})` : ""}. Update the app on this device first: close it and open it again, or use Update now when it's offered. Then choose the backup again.`);
+  }
   const upgraded = upgradeBackup(data);
   const problems = validateBackup(upgraded, { equipment, library: bundledLibrary });
   if (problems.length) throw new BackupError("This backup has problems, so nothing was restored.", problems);

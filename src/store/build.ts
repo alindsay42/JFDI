@@ -40,9 +40,21 @@ export function programmeProblems(p: Programme): string[] {
     const places = empty.flatMap((w) => placesOf(p, w.id));
     return [`${places.length ? places.join(", ") : empty.map((w) => w.name).join(", ")} ${places.length === 1 || (!places.length && empty.length === 1) ? "has" : "have"} no exercises yet. Open ${places.length === 1 ? "it" : "each one"} and choose some.`];
   }
+  // Other everyday slips, said plainly before the file checks would put them technically
+  const plain: string[] = [];
+  if (!p.name.trim()) plain.push("The programme needs a name. Type one in at the top.");
+  const unnamed = p.workouts.filter((w) => !w.name.trim());
+  if (unnamed.length) plain.push(`${unnamed.length === 1 ? "A workout has" : `${unnamed.length} workouts have`} no name. Open ${unnamed.length === 1 ? "it" : "each one"} and type a name in.`);
+  p.plan.weeks.forEach((wk, i) => {
+    const any = "days" in wk ? Object.values(wk.days).some((d) => d.type === "workout") : wk.workouts.length > 0;
+    if (!any) plain.push(`${p.plan.weeks.length > 1 ? `Week ${i + 1}` : "The week"} has no workouts. ${"days" in wk ? "Set at least one day to a workout." : "Add a workout to it."}`);
+  });
+  if (plain.length) return plain;
   const file = asFile(p);
   const problems = validateProgramme(file);
-  return problems.length ? problems : checkAgainstLibrary(file, library, equipment);
+  const found = problems.length ? problems : checkAgainstLibrary(file, library, equipment);
+  // Anything left is rare; say so in words, keeping the details for whoever fixes it
+  return found.length && found.every((t) => /schema:/.test(t)) ? ["Something in this programme can't be saved yet. The details, for fixing it:", ...found] : found;
 }
 
 export class SaveError extends Error {

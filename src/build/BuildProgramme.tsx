@@ -1,3 +1,4 @@
+import { FieldError } from "../shared/FieldError.tsx";
 import { useEffect, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { WEEKDAYS, type Day, type Programme, type Weekday } from "../formats/programme.ts";
@@ -596,8 +597,11 @@ function BlockWeeks({ value, onCommit }: { value: number | null; onCommit: (n: n
   const n = Number(text);
   const ok = Number.isInteger(n) && n >= 2 && n <= 16;
   return (
-    <input className="small" aria-label="Weeks in a block" inputMode="numeric" value={text} disabled={value === null} aria-invalid={!ok || undefined}
-      title="2 to 16" onChange={(e) => { setText(e.target.value); const v = Number(e.target.value); if (Number.isInteger(v) && v >= 2 && v <= 16) onCommit(v); }} />
+    <>
+      <input className="small" aria-label="Weeks in a block" inputMode="numeric" value={text} disabled={value === null} aria-invalid={!ok || undefined}
+        title="2 to 16" onChange={(e) => { setText(e.target.value); const v = Number(e.target.value); if (Number.isInteger(v) && v >= 2 && v <= 16) onCommit(v); }} />
+      {!ok && value !== null && <FieldError>A block is 2 to 16 weeks</FieldError>}
+    </>
   );
 }
 
@@ -640,7 +644,10 @@ function WeightBox({ label, value, onCommit }: { label: string; value: number; o
   const n = Number(text.replace(",", "."));
   const ok = text.trim() !== "" && n >= 0 && n <= 500;
   return (
-    <input className="kg-input" aria-label={label} inputMode="decimal" value={text} aria-invalid={!ok || undefined}
-      onChange={(e) => setText(e.target.value)} onBlur={() => { if (ok && n !== value) onCommit(n); }} />
+    <>
+      <input className="kg-input" aria-label={label} inputMode="decimal" value={text} aria-invalid={!ok || undefined}
+        onChange={(e) => setText(e.target.value)} onBlur={() => { if (ok && n !== value) onCommit(n); }} />
+      {!ok && <FieldError>A weight from 0 to 500kg</FieldError>}
+    </>
   );
 }

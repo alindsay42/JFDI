@@ -518,6 +518,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .num-field input.small { width: 3.6em; text-align: center; }
 .num-field input.range { width: 4.6em; }
 .num-field input[aria-invalid] { border-color: #dc2626; }
+.field-error { flex-basis: 100%; order: 10; color: #dc2626; font-size: 0.85rem; font-weight: 600; }
+:root[data-theme="dark"] .field-error { color: #f87171; }
+.num-field, .kg-field { flex-wrap: wrap; }
 .tier { min-height: 40px; border: 2px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0 6px; font-size: 0.9rem; }
 .group { border: 2px solid var(--you); border-radius: 12px; padding: 8px; display: grid; gap: 8px; }
 .group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

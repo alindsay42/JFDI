@@ -456,7 +456,8 @@ export function parseRange(text: string): Range | null {
   if (!m) return null;
   const min = Number(m[1]);
   const max = m[2] !== undefined ? Number(m[2]) : min;
-  return min <= max ? { min, max } : null;
+  // Nothing to do (0 reps, 0 seconds) isn't a target
+  return min >= 1 && min <= max ? { min, max } : null;
 }
 
 export const formatRange = (r?: Range) => (!r ? "" : r.min === r.max ? `${r.min}` : `${r.min}-${r.max}`);

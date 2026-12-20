@@ -140,6 +140,7 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
     <form className="own-form" onSubmit={submit} aria-label={exercise ? `Change ${exercise.name}` : "New exercise"}>
       <label className="field field-narrow"><span>Name</span>
         <input aria-label="Exercise name" placeholder="Ab wheel rollout" value={v.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
+        {v.name.length >= 80 && <span className="hint">That's the longest a name can be: 80 letters.</span>}
       </label>
       <div className="own-grid">
         <label className="field"><span>Movement</span>

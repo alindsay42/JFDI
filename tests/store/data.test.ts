@@ -243,6 +243,8 @@ describe("backup and restore", () => {
     expect(() => parseBackup("{")).toThrow("can't be read as JSON");
     expect(() => parseBackup('{"app":"rebuild-log","sessions":{}}')).toThrow("Use Import from Rebuild Log");
     expect(() => parseBackup("null")).toThrow("isn't a J.F.D.I. backup");
+    expect(() => parseBackup(JSON.stringify({ format: "jfdi-backup", formatVersion: 3, app: { version: "1.2.0" } }))).toThrow("made by a newer version of the app (1.2.0). Update the app");
+    expect(() => parseBackup(JSON.stringify({ format: "jfdi-backup", formatVersion: 9 }))).toThrow("made by a newer version of the app. Update");
     try {
       parseBackup('{"format":"jfdi-backup"}');
       expect.unreachable();

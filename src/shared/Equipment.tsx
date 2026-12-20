@@ -1,4 +1,5 @@
 // Gyms and their equipment. Changes save as you go; anything that doesn't make sense is explained and not saved.
+import { FieldError } from "./FieldError.tsx";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
@@ -38,11 +39,33 @@ function Kg({ label, value, onCommit, blank }: { label: string; value: number | 
   const n = num(text);
   const ok = (text.trim() === "" && blank !== undefined) || (n >= 0 && n <= 1000);
   return (
-    <input className="kg-input" aria-label={label} inputMode="decimal" value={text} placeholder={blank} aria-invalid={!ok || undefined}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={() => { if (ok && (text.trim() === "" ? value !== undefined : n !== value)) onCommit(text.trim() === "" ? undefined : n); }} />
+    <>
+      <input className="kg-input" aria-label={label} inputMode="decimal" value={text} placeholder={blank} aria-invalid={!ok || undefined}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={() => { if (ok && (text.trim() === "" ? value !== undefined : n !== value)) onCommit(text.trim() === "" ? undefined : n); }} />
+      {!ok && <FieldError>A weight from 0 to 1000kg{blank !== undefined ? ", or blank" : ""}</FieldError>}
+    </>
   );
 }
+
+/** How many of a plate size or weight there are: a whole number from 1; the × takes a size away. */
+function CountBox({ label, value, onCommit }: { label: string; value: number; onCommit: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => setText(String(value)), [value]);
+  const n = Number(text);
+  const ok = text.trim() !== "" && Number.isInteger(n) && n >= 1 && n <= 999;
+  return (
+    <>
+      <input className="kg-input" aria-label={label} inputMode="numeric" value={text} aria-invalid={!ok || undefined}
+        onChange={(e) => setText(e.target.value)} onBlur={() => { if (ok && n !== value) onCommit(n); }} />
+      {!ok && <FieldError>A whole number from 1. To take this size away, use the ×.</FieldError>}
+    </>
+  );
+}
+
+/** Why a new size can't be added yet, or nothing when it can (or the box is empty). */
+const newKgProblem = (text: string, kg: number, taken: number[], what: string) =>
+  text.trim() === "" ? "" : !(kg > 0 && kg <= 1000) ? "A weight above 0, up to 1000kg" : taken.includes(kg) ? `There's already ${what === "pair" ? "a" : "the"} ${kg}kg ${what}` : "";
 
 const listNames = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0]!;
 
@@ -315,6 +338,8 @@ function Plates({ items, change, remove, add }: Editing) {
         const plates = [...s.plates!].sort((a, b) => b.kg - a.kg);
         const setPlates = (next: typeof plates) => change(s.id, { plates: next });
         const newKg = num(size[s.id] ?? "");
+        const why = newKgProblem(size[s.id] ?? "", newKg, plates.map((p) => p.kg), "plates");
+        const canAdd = newKg > 0 && newKg <= 1000 && !why;
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
@@ -327,8 +352,7 @@ function Plates({ items, change, remove, add }: Editing) {
                 <li key={p.kg} className="kit-row plate-row">
                   <span className="plate-kg">{p.kg}kg</span>
                   <span className="kg-field">
-                    <input className="kg-input" aria-label={`${s.name}: how many ${p.kg}kg`} inputMode="numeric" defaultValue={p.count} key={`${p.kg}-${p.count}`}
-                      onBlur={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n !== p.count) setPlates(plates.map((x) => (x.kg === p.kg ? { ...x, count: n } : x))); }} />
+                    <CountBox label={`${s.name}: how many ${p.kg}kg`} value={p.count} onCommit={(n) => setPlates(plates.map((x) => (x.kg === p.kg ? { ...x, count: n } : x)))} />
                     <span>plates</span>
                   </span>
                   <button type="button" className="icon-btn set-remove" aria-label={`Remove ${p.kg}kg plates from ${s.name}`} disabled={plates.length === 1}
@@ -338,13 +362,14 @@ function Plates({ items, change, remove, add }: Editing) {
             </ul>
             <form className="kit-row" onSubmit={(e) => {
               e.preventDefault();
-              if (!(newKg > 0) || plates.some((p) => p.kg === newKg)) return;
+              if (!canAdd) return;
               setPlates([...plates, { kg: newKg, count: 2 }]);
               setSize({ ...size, [s.id]: "" });
             }}>
-              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new plate size`} inputMode="decimal" placeholder="size"
-                value={size[s.id] ?? ""} onChange={(e) => setSize({ ...size, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span></span>
-              <button type="submit" className="btn btn-quiet btn-small" disabled={!(newKg > 0) || plates.some((p) => p.kg === newKg)}>Add a pair</button>
+              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new plate size`} inputMode="decimal" placeholder="size" aria-invalid={!!why || undefined}
+                value={size[s.id] ?? ""} onChange={(e) => setSize({ ...size, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span>
+                {why && <FieldError>{why}</FieldError>}</span>
+              <button type="submit" className="btn btn-quiet btn-small" disabled={!canAdd}>Add a pair</button>
             </form>
           </div>
         );
@@ -366,7 +391,8 @@ function WeightedKit({ items, change, remove, add }: Editing) {
         const weights = [...s.weights!].sort((a, b) => a.kg - b.kg);
         const setWeights = (next: typeof weights) => change(s.id, { weights: next });
         const newKg = num(size[s.id] ?? "");
-        const canAdd = newKg > 0 && newKg <= 1000 && !weights.some((w) => w.kg === newKg);
+        const why = newKgProblem(size[s.id] ?? "", newKg, weights.map((w) => w.kg), "weight");
+        const canAdd = newKg > 0 && newKg <= 1000 && !why;
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
@@ -380,8 +406,7 @@ function WeightedKit({ items, change, remove, add }: Editing) {
                 <li key={w.kg} className="kit-row plate-row">
                   <span className="plate-kg">{w.kg}kg</span>
                   <span className="kg-field">
-                    <input className="kg-input" aria-label={`${s.name}: how many ${w.kg}kg`} inputMode="numeric" defaultValue={w.count} key={`${w.kg}-${w.count}`}
-                      onBlur={(e) => { const n = Number(e.target.value); if (Number.isInteger(n) && n >= 1 && n !== w.count) setWeights(weights.map((x) => (x.kg === w.kg ? { ...x, count: n } : x))); }} />
+                    <CountBox label={`${s.name}: how many ${w.kg}kg`} value={w.count} onCommit={(n) => setWeights(weights.map((x) => (x.kg === w.kg ? { ...x, count: n } : x)))} />
                     <span>of them</span>
                   </span>
                   <button type="button" className="icon-btn set-remove" aria-label={`Remove ${w.kg}kg from ${s.name}`}
@@ -395,8 +420,9 @@ function WeightedKit({ items, change, remove, add }: Editing) {
               setWeights([...weights, { kg: newKg, count: 1 }]);
               setSize({ ...size, [s.id]: "" });
             }}>
-              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new weight`} inputMode="decimal" placeholder="weight"
-                value={size[s.id] ?? ""} onChange={(e) => setSize({ ...size, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span></span>
+              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new weight`} inputMode="decimal" placeholder="weight" aria-invalid={!!why || undefined}
+                value={size[s.id] ?? ""} onChange={(e) => setSize({ ...size, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span>
+                {why && <FieldError>{why}</FieldError>}</span>
               <button type="submit" className="btn btn-quiet btn-small" disabled={!canAdd}>Add a weight</button>
             </form>
           </div>
@@ -439,6 +465,8 @@ function Dumbbells({ items, change, remove, add }: Editing) {
         }
         const gone = new Set(s.unavailableKg ?? []);
         const pairs = [...s.pairsKg].sort((a, b) => a - b);
+        const why = newKgProblem(pair[s.id] ?? "", newKg, pairs, "pair");
+        const canAdd = newKg > 0 && newKg <= 1000 && !why;
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
@@ -463,13 +491,14 @@ function Dumbbells({ items, change, remove, add }: Editing) {
             </ul>
             <form className="kit-row" onSubmit={(e) => {
               e.preventDefault();
-              if (!(newKg > 0) || pairs.includes(newKg)) return;
+              if (!canAdd) return;
               change(s.id, { pairsKg: [...pairs, newKg].sort((a, b) => a - b) });
               setPair({ ...pair, [s.id]: "" });
             }}>
-              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new pair`} inputMode="decimal" placeholder="weight"
-                value={pair[s.id] ?? ""} onChange={(e) => setPair({ ...pair, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span></span>
-              <button type="submit" className="btn btn-quiet btn-small" disabled={!(newKg > 0) || pairs.includes(newKg)}>Add a pair</button>
+              <span className="kg-field"><input className="kg-input" aria-label={`${s.name}: new pair`} inputMode="decimal" placeholder="weight" aria-invalid={!!why || undefined}
+                value={pair[s.id] ?? ""} onChange={(e) => setPair({ ...pair, [s.id]: e.target.value })} /><span aria-hidden="true">kg</span>
+                {why && <FieldError>{why}</FieldError>}</span>
+              <button type="submit" className="btn btn-quiet btn-small" disabled={!canAdd}>Add a pair</button>
             </form>
           </div>
         );

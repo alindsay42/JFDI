@@ -87,6 +87,15 @@ export function inputOf(ex: OwnExercise): ExerciseInput {
   };
 }
 
+/** Stops two exercises sharing a name, saying which one it clashes with, in its own spelling. */
+function nameClash(own: OwnExercise[], name: string, id?: string) {
+  const same = (e: { name: string }) => e.name.trim().toLowerCase() === name.trim().toLowerCase();
+  const mine = own.find((e) => e.id !== id && same(e));
+  if (mine) throw new Error(`You've already added ${mine.name}. Give this one a different name.`);
+  const app = bundledLibrary.exercises.find(same);
+  if (app) throw new Error(`The app already has ${app.name}. Use that one, or give yours a different name.`);
+}
+
 /** Adds an exercise. Returns it, with its id. */
 export async function addOwnExercise(db: JfdiDatabase, input: ExerciseInput): Promise<OwnExercise> {
   return changing(db, () => db.transaction("rw", db.settings, async () => {
@@ -95,7 +104,7 @@ export async function addOwnExercise(db: JfdiDatabase, input: ExerciseInput): Pr
     let id = base;
     for (let n = 2; own.some((e) => e.id === id); n++) id = `${base}-${n}`;
     const ex = exerciseOf(id, input);
-    if (own.some((e) => e.name.toLowerCase() === ex.name.toLowerCase())) throw new Error(`There's already an exercise called "${ex.name}"`);
+    nameClash(own, ex.name);
     await write(db, [...own, ex]);
     return ex;
   }));
@@ -147,7 +156,7 @@ export async function updateOwnExercise(db: JfdiDatabase, id: string, input: Exe
         each: weighing ? input.each : fixed.each,
       });
     }
-    if (own.some((e) => e.id !== id && e.name.toLowerCase() === next.name.toLowerCase())) throw new Error(`There's already an exercise called "${next.name}"`);
+    nameClash(own, next.name, id);
     await write(db, own.map((e) => (e.id === id ? next : e)));
 
     // Programmes keep their own copy of each exercise; bring the descriptive parts up to date

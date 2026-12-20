@@ -119,4 +119,23 @@ describe("problems, in words", () => {
     p = addExercises(p, p.workouts[1]!.id, ["deadlift"], library, equipment);
     expect(programmeProblems(p)).toEqual(["Fri has no exercises yet. Open it and choose some."]);
   });
+
+  it("says everyday slips plainly, and never only in technical words", async () => {
+    const { programmeProblems } = await import("../../src/store/build.ts");
+    const { setMode, renameWorkout } = await import("../../src/build/model.ts");
+    let p = newProgramme("P", []);
+    p = addExercises(p, p.workouts[0]!.id, ["deadlift"], library, equipment);
+    expect(programmeProblems(p)).toEqual([]);
+    expect(programmeProblems({ ...p, name: " " })).toEqual(["The programme needs a name. Type one in at the top."]);
+    expect(programmeProblems(renameWorkout(p, p.workouts[0]!.id, ""))).toEqual(["A workout has no name. Open it and type a name in."]);
+    const two = { ...p, workouts: [{ ...p.workouts[0]!, name: "" }, { ...p.workouts[0]!, id: "x", name: "" }] };
+    expect(programmeProblems(two)[0]).toBe("2 workouts have no name. Open each one and type a name in.");
+    const s = setMode(p, "setDays");
+    const days = Object.fromEntries(Object.keys((s.plan as { weeks: Array<{ days: object }> }).weeks[0]!.days).map((k) => [k, { type: "rest" }]));
+    expect(programmeProblems({ ...s, plan: { mode: "setDays", weeks: [{ days }, { days }] } } as typeof s))
+      .toEqual(["Week 1 has no workouts. Set at least one day to a workout.", "Week 2 has no workouts. Set at least one day to a workout."]);
+    expect(programmeProblems({ ...p, plan: { mode: "adhoc", weeks: [{ workouts: [] }] } })).toEqual(["The week has no workouts. Add a workout to it."]);
+    const long = programmeProblems({ ...p, name: "x".repeat(300) });
+    expect(long[0]).toBe("Something in this programme can't be saved yet. The details, for fixing it:");
+  });
 });
