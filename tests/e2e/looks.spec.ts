@@ -71,14 +71,15 @@ test("one long word fits: a name on Who's training and Today, and Amber wording,
 test("a name starting with an emoji shows the emoji as its initial, whole, not a broken ?", async ({ page }) => {
   for (const name of ["😀 Sam", "👨‍👩‍👧 Family", "🇬🇧 Brit", "Zoë"]) await addPerson(page, name);
   await page.goto("./#/who");
-  for (const [name, initial] of [["😀 Sam", "😀"], ["👨‍👩‍👧 Family", "👨‍👩‍👧"], ["🇬🇧 Brit", "🇬🇧"], ["Zoë", "Z"]]) {
+  for (const [name, initial] of [["😀 Sam", "😀"], ["👨‍👩‍👧 Family", "👨‍👩‍👧"], ["🇬🇧 Brit", "🇬🇧"], ["Zoë", "Z"]] as const) {
     const card = page.locator(".people button", { hasText: name }).first();
     await expect(card).toContainText(initial);
     await expect(card).not.toContainText("\uFFFD");
   }
   await page.locator(".people button", { hasText: "😀 Sam" }).first().click();
+  await expect(page.locator(".you-bar")).toContainText("😀 Sam");
   await expect(page.locator(".you-bar")).not.toContainText("\uFFFD");
-  expect((await page.locator(".you-bar").innerText()).startsWith("😀")).toBe(true);
+  await expect(page.locator(".you-bar")).toHaveText(/^😀/);
 });
 
 test("Add person starts on a colour nobody has, says who has each, and still takes a colour that's in use", async ({ page }) => {
@@ -106,7 +107,7 @@ test("the screen from Settings' Gyms and equipment button is titled Gyms and equ
 });
 
 test("the order of people goes into a backup, and restoring it on a fresh device puts it back", async ({ page, browser }, testInfo) => {
-  for (const [name, colour] of [["Alex", "Purple"], ["Jamie", "Blue"], ["Robin", "Teal"]]) await addPerson(page, name, colour);
+  for (const [name, colour] of [["Alex", "Purple"], ["Jamie", "Blue"], ["Robin", "Teal"]] as const) await addPerson(page, name, colour);
   await page.goto("./#/who");
   await expect(people(page)).toHaveText(["Alex", "Jamie", "Robin"]);
   await page.locator(".people button", { hasText: "Robin" }).first().focus();
