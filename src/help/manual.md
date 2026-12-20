@@ -6,9 +6,9 @@ J.F.D.I. plans your training, runs each workout with you, and keeps track of how
 
 Everyone in the household has their own name and colour. The colour frames every screen, top and bottom, and marks their name and the tab you're on, so nobody logs a workout as the wrong person. In dark mode each colour is shown a shade lighter, with dark words on its buttons, so it reads well.
 
-- **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour.
+- **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour. It starts on a colour nobody has yet, and each colour says who already has it.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
-- **Put people in order:** on Who's training, drag a person to where you want them (on a touch screen, hold them first). With a keyboard, Shift and an arrow moves the one you're on. The order is the same on every synced device, and in the dashboard's list.
+- **Put people in order:** on Who's training, drag a person to where you want them (on a touch screen, hold them first). With a keyboard, Shift and an arrow moves the one you're on. The order is the same on every synced device, and in the dashboard's list, and it's kept in backups.
 - **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour. After choosing one, drag it to frame the part you want and use **Zoom** to go closer; the circle shows what's kept. It's kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
 - **Remove someone:** on the home PC, in **Settings**, under **People**. This deletes their history, so back up first.
 

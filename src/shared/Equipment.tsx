@@ -165,8 +165,8 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
       </Confirm>
     </>
   );
-  if (!profile) return <PlainScreen title="Equipment">{body}</PlainScreen>;
-  return <Screen profile={profile} route="equipment"><h1 className="page-title">Equipment</h1>{body}</Screen>;
+  if (!profile) return <PlainScreen title="Gyms and equipment">{body}</PlainScreen>;
+  return <Screen profile={profile} route="equipment"><h1 className="page-title">Gyms and equipment</h1>{body}</Screen>;
 }
 
 function AddGym({ gyms, done }: { gyms: Gym[]; done: (id?: string) => void }) {

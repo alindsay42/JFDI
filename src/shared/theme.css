@@ -56,8 +56,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+/* One long word with no spaces (a pasted link, a long name) breaks to fit rather than running off the screen.
+   Tables keep whole words, so their columns aren't squeezed to a letter wide. */
+body { overflow-wrap: anywhere; }
+table { overflow-wrap: normal; }
 h1, h2, h3, p { margin: 0; }
 button, input, select { font: inherit; color: inherit; }
+/* Nothing sticks out past the right edge on a narrow phone */
+select { max-width: 100%; }
+.field-inline input { min-width: 0; max-width: 100%; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -778,6 +785,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .been-weeks { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .been-weeks th, .been-weeks td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-weight: normal; }
 .been-weeks thead th { color: var(--muted); font-size: 0.85rem; }
+@media (max-width: 360px) { .been-weeks th, .been-weeks td { padding-right: 4px; font-size: 0.85rem; } }
 .been-weeks tbody th { white-space: nowrap; }
 .been-dots { display: inline-flex; gap: 3px; flex-wrap: wrap; vertical-align: middle; }
 /* A check-in's colour wins over the person's own on a workout dot */
@@ -850,3 +858,16 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 .undo-bar.is-raised { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* Narrow phones (320 wide): boxes in a row shrink and wrap rather than pushing the screen sideways */
+.field, .goal-form > * { min-width: 0; max-width: 100%; }
+.drag-list > li, .ex-row > *, .ex-fields { min-width: 0; max-width: 100%; }
+.prog, .prog-toggle { min-width: 0; max-width: 100%; white-space: normal; }
+@media (max-width: 400px) { .ex-name { min-width: 0; flex-basis: 8em; } }
+/* A long one-word name wraps itself, never the Change label, and the initial stays round */
+.you-name { min-width: 0; }
+.you-name .person-initial, .you-name .person-photo { flex-shrink: 0; }
+.you-switch { white-space: nowrap; flex-shrink: 0; }
+/* Kit rows: a long "counts as" list shrinks to fit a narrow phone rather than pushing the screen sideways */
+.kit-row > *, .counts-as { min-width: 0; max-width: 100%; }
+.counts-as { flex-wrap: wrap; }
+.counts-as select { min-width: 0; max-width: 100%; flex: 1 1 10rem; }

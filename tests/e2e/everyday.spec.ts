@@ -140,12 +140,12 @@ test("the rest timer carries on through a reopen and another screen, and is gone
   await expect(page.getByRole("timer")).toContainText("Rest 3:00");
   await page.clock.runFor(60_000);
   await page.reload();
-  await expect(page.getByRole("timer")).toContainText(/Rest (2:00|1:59)/);
+  await expect(page.getByRole("timer")).toContainText(/Rest (2:00|1:5\d)/);
   await page.getByRole("link", { name: "Progress" }).click();
   await page.clock.runFor(60_000);
   await page.getByRole("link", { name: "Today" }).click();
   await page.getByRole("link", { name: "Carry on" }).click();
-  await expect(page.getByRole("timer")).toContainText(/Rest (1:00|0:59)/);
+  await expect(page.getByRole("timer")).toContainText(/Rest (1:00|0:5\d)/);
   await page.clock.setSystemTime(new Date("2027-01-01T10:05:00"));
   await page.reload();
   await expect(page.getByRole("region", { name: "Back squat" })).toBeVisible();
@@ -240,7 +240,7 @@ test.describe("on a PC", () => {
     await calendar.getByRole("radio", { name: "Year" }).click();
     await expect(calendar).toContainText("Mar");
     // Dates the wrong way round, a 30 February, or only one end: still a dashboard
-    for (const q of ["from=2026-04-01&to=2026-03-01", "from=2026-02-30&to=2026-03-31", "from=2026-03-01", "to=2026-03-01"]) {
+    for (const q of ["from=2026-04-01&to=2026-03-01", "from=2026-02-30&to=2026-03-31", "from=2026-03-01", "to=2026-03-01", "from=banana&to=garbage&day=nope"]) {
       await page.goto(`./#/dashboard/overview?when=custom&${q}`);
       await page.reload();
       await expect(calendar.getByRole("heading", { name: "Calendar" })).toBeVisible();

@@ -110,7 +110,7 @@ function CopyProgramme({ p }: { p: Programme }) {
       <h2>Copy programme</h2>
       <p className="hint">A new programme just like this one, to change separately, such as for someone else. Nobody is moved onto it.</p>
       <div className="actions actions-start">
-        <button type="button" className="btn" onClick={() => void copy()}>Make a copy</button>
+        <button type="button" className="btn btn-quiet" onClick={() => void copy()}>Make a copy</button>
       </div>
     </section>
   );
