@@ -278,7 +278,7 @@ test.describe("on the PC", () => {
     await page.goto("./#/equipment/hotel");
     await expect(page.getByText("Alex also trains at Hotel.")).toBeVisible();
     await page.getByRole("button", { name: "Remove this gym" }).click();
-    await expect(page.getByRole("dialog")).toContainText("Anyone training there goes back to Home gym. Workouts already done aren't affected.");
+    await expect(page.getByRole("dialog")).toContainText("Alex trains there, and will go back to Home gym. Workouts already done aren't affected.");
     await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
     await expect(page.getByRole("link", { name: "Hotel" })).toHaveCount(0);
     // Home can't be removed

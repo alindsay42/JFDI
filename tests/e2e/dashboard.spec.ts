@@ -89,11 +89,13 @@ test("sessions: every one in a table, searched, sorted, filtered, saved for Exce
   expect(csv.split("\r\n")[0]).toBe("Date,Workout,Programme week,Check-in,Sets done,Weight lifted (kg),Minutes,Swaps,Ended early,48-hour check,Notes");
   expect(csv.trim().split("\r\n")).toHaveLength(27);
 
-  // The period is kept in the address, through a reload
+  // The period and the filter are kept in the address, through a reload
   await page.getByLabel("When").selectOption("all");
-  await expect(page).toHaveURL(/#\/dashboard\/sessions\?when=all/);
+  await expect(page).toHaveURL(/#\/dashboard\/sessions\?when=all&only=amber/);
   await page.reload();
   await expect(page.getByLabel("When")).toHaveValue("all");
+  await expect(page.getByRole("radio", { name: "Amber days" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "All", exact: true }).click();
   await expect(table).toHaveCount(138);
 });
 

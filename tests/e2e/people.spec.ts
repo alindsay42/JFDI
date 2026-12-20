@@ -177,7 +177,7 @@ test.describe("on the home PC", () => {
     const sure = page.getByRole("dialog").getByRole("checkbox");
     if (await sure.count()) await sure.check();
     await page.getByRole("dialog").getByRole("button", { name: "Replace everything", exact: true }).click();
-    await expect(page.getByRole("status")).toContainText("Restored");
+    await expect(page.getByRole("status")).toContainText("Replaced everything with the backup");
     await page.goto("./#/who");
     await expect(people(page)).toHaveText(["Sam (demo)", "Sam (demo)", "Add person"]);
 

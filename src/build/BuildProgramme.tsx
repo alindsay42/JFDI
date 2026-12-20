@@ -186,11 +186,11 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
             <label className="field field-inline">
               <span>Rest days between workouts</span>
               <select
-                value={plan.minRestDays ?? ""}
+                value={plan.minRestDays || ""}
                 onChange={(e) => update((q) => setMinRestDays(q, e.target.value === "" ? null : Number(e.target.value)))}
               >
                 <option value="">Any</option>
-                {[0, 1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
+                {[1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
               </select>
             </label>
           )}
