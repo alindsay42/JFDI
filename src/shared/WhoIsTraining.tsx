@@ -150,7 +150,13 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
       <BackupReminder />
 
       <p className="who-links">
-        <a href="#/settings">{profiles.length ? "Settings, backup and sync" : "Restore a backup instead"}</a>
+        {profiles.length ? <a href="#/settings">Settings, backup and sync</a> : (
+          <>
+            <a href="#/settings/sync">Connect to the home PC</a>
+            {" · "}
+            <a href="#/settings">Restore a backup instead</a>
+          </>
+        )}
       </p>
 
       <Version />
@@ -203,12 +209,12 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
 function BackupReminder() {
   const due = useLiveQuery(async () => {
     const [change, backup] = await db.settings.bulkGet(["lastChangeAt", "lastBackupAt"]);
-    return backupDue((backup?.value as string) ?? null, (change?.value as string) ?? null);
+    return backupDue((backup?.value as string) ?? null, (change?.value as string) ?? null) ? (backup ? "due" : "never") : null;
   });
   if (!due) return null;
   return (
     <div className="reminder" role="status">
-      <span>It's been a while since the last backup.</span>
+      <span>{due === "never" ? "Nothing on this device has been backed up yet." : "It's been a while since the last backup."}</span>
       <a className="btn" href="#/settings">Back up now</a>
     </div>
   );
