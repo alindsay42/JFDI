@@ -343,3 +343,41 @@ test.describe("on a tablet", () => {
     await expect(page.getByRole("link", { name: "Dashboard" })).toBeHidden();
   });
 });
+
+// Added by the PR 82 test round
+test("old sessions a search turns up can be filtered, sorted, opened and saved, and typing in the box isn't a shortcut", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./#/dashboard/sessions?when=4w");
+  const table = page.locator(".dash-table tbody tr");
+  await page.keyboard.press("/");
+  await page.keyboard.type("new belt");
+  // Five sessions from February to September, all outside the last 4 weeks
+  await expect(table).toHaveCount(5);
+  await expect(table.first()).toContainText("30 Sept 2026");
+  // Typing a view's number goes in the box
+  await page.keyboard.type("3");
+  await expect(page.getByRole("searchbox")).toHaveValue("new belt3");
+  await expect(page).toHaveURL(/#\/dashboard\/sessions/);
+  await page.getByRole("searchbox").fill("new belt");
+  await expect(table).toHaveCount(5);
+  await page.getByRole("button", { name: /^Date/ }).click();
+  await expect(table.first()).toContainText("16 Feb 2026");
+  // Save for Excel saves just these
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save for Excel (CSV)" }).click()]);
+  const csv = readFileSync((await download.path())!, "utf8").trim().split("\n");
+  expect(csv).toHaveLength(6);
+  // Opened beside the table
+  await table.first().click();
+  await expect(page.getByRole("complementary", { name: "Details" }).getByRole("heading", { name: "Monday, 16 February 2026" })).toBeVisible();
+});
+
+test("compare: a block's line stops before its deload week", async ({ page }) => {
+  await samDemo(page);
+  // Block 5 so far against Block 4, which ends with the 7 to 11 September deload
+  await page.goto("./#/dashboard/compare?when=custom&from=2026-09-14&to=2026-12-20&vs=block%3Ablock-4%402026-07-06");
+  await expect(page.getByRole("combobox", { name: /with$/ })).toHaveValue(/block-4/);
+  await expect(page.getByText("Lined up from the first day of each. Hover a point; click it to open the day. Deload weeks are left out.")).toBeVisible();
+  // Block 4's deadlift line ends at 120 kg, not the deload's 50 kg
+  await expect(page.getByText("Block 4 120kg")).toBeVisible();
+  await expect(page.getByText("This period 122.2kg")).toBeVisible();
+});
