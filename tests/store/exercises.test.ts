@@ -36,8 +36,8 @@ describe("your own exercises", () => {
     // Another with the same id base gets its own id; names must differ from every exercise there is
     const again = await addOwnExercise(db, { ...ROLLOUT, name: "Ab wheel rollout!" });
     expect(again.id).toBe("own-ab-wheel-rollout-2");
-    await expect(addOwnExercise(db, { ...ROLLOUT, name: "ab WHEEL rollout" })).rejects.toThrow(`There's already an exercise called "ab WHEEL rollout"`);
-    await expect(addOwnExercise(db, { ...ROLLOUT, name: "Back squat" })).rejects.toThrow(`there's already an exercise called "Back squat"`);
+    await expect(addOwnExercise(db, { ...ROLLOUT, name: "ab WHEEL rollout" })).rejects.toThrow("You've already added Ab wheel rollout. Give this one a different name.");
+    await expect(addOwnExercise(db, { ...ROLLOUT, name: "Back squat" })).rejects.toThrow("The app already has Back squat. Use that one, or give yours a different name.");
     await expect(addOwnExercise(db, { ...ROLLOUT, name: "  " })).rejects.toThrow("Give the exercise a name");
     expect((await getOwnExercises(db)).map((e) => e.id)).toEqual(["own-ab-wheel-rollout", "own-ab-wheel-rollout-2"]);
 
@@ -99,7 +99,7 @@ describe("your own exercises", () => {
     await expect(removeOwnExercise(db, ex.id)).rejects.toThrow("Take it out of that programme first.");
     await expect(updateOwnExercise(db, "own-nope", ROLLOUT)).rejects.toThrow("isn't here any more");
     const other = await addOwnExercise(db, { ...ROLLOUT, name: "Other" });
-    await expect(updateOwnExercise(db, other.id, { ...ROLLOUT, name: "rollout" })).rejects.toThrow("already an exercise called");
+    await expect(updateOwnExercise(db, other.id, { ...ROLLOUT, name: "rollout" })).rejects.toThrow("You've already added");
   });
 
   it("once used, can still go from Reps to Weight and reps, and the programmes that have it follow", async () => {

@@ -1,3 +1,4 @@
+import { FieldError } from "../shared/FieldError.tsx";
 import { useEffect, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { WEEKDAYS, type Day, type Programme, type Weekday } from "../formats/programme.ts";
@@ -10,7 +11,7 @@ import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
 import { missingBars } from "../engine/bars.ts";
 import { missingKit, unmatched, withGuesses } from "../engine/kit.ts";
-import { AddBar, barName } from "../shared/AddBar.tsx";
+import { aBar, AddBar } from "../shared/AddBar.tsx";
 import { KitNotes } from "../shared/Equipment.tsx";
 import { library } from "../store/household.ts";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -149,7 +150,7 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
     <>
       {home && missing.map((m) => (
         <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
-          lead={<><strong>This programme uses a {barName(m.barType).toLowerCase()}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
+          lead={<><strong>This programme uses {aBar(m.barType)}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
       ))}
       {home && lacking.length > 0 && <KitNotes gymName={home.kit.name} lacking={lacking} unmatched={unmatched(home.kit.items).length > 0} title="Kit this programme needs" />}
       <section className="card" aria-labelledby="plan-heading">
@@ -185,11 +186,11 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
             <label className="field field-inline">
               <span>Rest days between workouts</span>
               <select
-                value={plan.minRestDays ?? ""}
+                value={plan.minRestDays || ""}
                 onChange={(e) => update((q) => setMinRestDays(q, e.target.value === "" ? null : Number(e.target.value)))}
               >
                 <option value="">Any</option>
-                {[0, 1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
+                {[1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
               </select>
             </label>
           )}
@@ -596,8 +597,11 @@ function BlockWeeks({ value, onCommit }: { value: number | null; onCommit: (n: n
   const n = Number(text);
   const ok = Number.isInteger(n) && n >= 2 && n <= 16;
   return (
-    <input className="small" aria-label="Weeks in a block" inputMode="numeric" value={text} disabled={value === null} aria-invalid={!ok || undefined}
-      title="2 to 16" onChange={(e) => { setText(e.target.value); const v = Number(e.target.value); if (Number.isInteger(v) && v >= 2 && v <= 16) onCommit(v); }} />
+    <>
+      <input className="small" aria-label="Weeks in a block" inputMode="numeric" value={text} disabled={value === null} aria-invalid={!ok || undefined}
+        title="2 to 16" onChange={(e) => { setText(e.target.value); const v = Number(e.target.value); if (Number.isInteger(v) && v >= 2 && v <= 16) onCommit(v); }} />
+      {!ok && value !== null && <FieldError>A block is 2 to 16 weeks</FieldError>}
+    </>
   );
 }
 
@@ -640,7 +644,10 @@ function WeightBox({ label, value, onCommit }: { label: string; value: number; o
   const n = Number(text.replace(",", "."));
   const ok = text.trim() !== "" && n >= 0 && n <= 500;
   return (
-    <input className="kg-input" aria-label={label} inputMode="decimal" value={text} aria-invalid={!ok || undefined}
-      onChange={(e) => setText(e.target.value)} onBlur={() => { if (ok && n !== value) onCommit(n); }} />
+    <>
+      <input className="kg-input" aria-label={label} inputMode="decimal" value={text} aria-invalid={!ok || undefined}
+        onChange={(e) => setText(e.target.value)} onBlur={() => { if (ok && n !== value) onCommit(n); }} />
+      {!ok && <FieldError>A weight from 0 to 500kg</FieldError>}
+    </>
   );
 }

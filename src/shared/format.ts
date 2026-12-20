@@ -21,7 +21,7 @@ export function daysUntil(date: string, today: string): number {
 }
 
 export function plural(n: number, one: string, many = `${one}s`) {
-  return `${n} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
 }
 
 export function formatKg(kg: number): string {

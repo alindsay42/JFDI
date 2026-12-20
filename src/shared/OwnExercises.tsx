@@ -10,7 +10,7 @@ import {
 import { getGyms, type Gym } from "../store/gyms.ts";
 import { anyGymHas } from "../engine/bars.ts";
 import { typicalBarKg } from "../store/household.ts";
-import { AddBar, barName } from "./AddBar.tsx";
+import { aBar, AddBar } from "./AddBar.tsx";
 import { bundledLibrary } from "../store/household.ts";
 import { Confirm } from "./Confirm.tsx";
 import { BAR_TYPES } from "./Equipment.tsx";
@@ -125,7 +125,7 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
   const canWeigh = fixed && !!exercise && exercise.measure === "reps";
   const kit = kitChoices(gyms);
   const sets = weightedKit(gyms);
-  const set = (patch: Partial<ExerciseInput>) => setV((x) => ({ ...x, ...patch }));
+  const set = (patch: Partial<ExerciseInput>) => { setV((x) => ({ ...x, ...patch })); if (patch.name !== undefined) setError(""); };
   const twoAtOnce = (!!v.weights || ["dumbbell", "kettlebell", "plate"].includes(v.implement)) && v.measure !== "reps";
   const ready = v.name.trim() !== "" && (v.pattern as string) !== "";
 
@@ -140,6 +140,7 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
     <form className="own-form" onSubmit={submit} aria-label={exercise ? `Change ${exercise.name}` : "New exercise"}>
       <label className="field field-narrow"><span>Name</span>
         <input aria-label="Exercise name" placeholder="Ab wheel rollout" value={v.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} />
+        {v.name.length >= 80 && <span className="hint">That's the longest a name can be: 80 letters.</span>}
       </label>
       <div className="own-grid">
         <label className="field"><span>Movement</span>
@@ -184,7 +185,7 @@ export function ExerciseForm({ gyms, exercise, done, added }: {
       </div>
       {v.implement === "barbell" && !v.weights && gyms[0] && !anyGymHas(gyms, v.barType ?? "standard") && (
         <AddBar key={v.barType} gym={gyms[0]} barType={v.barType ?? "standard"} kg={typicalBarKg(v.barType ?? "standard")}
-          lead={<>No gym has a {barName(v.barType ?? "standard").toLowerCase()} yet. Add one, so targets use its real weight.</>} />
+          lead={<>No gym has {aBar(v.barType ?? "standard")} yet. Add one, so targets use its real weight.</>} />
       )}
       {twoAtOnce && (
         <label className="check own-check">

@@ -518,6 +518,9 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .num-field input.small { width: 3.6em; text-align: center; }
 .num-field input.range { width: 4.6em; }
 .num-field input[aria-invalid] { border-color: #dc2626; }
+.field-error { flex-basis: 100%; order: 10; color: #dc2626; font-size: 0.85rem; font-weight: 600; }
+:root[data-theme="dark"] .field-error { color: #f87171; }
+.num-field, .kg-field { flex-wrap: wrap; }
 .tier { min-height: 40px; border: 2px solid var(--line); border-radius: 8px; background: var(--bg); padding: 0 6px; font-size: 0.9rem; }
 .group { border: 2px solid var(--you); border-radius: 12px; padding: 8px; display: grid; gap: 8px; }
 .group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
@@ -858,6 +861,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 .undo-bar.is-raised { bottom: calc(96px + env(safe-area-inset-bottom)); }
+.name-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.field-wrap { flex-wrap: wrap; }
 /* Narrow phones (320 wide): boxes in a row shrink and wrap rather than pushing the screen sideways */
 .field, .goal-form > * { min-width: 0; max-width: 100%; }
 .drag-list > li, .ex-row > *, .ex-fields { min-width: 0; max-width: 100%; }
@@ -867,6 +872,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .you-name { min-width: 0; }
 .you-name .person-initial, .you-name .person-photo { flex-shrink: 0; }
 .you-switch { white-space: nowrap; flex-shrink: 0; }
+#sync { scroll-margin-top: 12px; }
 /* Kit rows: a long "counts as" list shrinks to fit a narrow phone rather than pushing the screen sideways */
 .kit-row > *, .counts-as { min-width: 0; max-width: 100%; }
 .counts-as { flex-wrap: wrap; }

@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { db } from "../store/db.ts";
-import { deleteProfile, setProfileColour, setProfileName, setProfilePhoto } from "../store/profiles.ts";
+import { deleteProfile, personLabel, sameName, setProfileColour, setProfileName, setProfilePhoto } from "../store/profiles.ts";
 import { SyncCard } from "../sync/SyncCard.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { BackupSection, ImportSection, RestoreSection, saveBackupFile } from "./Data.tsx";
@@ -36,7 +36,7 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
       {profile && (
         <>
           <h2 className="settings-group">You</h2>
-          <PersonName profile={profile} />
+          <PersonName profile={profile} profiles={profiles} />
           <PersonPhoto profile={profile} />
           <PersonColour profile={profile} />
         </>
@@ -88,11 +88,13 @@ export function Settings({ profile, profiles }: { profile: JFDIProfile | undefin
   );
 }
 
-function PersonName({ profile }: { profile: JFDIProfile }) {
+function PersonName({ profile, profiles }: { profile: JFDIProfile; profiles: JFDIProfile[] }) {
   const [name, setName] = useState(profile.name);
   const [saved, setSaved] = useState(false);
   useEffect(() => setName(profile.name), [profile.name]);
-  const changed = name.trim() !== "" && name.trim() !== profile.name;
+  // Only once you type a new name: a same-named person already here isn't your mistake
+  const twin = sameName(name, profile.name) ? undefined : profiles.find((p) => p.id !== profile.id && sameName(p.name, name));
+  const changed = name.trim() !== "" && name.trim() !== profile.name && !twin;
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!changed) return;
@@ -108,6 +110,7 @@ function PersonName({ profile }: { profile: JFDIProfile }) {
         </label>
         <button type="submit" className="btn btn-you" disabled={!changed}>Rename</button>
       </div>
+      {twin && <p className="field-error" role="alert">{twin.name} is already here. Choose a different name, so you can tell each other apart.</p>}
       {saved && <p className="hint" role="status">Renamed. Everything logged stays with you.</p>}
     </form>
   );
@@ -237,15 +240,15 @@ function People({ profiles }: { profiles: JFDIProfile[] }) {
         {profiles.map((p) => (
           <li key={p.id}>
             <span className="person-dot" style={cssVar("--swatch", p.colour)} aria-hidden="true" />
-            <span className="person-name">{p.name}</span>
-            <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(p)}>Remove {p.name}</button>
+            <span className="person-name">{personLabel(p, profiles)}</span>
+            <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(p)}>Remove {personLabel(p, profiles)}</button>
           </li>
         ))}
       </ul>
       <Confirm
         open={!!removing}
-        title={`Remove ${removing?.name}?`}
-        confirmLabel={`Remove ${removing?.name}`}
+        title={`Remove ${removing ? personLabel(removing, profiles) : ""}?`}
+        confirmLabel={`Remove ${removing ? personLabel(removing, profiles) : ""}`}
         danger
         onCancel={() => setRemoving(null)}
         onConfirm={() => {

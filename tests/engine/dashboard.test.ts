@@ -148,6 +148,7 @@ describe("headline numbers", () => {
     expect(h.planned).toBe(4); // Mon 1, Wed 3, Mon 8, Wed 10
     expect(h.volumeKg).toBe(1500);
     expect(h.volumeChange).toBe(200);
+    expect(h.fewBefore).toBe(false);
     // The day's own check wins over the session's
     expect(h.levels).toEqual({ green: 2, amber: 1, red: 1 });
     expect(h.perWeek).toBe(2.1);
@@ -157,6 +158,11 @@ describe("headline numbers", () => {
     const h = headline([], [], { from: "2027-02-01", to: "2027-03-10" }, { plan, startDate: "2027-03-08" });
     expect(h.planned).toBe(2);
     expect(h.volumeChange).toBeNull();
+    expect(h.fewBefore).toBe(false);
+    // 2 workouts the period before against 9 now: too few to give a percentage
+    const many = ["2027-03-01", "2027-03-02", "2027-03-03", "2027-03-04", "2027-03-05", "2027-03-06", "2027-03-07", "2027-03-08", "2027-03-09", "2027-02-25", "2027-02-26"].map((d) => session(d));
+    const thin = headline(many, [], { from: "2027-03-01", to: "2027-03-10" }, null);
+    expect(thin).toMatchObject({ done: 9, fewBefore: true, volumeChange: null });
     const adhoc: Plan = { mode: "adhoc", weeks: [{ workouts: ["a"] }] };
     expect(headline([], [], { from: null, to: TODAY }, { plan: adhoc, startDate: "2027-03-08" }).planned).toBeNull();
     expect(headline([], [], { from: null, to: TODAY }, null).planned).toBeNull();

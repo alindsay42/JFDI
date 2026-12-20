@@ -29,11 +29,12 @@ const keep = (only: Only) => (r: SessionRow) =>
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && ["INPUT", "SELECT", "TEXTAREA"].includes(t.tagName);
 
-export function Sessions({ profile, data, range, query, open, selected }: {
+export function Sessions({ profile, data, range, query, open, selected, only: asked, setOnly }: {
   profile: JFDIProfile; data: ProgressData; range: Range; query: string; open: (date: string) => void; selected: string;
+  only: string; setOnly: (only: Only) => void;
 }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "date", dir: "desc" });
-  const [only, setOnly] = useState<Only>("");
+  const only: Only = ONLY.some(([k]) => k === asked) ? (asked as Only) : "";
   const [cursor, setCursor] = useState(-1);
   const rows = useMemo(
     () => sortRows(sessionRows(data.sessions, range).filter((r) => matches(r, query)).filter(keep(only)), sort.key, sort.dir),
@@ -73,6 +74,14 @@ export function Sessions({ profile, data, range, query, open, selected }: {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  // A Red day filter can find no workouts when the Red days were rest days; say so rather than "no sessions"
+  const emptyText = () => {
+    const where = `${query ? ` matching “${query}”` : ""} in this period`;
+    if (only !== "green" && only !== "amber" && only !== "red") return `No sessions${where}.`;
+    const trained = new Set(data.sessions.filter((x) => x.status === "done").map((x) => x.date));
+    const days = data.days.filter((d) => d.readiness === only && !trained.has(d.date) && d.date <= range.to && (!range.from || d.date >= range.from)).length;
+    return `No workouts on ${LEVEL[only]} days${where}.${days && !query ? ` There ${days === 1 ? "was" : "were"} ${plural(days, `${LEVEL[only]} day`)} with no workout; the calendar shows ${days === 1 ? "it" : "them"}.` : ""}`;
+  };
   const sets = rows.reduce((t, r) => t + r.setsDone, 0);
   const kg = rows.reduce((t, r) => t + r.volumeKg, 0);
 
@@ -130,7 +139,7 @@ export function Sessions({ profile, data, range, query, open, selected }: {
             ))}
           </tbody>
         </table>
-        {!rows.length && <p className="hint">No sessions{query ? ` matching “${query}”` : ""} in this period.</p>}
+        {!rows.length && <p className="hint">{emptyText()}</p>}
       </div>
     </section>
   );

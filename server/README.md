@@ -9,7 +9,7 @@ across the next time the app is open while this PC is on.
 1. Install Node.js (the LTS version) from https://nodejs.org, or run `winget install OpenJS.NodeJS.LTS`.
 2. Unzip this folder somewhere it can stay, such as `Documents\JFDI sync`.
 3. Double-click `install.cmd`. Say yes when Windows asks about the firewall. It starts the sync program now and at every sign-in, and shows an address and pairing code.
-4. In J.F.D.I. on each device, open **Backup**, then **Sync with the home PC**, and type them in. On this PC
+4. In J.F.D.I. on each device, open **Settings**, then **Sync with the home PC** (on a new device, **Connect to the home PC** on the first screen), and type them in. On this PC
    itself, use `127.0.0.1:8765`. Connect the tablet first, since it has the data.
 
 Give the PC a fixed address in your router's settings (often called a DHCP reservation), so the tablet can

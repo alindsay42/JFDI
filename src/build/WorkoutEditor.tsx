@@ -1,3 +1,4 @@
+import { FieldError } from "../shared/FieldError.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { Exercise, Item, Programme, Slot } from "../formats/programme.ts";
 import {
@@ -309,6 +310,7 @@ function NumberField({ label, value, onCommit, min, max, whole, optional, suffix
         onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== false) onCommit(v); }}
       />
       {suffix && <span aria-hidden="true">{suffix}</span>}
+      {bad && <FieldError>{whole ? `A whole number, ${min} to ${max}` : `${min} to ${max}`}{optional ? ", or blank" : ""}</FieldError>}
     </span>
   );
 }
@@ -330,6 +332,7 @@ function RangeField({ label, value, onCommit, suffix }: {
         onChange={(e) => { setText(e.target.value); const r = parseRange(e.target.value); if (r) onCommit(r); }}
       />
       <span aria-hidden="true">{suffix}</span>
+      {bad && <FieldError>A number from 1, or a range such as 8-12</FieldError>}
     </span>
   );
 }

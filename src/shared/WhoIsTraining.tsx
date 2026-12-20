@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent as React
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { backupDue } from "../store/backup.ts";
 import { db } from "../store/db.ts";
-import { addProfile, PROFILE_COLOURS, setCurrentProfileId, setPeopleOrder } from "../store/profiles.ts";
+import { addProfile, PROFILE_COLOURS, sameName, setCurrentProfileId, setPeopleOrder } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
 import { youStyle } from "./style.ts";
@@ -29,11 +29,17 @@ function useArrange(profiles: JFDIProfile[]) {
   const [order, setOrder] = useState<string[] | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const moved = useRef(false);
-  // A change from elsewhere (another device) wins over an arrangement that's finished
-  useEffect(() => { if (!dragging) setOrder(null); }, [profiles, dragging]);
+  // A new order being saved: an older list of people arriving meanwhile mustn't undo it on screen
+  const saving = useRef(0);
+  // A change from elsewhere (another device) wins over an arrangement that's finished and saved
+  useEffect(() => { if (!dragging && !saving.current) setOrder(null); }, [profiles, dragging]);
   const ids = order ?? profiles.map((p) => p.id);
 
-  const save = (next: string[]) => { setOrder(next); void setPeopleOrder(db, next); };
+  const save = (next: string[]) => {
+    setOrder(next);
+    saving.current++;
+    void setPeopleOrder(db, next).finally(() => { saving.current--; });
+  };
   const moveTo = (list: string[], id: string, to: number) => {
     const next = list.filter((x) => x !== id);
     next.splice(to, 0, id);
@@ -150,7 +156,13 @@ export function WhoIsTraining({ profiles, currentId }: Props) {
       <BackupReminder />
 
       <p className="who-links">
-        <a href="#/settings">{profiles.length ? "Settings, backup and sync" : "Restore a backup instead"}</a>
+        {profiles.length ? <a href="#/settings">Settings, backup and sync</a> : (
+          <>
+            <a href="#/settings/sync">Connect to the home PC</a>
+            {" · "}
+            <a href="#/settings">Restore a backup instead</a>
+          </>
+        )}
       </p>
 
       <Version />
@@ -165,10 +177,11 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
   for (const p of people) (others[p.colour] ??= []).push(p.name);
   const [colour, setColour] = useState<string>(() => (PROFILE_COLOURS.find((c) => !others[c.hex]) ?? PROFILE_COLOURS[0]).hex);
   const [busy, setBusy] = useState(false);
+  const twin = people.find((p) => sameName(p.name, name));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || busy) return;
+    if (!name.trim() || busy || twin) return;
     setBusy(true);
     try {
       const p = await addProfile(db, name, colour);
@@ -183,7 +196,8 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
       <h2>Add person</h2>
       <label className="field">
         <span>Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} required />
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} required aria-invalid={!!twin || undefined} />
+        {twin && <span className="field-error" role="alert">{twin.name} is already here. Choose a different name, such as adding an initial, so you can tell them apart.</span>}
       </label>
       <fieldset className="field">
         <legend>Colour</legend>
@@ -192,7 +206,7 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
       </fieldset>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
-        <button type="submit" className="btn btn-you" disabled={!name.trim() || busy}>Add</button>
+        <button type="submit" className="btn btn-you" disabled={!name.trim() || busy || !!twin}>Add</button>
       </div>
     </form>
   );
@@ -201,12 +215,12 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
 function BackupReminder() {
   const due = useLiveQuery(async () => {
     const [change, backup] = await db.settings.bulkGet(["lastChangeAt", "lastBackupAt"]);
-    return backupDue((backup?.value as string) ?? null, (change?.value as string) ?? null);
+    return backupDue((backup?.value as string) ?? null, (change?.value as string) ?? null) ? (backup ? "due" : "never") : null;
   });
   if (!due) return null;
   return (
     <div className="reminder" role="status">
-      <span>It's been a while since the last backup.</span>
+      <span>{due === "never" ? "Nothing on this device has been backed up yet." : "It's been a while since the last backup."}</span>
       <a className="btn" href="#/settings">Back up now</a>
     </div>
   );

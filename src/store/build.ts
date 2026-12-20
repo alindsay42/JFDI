@@ -1,5 +1,6 @@
 // Saving programmes from Build mode. Edits go into a draft as they're made, so nothing is lost if the
 // tablet sleeps; Save checks the programme and makes it the version everyone running it uses.
+import { sameName } from "./profiles.ts";
 import { placesOf } from "../build/model.ts";
 import { asFile, type Programme } from "../formats/programme.ts";
 import { checkAgainstLibrary, validateProgramme } from "../formats/validate.js";
@@ -40,9 +41,21 @@ export function programmeProblems(p: Programme): string[] {
     const places = empty.flatMap((w) => placesOf(p, w.id));
     return [`${places.length ? places.join(", ") : empty.map((w) => w.name).join(", ")} ${places.length === 1 || (!places.length && empty.length === 1) ? "has" : "have"} no exercises yet. Open ${places.length === 1 ? "it" : "each one"} and choose some.`];
   }
+  // Other everyday slips, said plainly before the file checks would put them technically
+  const plain: string[] = [];
+  if (!p.name.trim()) plain.push("The programme needs a name. Type one in at the top.");
+  const unnamed = p.workouts.filter((w) => !w.name.trim());
+  if (unnamed.length) plain.push(`${unnamed.length === 1 ? "A workout has" : `${unnamed.length} workouts have`} no name. Open ${unnamed.length === 1 ? "it" : "each one"} and type a name in.`);
+  p.plan.weeks.forEach((wk, i) => {
+    const any = "days" in wk ? Object.values(wk.days).some((d) => d.type === "workout") : wk.workouts.length > 0;
+    if (!any) plain.push(`${p.plan.weeks.length > 1 ? `Week ${i + 1}` : "The week"} has no workouts. ${"days" in wk ? "Set at least one day to a workout." : "Add a workout to it."}`);
+  });
+  if (plain.length) return plain;
   const file = asFile(p);
   const problems = validateProgramme(file);
-  return problems.length ? problems : checkAgainstLibrary(file, library, equipment);
+  const found = problems.length ? problems : checkAgainstLibrary(file, library, equipment);
+  // Anything left is rare; say so in words, keeping the details for whoever fixes it
+  return found.length && found.every((t) => /schema:/.test(t)) ? ["Something in this programme can't be saved yet. The details, for fixing it:", ...found] : found;
 }
 
 export class SaveError extends Error {
@@ -59,6 +72,8 @@ export async function saveProgramme(db: JfdiDatabase, p: Programme, now = new Da
   const saved: Programme = { ...p, updatedAt: now.toISOString() };
   const problems = programmeProblems(saved);
   if (problems.length) throw new SaveError(problems);
+  const twin = (await db.programmes.toArray()).find((o) => o.id !== p.id && sameName(o.name, p.name));
+  if (twin) throw new SaveError([`There's already a programme called ${twin.name}. Give this one a different name, so the two can be told apart.`]);
   await db.transaction("rw", [db.programmes, db.profiles, db.settings], async () => {
     await db.programmes.put(asFile(saved));
     const runners = await db.profiles.filter((pr) => pr.programmes.active?.programme === p.id).toArray();

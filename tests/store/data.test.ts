@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { JFDIProgrammeFile } from "../../src/formats/generated/programme.ts";
 import { validateBackup } from "../../src/formats/validate.js";
 import {
-  backupDue, BackupError, backupFileName, buildBackup, checkRebuildLog, importRebuildLog, importRebuildLogSafely, logFor, parseBackup, recordBackup,
+  backupDue, BackupError, backupFileName, plainProblem, buildBackup, checkRebuildLog, importRebuildLog, importRebuildLogSafely, logFor, parseBackup, recordBackup,
   restoreBackup, undoRestore,
 } from "../../src/store/backup.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
@@ -243,6 +243,16 @@ describe("backup and restore", () => {
     expect(() => parseBackup("{")).toThrow("can't be read as JSON");
     expect(() => parseBackup('{"app":"rebuild-log","sessions":{}}')).toThrow("Use Import from Rebuild Log");
     expect(() => parseBackup("null")).toThrow("isn't a J.F.D.I. backup");
+    expect(plainProblem(`backup schema: /logs/0/sessions/0/date must match format "date"`)).toBe("In the file, logs 1, sessions 1, date: isn't a real date");
+    expect(plainProblem("schema: / must have required property 'profiles'")).toBe("In the file, the whole file: is missing its profiles");
+    expect(plainProblem("backup schema: /weighIns/2/kg must be <= 500")).toBe("In the file, weigh ins 3, kg: is more than 500");
+    expect(plainProblem("x schema: /a must be >= 1")).toBe("In the file, a: is less than 1");
+    expect(plainProblem("x schema: /a must be equal to constant")).toBe("In the file, a: isn't what this app expects");
+    expect(plainProblem("x schema: /a must NOT have additional properties")).toBe("In the file, a: has something this app doesn't know");
+    expect(plainProblem("x schema: /a must be string")).toBe("In the file, a: is the wrong kind of value");
+    expect(plainProblem('profile "x": unknown programme')).toBe('profile "x": unknown programme');
+    expect(() => parseBackup(JSON.stringify({ format: "jfdi-backup", formatVersion: 3, app: { version: "1.2.0" } }))).toThrow("made by a newer version of the app (1.2.0). Update the app");
+    expect(() => parseBackup(JSON.stringify({ format: "jfdi-backup", formatVersion: 9 }))).toThrow("made by a newer version of the app. Update");
     try {
       parseBackup('{"format":"jfdi-backup"}');
       expect.unreachable();

@@ -198,6 +198,8 @@ export interface Headline {
   volumeKg: number;
   /** Change against the period before, as a percentage; null when there's nothing to compare */
   volumeChange: number | null;
+  /** The period before had workouts, but too few (under a quarter of this period's) for a percentage to mean anything */
+  fewBefore: boolean;
   levels: Record<Level, number>;
 }
 
@@ -238,7 +240,10 @@ export function headline(
     planned,
     perWeek: Math.round((rows.length / weeks) * 10) / 10,
     volumeKg,
-    volumeChange: was > 0 ? Math.round(((volumeKg - was) / was) * 100) : null,
+    ...(() => {
+      const fewBefore = before.length > 0 && before.length * 4 < rows.length;
+      return { fewBefore, volumeChange: was > 0 && !fewBefore ? Math.round(((volumeKg - was) / was) * 100) : null };
+    })(),
     levels,
   };
 }

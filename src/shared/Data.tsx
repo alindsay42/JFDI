@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { personLabel } from "../store/profiles.ts";
 import { useRef, useState, type ReactNode } from "react";
 import type { JFDIBackup } from "../formats/generated/backup.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
@@ -110,7 +111,8 @@ export function BackupSection() {
   async function share() {
     try {
       const now = new Date();
-      if (await shareBackupFile(now)) setOutcome({ kind: "ok", text: <>Shared <strong>{backupFileName(now)}</strong>.</> });
+      const empty = await nothingHere();
+      if (await shareBackupFile(now)) setOutcome({ kind: "ok", text: <>Shared <strong>{backupFileName(now)}</strong>.{empty && EMPTY}</> });
     } catch (err) {
       setOutcome(failure(err));
     }
@@ -118,8 +120,9 @@ export function BackupSection() {
   async function save() {
     try {
       const now = new Date();
+      const empty = await nothingHere();
       await saveBackupFile(now);
-      setOutcome({ kind: "ok", text: <>Saved <strong>{backupFileName(now)}</strong> to Downloads. Keep a copy somewhere other than this tablet.</> });
+      setOutcome({ kind: "ok", text: <>Saved <strong>{backupFileName(now)}</strong> to Downloads. Keep a copy somewhere other than this {pc ? "PC, such as a USB stick or an online drive" : "device"}.{empty && EMPTY}</> });
     } catch (err) {
       setOutcome(failure(err));
     }
@@ -392,7 +395,7 @@ export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProf
           <label className="field field-narrow">
             <span>Whose history</span>
             <select value={who} onChange={(e) => setWho(e.target.value)}>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {profiles.map((p) => <option key={p.id} value={p.id}>{personLabel(p, profiles)}</option>)}
             </select>
           </label>
           <div className="actions actions-start">
@@ -434,12 +437,16 @@ export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProf
   );
 }
 
+/** Whether this device has nobody and nothing logged, so a backup of it would be empty */
+const nothingHere = async () => (await db.profiles.count()) + (await db.sessions.count()) === 0;
+const EMPTY = " There's nothing on this device yet, so this backup is empty.";
+
 function ImportResult({ name, s }: { name: string; s: ImportSummary }) {
   return (
     <>
       <p>
         Imported into {name}'s history: {plural(s.sessionsAdded, "new session")}
-        {s.sessionsUpdated > 0 && `, ${s.sessionsUpdated} updated`}, {plural(s.daysAdded, "day")}, {plural(s.weighInsAdded, "weigh-in")}.
+        {s.sessionsUpdated > 0 && `, ${s.sessionsUpdated} brought up to date as they'd changed`}, {plural(s.daysAdded, "day")}, {plural(s.weighInsAdded, "weigh-in")}.
         {s.skipped > 0 && ` ${plural(s.skipped, "entry", "entries")} already there, left as they were.`}
       </p>
       {s.problems.length > 0 && (

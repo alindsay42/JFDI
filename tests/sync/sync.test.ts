@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { applyChanges, createSyncServer, mergeDays, pairingCode } from "../../server/jfdi-sync.mjs";
 import { parseBackup, restoreBackup } from "../../src/store/backup.ts";
 import { JfdiDatabase } from "../../src/store/db.ts";
-import { connect, disconnect, getConfig, hashOf, heardUpTo, hello, isSynced, scan, stableJson, syncOnce, urlOf, waitForChange } from "../../src/sync/sync.ts";
+import { connect, disconnect, getConfig, hashOf, heardUpTo, hello, isSynced, scan, stableJson, syncOnce, tidyCode, urlOf, waitForChange } from "../../src/sync/sync.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "jfdi-sync-"));
 const code = "ABCD-2345";
@@ -227,5 +227,14 @@ describe("syncing with the home PC", () => {
     expect(hashOf({ a: 1 })).not.toBe(hashOf({ a: 2 }));
     expect(isSynced("settings", { key: "gyms" })).toBe(true);
     expect(isSynced("settings", { key: "seenVersion" })).toBe(false);
+  });
+});
+
+describe("pairing codes", () => {
+  it("are taken however they're typed: a space, no dash, small letters", () => {
+    expect(tidyCode("8G9K UG98")).toBe("8G9K-UG98");
+    expect(tidyCode("8g9kug98")).toBe("8G9K-UG98");
+    expect(tidyCode(" 8g9k-ug98 ")).toBe("8G9K-UG98");
+    expect(tidyCode("abc")).toBe("ABC");
   });
 });

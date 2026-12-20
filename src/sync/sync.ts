@@ -81,6 +81,12 @@ export async function scan(db: JfdiDatabase, now = Date.now()): Promise<number> 
   });
 }
 
+/** A pairing code as the PC shows it (ABCD-2345), however it was typed: spaces, no dash, small letters. */
+export function tidyCode(code: string): string {
+  const bare = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return bare.length === 8 ? `${bare.slice(0, 4)}-${bare.slice(4)}` : code.trim().toUpperCase();
+}
+
 export interface SyncConfig {
   /** The PC's address, such as 192.168.1.20:8765 */
   address: string;
@@ -110,7 +116,7 @@ async function call<T>(config: SyncConfig, path: string, space: string, f: Fetch
   try {
     res = await f(`${urlOf(config.address)}${path}?space=${encodeURIComponent(space)}${query}`, {
       method: body ? "POST" : "GET",
-      headers: { authorization: `Bearer ${config.code.trim().toUpperCase()}`, ...(body ? { "content-type": "application/json" } : {}) },
+      headers: { authorization: `Bearer ${tidyCode(config.code)}`, ...(body ? { "content-type": "application/json" } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(wait),
     });

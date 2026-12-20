@@ -1,5 +1,7 @@
 // The dashboard's Compare view: two people side by side (Andrew and Diane, say), or this period against another
 // (the one before, the same dates a year before, or any block trained in), on the same charts and the same scales.
+import { personLabel } from "../store/profiles.ts";
+import { cssVar } from "../shared/style.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useMemo, useState } from "react";
 import { otherPeriod, summary, type Summary } from "../engine/balance.ts";
@@ -26,8 +28,15 @@ export function Compare({ profiles, profile, data, range, open, vs, setVs }: {
   open: (date: string) => void; vs: string; setVs: (vs: string) => void;
 }) {
   const others = profiles.filter((p) => p.id !== profile.id);
-  // The blocks trained in, to compare with one
-  const blocks = useMemo(() => blockBands(data.sessions, { from: null, to: range.to }).reverse(), [data.sessions, range.to]);
+  // The blocks trained in, to compare with one; not the one the period ends in, which it would be compared with itself
+  const blocks = useMemo(() => {
+    const all = blockBands(data.sessions, { from: null, to: range.to });
+    const last = all.at(-1);
+    const lastDone = data.sessions.filter((x) => x.status === "done" && x.date <= range.to).map((x) => x.date).sort().at(-1);
+    // A block can be in more than one band (its deload week, say), so every band of that block goes
+    const current = last && lastDone && last.from <= lastDone && last.to >= lastDone ? `${last.programme}/${last.block}` : null;
+    return all.filter((x) => `${x.programme}/${x.block}` !== current).reverse();
+  }, [data.sessions, range.to]);
   const blockName = (programme: string, block: string) =>
     (data.programme?.id === programme ? data.programme.phases.flatMap((p) => p.blocks).find((b) => b.id === block)?.name : undefined) ?? block;
   const fallback = others[0] ? `person:${others[0].id}` : range.from ? "before" : "lastYear";
@@ -41,13 +50,13 @@ export function Compare({ profiles, profile, data, range, open, vs, setVs }: {
     days: await db.days.where("profile").equals(person.id).toArray(),
   } : null), [person?.id]);
 
-  const a: Side = { name: person ? profile.name : "This period", range, sessions: data.sessions, days: data.days };
+  const a: Side = { name: person ? personLabel(profile, profiles) : "This period", range, sessions: data.sessions, days: data.days };
   const b: Side | null = !otherRange ? null : person
-    ? (otherData ? { name: person.name, range, sessions: otherData.sessions, days: otherData.days } : null)
+    ? (otherData ? { name: personLabel(person, profiles), range, sessions: otherData.sessions, days: otherData.days } : null)
     : { name: block ? blockName(block.programme, block.block) : choice === "lastYear" ? "A year before" : "The period before", range: otherRange, sessions: data.sessions, days: data.days };
 
   return (
-    <div className="dash-overview">
+    <div className="dash-overview" style={person ? cssVar("--other", person.colour) : undefined}>
       <section className="dash-card" aria-labelledby="compare-heading">
         <div className="dash-card-head">
           <h2 id="compare-heading">Compare</h2>
@@ -55,7 +64,7 @@ export function Compare({ profiles, profile, data, range, open, vs, setVs }: {
             <span>{profile.name}{person ? "" : `, ${span(range)},`} with</span>
             <select value={choice} onChange={(e) => setVs(e.target.value)}>
               {others.length > 0 && <optgroup label="Another person, same dates">
-                {others.map((p) => <option key={p.id} value={`person:${p.id}`}>{p.name}</option>)}
+                {others.map((p) => <option key={p.id} value={`person:${p.id}`}>{personLabel(p, profiles)}</option>)}
               </optgroup>}
               <optgroup label={`${profile.name}, another time`}>
                 {range.from && <option value="before">The period before</option>}
@@ -96,7 +105,8 @@ function Sides({ a, b, people, open }: { a: Side; b: Side; people: boolean; open
   const diff = (x: number | null, y: number | null, f: (v: number) => string) => {
     if (x === null || y === null || x === y) return x === y && x !== null ? "same" : "";
     const d = Math.round((x - y) * 10) / 10;
-    return `${d > 0 ? "+" : "−"}${f(Math.abs(d))}${y ? ` (${d > 0 ? "+" : "−"}${Math.abs(Math.round((d / y) * 100))}%)` : ""}`;
+    // A percentage against almost nothing (+1000%) says little, so it's left out above four times as much
+    return `${d > 0 ? "+" : "−"}${f(Math.abs(d))}${y && x <= y * 4 ? ` (${d > 0 ? "+" : "−"}${Math.abs(Math.round((d / y) * 100))}%)` : ""}`;
   };
 
   return (
@@ -132,7 +142,7 @@ function Sides({ a, b, people, open }: { a: Side; b: Side; people: boolean; open
             <p className="dash-readout" role="status">{hover[k] || `${side.name}: ${plural(weeks.reduce((t2, w) => t2 + w.done, 0), "workout")}. Hover a week.`}</p>
             <WeekChart
               rows={weeks}
-              series={[{ key: "done", name: "Workouts", colour: k === "a" ? "var(--you)" : "var(--muted)" }]}
+              series={[{ key: "done", name: "Workouts", colour: k === "a" ? "var(--you)" : "var(--other, var(--muted))" }]}
               label={`${side.name}: workouts each week`}
               describe={(w) => `${side.name}, week beginning ${formatShortDate(w.week)}: ${plural(w.done, "workout")}`}
               hover={(s) => setHover((h) => ({ ...h, [k]: s }))}

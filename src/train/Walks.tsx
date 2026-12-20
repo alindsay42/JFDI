@@ -1,4 +1,5 @@
 // Logging walks: from Today, and on any day's log in Progress.
+import { FieldError } from "../shared/FieldError.tsx";
 import { useState, type FormEvent } from "react";
 import type { DayRecord } from "../store/db.ts";
 import { db } from "../store/db.ts";
@@ -18,6 +19,8 @@ export function Walks({ profile, date, day, planned, minutes }: {
   const [text, setText] = useState(String(minutes ?? 30));
   const [error, setError] = useState("");
   const value = Number(text);
+  // Walks are in whole minutes; 2.5 is said, not quietly made 3
+  const bad = text.trim() !== "" && !(Number.isInteger(value) && value > 0 && value <= 1440);
   const walks = day?.activities ?? [];
   const showForm = open || (planned && !walks.length);
 
@@ -48,10 +51,11 @@ export function Walks({ profile, date, day, planned, minutes }: {
       {showForm ? (
         <form className="goal-form" onSubmit={save}>
           <label className="field field-inline"><span>Walk</span>
-            <span className="num-field"><input aria-label="Walk minutes" inputMode="numeric" value={text} onChange={(e) => setText(e.target.value)} /><span aria-hidden="true">min</span></span>
+            <span className="num-field"><input aria-label="Walk minutes" inputMode="numeric" value={text} aria-invalid={bad || undefined} onChange={(e) => setText(e.target.value)} /><span aria-hidden="true">min</span>
+              {bad && <FieldError>{value > 1440 ? "Up to 1440 minutes, a whole day" : "Whole minutes, such as 3"}</FieldError>}</span>
           </label>
           {open && <button type="button" className="btn btn-quiet" onClick={() => setOpen(false)}>Cancel</button>}
-          <button type="submit" className={planned ? "btn btn-you" : "btn"} disabled={!(value > 0)}>Log walk</button>
+          <button type="submit" className={planned ? "btn btn-you" : "btn"} disabled={!(value > 0) || bad}>Log walk</button>
         </form>
       ) : (
         <div className="actions actions-start">

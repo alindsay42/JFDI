@@ -65,6 +65,29 @@ export class BackupError extends Error {
 }
 
 /** Reads a backup file's text. Throws a BackupError, in words, if it isn't a J.F.D.I. backup or fails a check. */
+/**
+ * A file check's problem in plainer words: "backup schema: /logs/0/sessions/0/date must match format "date""
+ * becomes "In the file, logs 1, sessions 1, date: isn't a real date". Anything else is left as it is.
+ */
+export function plainProblem(text: string): string {
+  const m = /^(?:[\w ]*?)schema: (\S+) (.*)$/.exec(text);
+  if (!m) return text;
+  const where: string[] = [];
+  for (const p of m[1]!.split("/").filter(Boolean)) {
+    if (/^\d+$/.test(p) && where.length) where[where.length - 1] += ` ${Number(p) + 1}`;
+    else where.push(p.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase());
+  }
+  const what = m[2]!
+    .replace(/^must match format "date(-time)?"$/, "isn't a real date")
+    .replace(/^must have required property '(.+)'$/, "is missing its $1")
+    .replace(/^must be <= (\S+)$/, "is more than $1")
+    .replace(/^must be >= (\S+)$/, "is less than $1")
+    .replace(/^must be equal to constant$/, "isn't what this app expects")
+    .replace(/^must NOT have additional properties$/, "has something this app doesn't know")
+    .replace(/^must be (string|number|integer|object|array|boolean)$/, "is the wrong kind of value");
+  return `In the file, ${where.length ? where.join(", ") : "the whole file"}: ${what}`;
+}
+
 export function parseBackup(text: string): JFDIBackup {
   let data: unknown;
   try {
@@ -78,9 +101,14 @@ export function parseBackup(text: string): JFDIBackup {
       throw new BackupError("This is a Rebuild Log backup. Use Import from Rebuild Log instead.");
     throw new BackupError("This file isn't a J.F.D.I. backup.");
   }
+  const version = (data as { formatVersion?: unknown }).formatVersion;
+  if (typeof version === "number" && version > 2) {
+    const app = (data as { app?: { version?: unknown } }).app?.version;
+    throw new BackupError(`This backup was made by a newer version of the app${typeof app === "string" ? ` (${app})` : ""}. Update the app on this device first: close it and open it again, or use Update now when it's offered. Then choose the backup again.`);
+  }
   const upgraded = upgradeBackup(data);
   const problems = validateBackup(upgraded, { equipment, library: bundledLibrary });
-  if (problems.length) throw new BackupError("This backup has problems, so nothing was restored.", problems);
+  if (problems.length) throw new BackupError("This backup has problems, so nothing was restored.", problems.map(plainProblem));
   return upgraded as JFDIBackup;
 }
 

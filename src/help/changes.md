@@ -2,6 +2,20 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.46.0 · 20 December 2026
+
+- **Numbers that won't do say why.** A box with a number that can't be used, such as 0 sets, 5000kg or a plate size you already have, now says why right beside it, instead of quietly going back.
+- **Plain words instead of technical ones.** Saving a programme with a blank workout name or a week with no workouts says what to fix. A backup from a newer version of the app says to update first.
+- **Same names are told apart.** A name someone already has, a programme, gym or piece of kit with a name already taken, is turned down, saying so. Two people with the same name (added on two devices) show their colour beside the name in lists and on the Remove button. An exercise of your own says which one it clashes with.
+- **Removing a gym names who trains there,** and clearing a gym's name puts the old one back, saying so.
+- **The dashboard remembers where you were,** including the Sessions filter, and shows years on long charts.
+- **Fairer comparisons.** Weight lifted against an almost empty period before says there's too little to compare, instead of "Up 8665%". Compare draws the other person in their own colour, and no longer offers the block you're in.
+- **Clearer dashboard words.** No programme on the go says the last 12 weeks are shown. A carry with no estimated max says its sets are below. A Red days filter with only rest days says so. Big numbers have commas, such as 3,344 sets.
+- **Sync:** the sync dot goes straight to the sync card, a new device has **Connect to the home PC** on its first screen, and a pairing code can be typed with a space or without the dash.
+- **Backups:** the PC no longer says "this tablet", an empty device says its backup is empty, and the reminder says when nothing has been backed up yet.
+- **Walks are in whole minutes,** and 2.5 says so rather than becoming 3.
+- **The help matches the app** on set days (Workout, Walk, Rest and Free), rest days between workouts, the kit filter, Change start date and the dashboard's views.
+
 ## 0.45.0 · 19 December 2026
 
 - **Long words fit.** A name, programme or Amber description that's one long word with no spaces (a pasted link, say) now breaks to fit instead of running off the screen.

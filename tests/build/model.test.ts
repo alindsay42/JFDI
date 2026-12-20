@@ -270,7 +270,7 @@ describe("the week planner", () => {
 });
 
 describe("reading what people type", () => {
-  it.each([["8", { min: 8, max: 8 }], ["8-12", { min: 8, max: 12 }], [" 6 to 8 ", { min: 6, max: 8 }], ["30.5", { min: 30.5, max: 30.5 }], ["12-8", null], ["", null], ["lots", null]])(
+  it.each([["8", { min: 8, max: 8 }], ["8-12", { min: 8, max: 12 }], [" 6 to 8 ", { min: 6, max: 8 }], ["30.5", { min: 30.5, max: 30.5 }], ["12-8", null], ["0", null], ["0-5", null], ["", null], ["lots", null]])(
     "%j", (text, range) => { expect(parseRange(text)).toEqual(range); },
   );
   it("shows ranges back", () => {

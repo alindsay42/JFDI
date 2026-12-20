@@ -159,29 +159,44 @@ test("a person's name, colour, picture and place in the order reach another devi
 test.describe("on the home PC", () => {
   test.use(PC);
 
-  test("two people with the same name stay apart, and removing one removes only theirs", async ({ page }) => {
+  test("a name someone already has is turned down; two people with the same name (from another device) stay apart", async ({ page }) => {
     await samDemo(page);
-    await addPerson(page, "Sam (demo)", "Orange");
+    // Adding the same name here is turned down, saying why
+    await page.goto("./#/who");
+    await page.getByRole("button", { name: "Add person" }).click();
+    await page.getByLabel("Name").fill(" sam (DEMO)");
+    await expect(page.getByRole("alert")).toHaveText("Sam (demo) is already here. Choose a different name, such as adding an initial, so you can tell them apart.");
+    await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+
+    // Two Sams can still arrive together (the same name added on two devices); a backup that has both
+    const demo = JSON.parse(readFileSync("test-copy/demo.json", "utf8"));
+    const twin = { format: "jfdi-profile", formatVersion: 1, id: "sam-demo-2", name: "Sam (demo)", colour: "#ea580c", createdAt: "2026-12-07T09:00:00.000Z", updatedAt: "2026-12-07T09:00:00.000Z", programmes: { history: [] } };
+    await page.goto("./#/settings");
+    await page.getByTestId("Choose a backup to restore").setInputFiles({ name: "two.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({ ...demo, profiles: [...demo.profiles, twin] })) });
+    await page.getByRole("dialog").getByRole("button", { name: "Replace everything…" }).click();
+    const sure = page.getByRole("dialog").getByRole("checkbox");
+    if (await sure.count()) await sure.check();
+    await page.getByRole("dialog").getByRole("button", { name: "Replace everything", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Replaced everything with the backup");
     await page.goto("./#/who");
     await expect(people(page)).toHaveText(["Sam (demo)", "Sam (demo)", "Add person"]);
 
-    // The new Sam starts with nothing; the demo Sam keeps 138 workouts
+    // Lists and buttons add each one's colour
+    await choose(page, "Sam (demo)");
     await page.goto("./#/dashboard");
-    await page.getByLabel("When").selectOption({ label: "All time" });
+    await expect(page.getByLabel("Who").locator("option")).toHaveText(["Sam (demo) (Teal)", "Sam (demo) (Orange)"]);
     const workouts = page.locator(".dash-tile", { has: page.getByRole("heading", { name: "Workouts" }) }).locator(".dash-big");
-    await expect(workouts).toHaveText("0");
-
-    // The second in the list is the new one (orange); removing it leaves the demo Sam and all their history
     await page.goto("./#/settings");
     const list = page.getByRole("region", { name: "People" });
-    await expect(list.getByRole("button", { name: "Remove Sam (demo)" })).toHaveCount(2);
-    await list.getByRole("button", { name: "Remove Sam (demo)" }).nth(1).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Remove Sam (demo)" }).click();
+    await expect(list.getByRole("button", { name: /^Remove Sam/ })).toHaveText(["Remove Sam (demo) (Teal)", "Remove Sam (demo) (Orange)"]);
+    await list.getByRole("button", { name: "Remove Sam (demo) (Orange)" }).click();
+    await expect(page.getByRole("dialog").getByRole("heading")).toHaveText("Remove Sam (demo) (Orange)?");
+    await page.getByRole("dialog").getByRole("button", { name: "Remove Sam (demo) (Orange)" }).click();
     await expect(page.getByText("Who's training?")).toBeVisible();
     await expect(people(page)).toHaveText(["Sam (demo)", "Add person"]);
     await choose(page, "Sam (demo)");
     await page.goto("./#/settings");
-    await expect(page.getByRole("region", { name: "Colour" }).getByRole("radio", { name: "Teal" })).toBeChecked();
+    await expect(page.getByRole("region", { name: "People" }).getByRole("button", { name: "Remove Sam (demo)", exact: true })).toBeVisible();
     await page.goto("./#/dashboard");
     await page.getByLabel("When").selectOption({ label: "All time" });
     await expect(workouts).toHaveText("138");

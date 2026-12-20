@@ -6,7 +6,8 @@ J.F.D.I. plans your training, runs each workout with you, and keeps track of how
 
 Everyone in the household has their own name and colour. The colour frames every screen, top and bottom, and marks their name and the tab you're on, so nobody logs a workout as the wrong person. In dark mode each colour is shown a shade lighter, with dark words on its buttons, so it reads well.
 
-- **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour. It starts on a colour nobody has yet, and each colour says who already has it.
+- **Add someone:** tap your name at the top, then **Add person**. Choose a name and a colour. It starts on a colour nobody has yet, and each colour says who already has it. A name someone here already has is turned down, saying so, so add an initial or a nickname instead. Renaming yourself works the same way.
+- **Two people with the same name:** this can still happen when the same name is added on two devices before they sync. Lists and buttons then add each one's colour, such as "Alex (Purple)" and "Alex (Blue)", so you can tell which is which.
 - **Change person:** tap the name at the top and pick someone else. The app remembers who was last using it.
 - **Put people in order:** on Who's training, drag a person to where you want them (on a touch screen, hold them first). With a keyboard, Shift and an arrow moves the one you're on. The order is the same on every synced device, and in the dashboard's list, and it's kept in backups.
 - **Change your name, picture or colour:** in **Settings**. A picture shows at the top of the screen and on Who's training instead of your initial, ringed in your colour. After choosing one, drag it to frame the part you want and use **Zoom** to go closer; the circle shows what's kept. It's kept small, so it syncs and goes into backups. **Remove picture** goes back to the initial. A new colour shows straight away, here and on the other synced devices. Each colour says who else has it.
@@ -14,14 +15,18 @@ Everyone in the household has their own name and colour. The colour frames every
 
 ## Building a programme
 
-Programmes are built on the **Programme** tab. Give a new one a name and tap **Create**. You land on its **plan**, where everything about the programme is set. **Save** sits at the top of the plan whenever there are unsaved changes.
+Programmes are built on the **Programme** tab. Give a new one a name and tap **Create**. Each programme needs its own name, so a name another programme has is turned down, saying so. You land on its **plan**, where everything about the programme is set. **Save** sits at the top of the plan whenever there are unsaved changes.
 
 **Make a copy**, near the bottom of a programme's plan, starts a new programme just like it, to change separately, such as a version for someone else. Nobody is moved onto the copy.
 
 ### Schedule
 
-- **Set days:** workouts are on fixed weekdays, such as Monday and Thursday. The calendar decides which workout is due, and a missed one stays missed.
-- **Ad hoc:** workouts are done in order, on whichever days suit. A missed one stays next up. **Rest days between workouts** sets the minimum gap.
+- **Set days:** workouts are on fixed weekdays, such as Monday and Thursday. The calendar decides which workout is due, and a missed one stays missed. Each weekday is one of:
+    - **Workout:** a workout from the plan.
+    - **Walk:** a planned walk; Today shows the walk box straight away that day.
+    - **Rest:** a day off on purpose. Today says it's a rest day.
+    - **Free:** nothing planned; Today says "Nothing planned today". Train if you want to; nothing is missed.
+- **Ad hoc:** workouts are done in order, on whichever days suit. A missed one stays next up. **Rest days between workouts** sets the minimum gap: **Any** (train on any day, even the day after), or at least 1, 2 or 3 days off between workouts.
 
 ### Workouts repeat every
 
@@ -37,13 +42,15 @@ Inside a workout, **Choose exercises** shows two lists: every exercise on the le
 
 - Highlight exercises on the left and press **>** to add them, or **>>** to add everything shown.
 - Highlight exercises on the right and press **<** to take them out, or **<<** to clear the workout.
-- Search, or pick a movement or kit, to narrow the left-hand list. **Any kit** can be changed to what an exercise is done with, such as Dumbbells, or kit it needs, such as Rings.
+- Search, or pick a movement or kit, to narrow the left-hand list. **Any kit** can be changed to what an exercise is done with, such as Dumbbells, or other kit your gyms have that exercises need, such as a bench. Only kit your gyms have is listed.
 - **For the shoulders:** **Prone Y raise** (face down on the incline bench, arms up in a Y) and **Push-up plus** (a push-up that pushes the floor away at the top) train the muscles that hold the shoulder blades in place, so the upper traps don't take over.
 - **Not in the list?** Tap **+ New exercise** below the lists to add your own. It goes straight into the workout.
 
 ### The workout list
 
-Below the lists is the workout itself, in order. Drag rows to reorder them. Each row has its **weight**, **sets** and **reps** (or time, distance or calories, depending on the exercise). Reps can be a single number or a range such as 8-12.
+Below the lists is the workout itself, in order. Drag rows to reorder them. Each row has its **weight**, **sets** and **reps** (or time, distance or calories, depending on the exercise). Reps can be a single number or a range such as 8-12. A number that won't do, such as 0 sets, says why right beside the box, and isn't used until it's put right.
+
+**Save** says plainly what needs fixing first, such as a workout with no exercises or no name, or a week with no workouts.
 
 ### Supersets and giant sets
 
@@ -95,7 +102,7 @@ The wording of each level can be changed. When the daily check is on, each exerc
 
 ### Using a programme
 
-**Use this programme** sets it as the current person's programme from a start date. **Change start date** moves it. Two people can use the same programme.
+**Use this programme** sets it as the current person's programme from a start date. To move it, change the **Started on** date and tap **Change start date**, which appears once the date is changed. Two people can use the same programme.
 
 **Starting weights:** open the person's starting weights below the start date to give them their own weight for any exercise. For example, you might start a squat at 60kg while someone else on the same programme starts at 25kg. Anything not changed uses the programme's weight, and **Use 30kg** (or whatever the programme's is) goes back to it. Once someone has done an exercise, it goes up from what they actually lifted.
 
@@ -103,7 +110,7 @@ The wording of each level can be changed. When the daily check is on, each exerc
 
 Add exercises the app doesn't come with, such as an ab wheel rollout. Open **Edit exercises** on the Programme tab, or **+ New exercise** while choosing exercises for a workout.
 
-- **Name:** what it's called. No two exercises can share a name.
+- **Name:** what it's called, up to 80 letters (it says so when you reach that). No two exercises can share a name: it says which one it clashes with, one you've added or one the app comes with, so you can use that one instead.
 - **Movement:** squat, hinge, push, pull and so on, for filtering and swaps.
 - **Like:** an exercise family it's like, such as Flexion core for an ab wheel rollout, so it's offered as a swap for those exercises and they for it.
 - **What it counts:** weight and reps, reps, time, distance or calories.
@@ -119,14 +126,14 @@ The app knows what kit you have, so it never asks for a weight you can't load. O
 
 Gyms are shared by everyone. If someone else trains at the gym you're changing, it says so, because their targets round to the kit too. You can add a gym and change its kit on any device; removing a gym is done on the home PC.
 
-- **Gyms:** home is the first. Add others, such as a hotel gym, with **+ Add a gym**, starting from a copy of one you have, a typical home gym, or nothing. Home can't be removed. Removing any other gym, on the PC, sends anyone training there back home.
+- **Gyms:** home is the first. Add others, such as a hotel gym, with **+ Add a gym**, starting from a copy of one you have, a typical home gym, or nothing. Each gym needs its own name: a name another gym has is turned down, and clearing the name puts the old one back, both saying so. Home can't be removed. Removing any other gym, on the PC, names who trains there and sends them back home.
 - **Bars:** each bar's name, type and weight, such as a 25kg trap bar. An exercise that starts at "just the bar" starts at that bar's weight. If a programme someone trains with here uses a bar this gym doesn't have, such as a junior bar, it says so, with the weight targets are assuming; check the weight and choose **Add** to put the bar in the gym.
 - **Plates:** how many of each size, counting every plate (a pair is 2). Plates from every set are used together, and only matching pairs go on a bar.
 - **Dumbbells:** fixed pairs, with a tick for each pair that's there to use (untick one that's lent out), and loadable handles once you've entered a handle's weight. Plates go on both ends of both handles, so the handles only use a plate size you have 4 of; until then a note says so beside them.
 - **Weighted kit:** anything that comes in fixed weights, such as kettlebells, sandbags or medicine balls. Name it with **+ Add weighted kit**, then add each weight and how many you have. Exercises done with it (see **Your exercises**) round to those weights. They go up in big steps, so a new one builds reps to the top of the range before moving up to the next weight. Removing weighted kit that your own exercises are done with asks first, naming them, as they can't round to a weight without it, and what an exercise is done with can't change once it's been used. Adding it back with the same name puts them right.
 - **Other kit:** racks, benches, stations and anything else. Change a name or type in place: the item stays the same one, so exercises that need it keep working. To train with something new, such as an ab wheel, add it here, then add an exercise that needs it under **Your exercises**.
 
-Changes save as you go.
+Changes save as you go. A number that won't do, such as 0 plates or a weight already on the list, says why beside the box and isn't saved. Each piece of kit in a gym needs its own name; a second plate set added with **+ Add a plate set** is called "Plates 2", and so on.
 
 **Counts as:** the app's exercises say what they need in their own words: a rack, a GHD, bumper plates. So each piece of kit (apart from bars, which have a type) says which of those it is, in **counts as**. Kit you've added that looks like something on that list shows under **Match your kit**, with a best guess from its name; check them and save them in one go. Kit added while others are waiting gets its own guess, and is saved with them. Choose **Nothing on the list** for kit that isn't any of them. Swaps on the day only offer what this gym can do, once its kit is matched.
 
@@ -144,11 +151,11 @@ Today shows what's next, with the targets for each exercise. A tag beside a targ
 - **How are you today?** If the daily check is on, pick Green, Amber or Red first. The workout below changes to match, and the pick is saved straight away, so Red days are recorded too.
 - **Start workout** begins it.
 - **Skip to next workout** (ad hoc) moves on to the next one in order. **Undo**, at the foot of the screen, takes it back.
-- **Rest days:** Today says which workout is next and on which day, such as "B is next, on Thursday"; just after a workout it also says how many rest days come first, not counting the day you trained. **Train today anyway** appears on a rest day.
+- **Rest days:** Today says which workout is next and on which day, such as "B is next, on Thursday"; just after a workout it also says how many rest days come first, not counting the day you trained. With an ad hoc programme, **Train today anyway** appears on a rest day; with set days, **Do a different workout today** does the same job.
 - **Do a different workout today** (set days) runs another day's workout.
 - **Make this a deload week** starts a 7-day deload, if the programme allows it. A note says when it ends and what comes after, from the programme's After a deload setting: such as "Afterwards, each lift restarts from what you did in week 2 of this block", or "Afterwards, weights pick up from before it". **End deload** finishes it early.
 - **New block:** at the start of a block, a note says which week's numbers it's starting from. **Use week 3's numbers** moves it on a week at a time, and **Back to week 2's numbers** steps back again.
-- **Walks:** log a walk with its minutes. On a planned walk day this is shown straight away.
+- **Walks:** log a walk with its minutes, in whole minutes. On a planned walk day (set on that weekday in the programme) this is shown straight away.
 
 Left open overnight, Today moves on to the new day by itself when the screen is woken, so a check-in or workout goes on the day it's done.
 
@@ -199,18 +206,18 @@ Every workout, newest first. Tap one to open its day.
 
 On a PC, J.F.D.I. opens on the dashboard: everything at a glance on a wide screen, for one person at a time. It reads the same data as the tablet, so with sync on, a workout finished on the tablet shows within a second or two. On the other screens, the **Dashboard** tab brings you back; on a tablet it isn't offered.
 
-- **Down the left:** the views, and links to the rest of the app. More views (Lifts, Balance, Body and wellbeing, Programme, Compare) come in later updates.
-- **Across the top:** **Who**, and **When**: this programme (the default), this phase, this block, the last 4 weeks, 12 weeks, 6 months or year, all time, or any two dates. Everything on the screen follows them. The address keeps them too, so a bookmark opens the dashboard just as it was.
-- **Overview:** workouts done (against those planned, when the programme has set days), weight lifted (kilos times reps, against the same length of time before), bodyweight and the next goal, and Green, Amber and Red days. Then:
+- **Down the left:** the seven views, and links to the rest of the app. The **Dashboard** tab opens it where you left it on this PC, the same view, person, period and filters.
+- **Across the top:** **Who**, and **When**: this programme (the default), this phase, this block (with no programme on the go, these three show the last 12 weeks, and say so), the last 4 weeks, 12 weeks, 6 months or year, all time, or any two dates. Everything on the screen follows them. The address keeps them too, so a bookmark opens the dashboard just as it was.
+- **Overview:** workouts done (against those planned, when the programme has set days), weight lifted (kilos times reps, against the same length of time before; when there was too little before to compare, it says so rather than giving a huge percentage), bodyweight and the next goal, and Green, Amber and Red days. Then:
     - **Calendar:** a month, 3 months, 6 months or a year, ending where the period chosen under **When** ends. A month or 3 months show a row for each week, labelled with the Monday it begins, and the workout done each day. 6 months or a year show a compact grid, a column a week with Monday at the top; hover a day to see its week summed up. A square's colour is the day's check-in, a dot a workout, and a ring a walk.
     - **Strength:** switch between **Estimated max** (worked out from weight and reps) and **Heaviest set** (the heaviest weight lifted) for every chart at once. Tick the lifts to show; the dashboard remembers them for each person. The first chart puts every ticked lift on one chart as its change since the start of the period. Below, a chart for each: its lowest and highest values, the latest at the end of the line, a crown on the best session, and the programme's blocks shaded behind. A block's band runs as long as sessions were logged in it.
     - **Latest sessions.**
-- **Lifts:** one exercise in depth. Pick it under **Lift** (grouped by family), or click a lift's name on the Overview. Its chart shows **Estimated max**, **Heaviest set** or **Weight lifted** each session, with the programme's blocks behind, a gold ring on each new best (a best ever, not just in the period) and a crown on the best of the period. **Compare with** adds up to 3 more lifts to the chart; × takes one off. Below: its **best for each number of reps** (the heaviest weight lifted for at least that many reps, so a set of 5 counts for 1 to 5), in the period and ever, with the one-rep max each points to, and a crown where the period set a new best; and **every set** logged for it, with what it stood in for when swapped.
+- **Lifts:** one exercise in depth. An exercise with nothing to draw for the chosen chart, such as a carry under Estimated max, says how many sessions it had and that its sets are listed below. Pick it under **Lift** (grouped by family), or click a lift's name on the Overview. Its chart shows **Estimated max**, **Heaviest set** or **Weight lifted** each session, with the programme's blocks behind, a gold ring on each new best (a best ever, not just in the period) and a crown on the best of the period. **Compare with** adds up to 3 more lifts to the chart; × takes one off. Below: its **best for each number of reps** (the heaviest weight lifted for at least that many reps, so a set of 5 counts for 1 to 5), in the period and ever, with the one-rep max each points to, and a crown where the period set a new best; and **every set** logged for it, with what it stood in for when swapped.
 - **Body and wellbeing:** bodyweight, each weigh-in with the average of the week to it, your goals, and the cone you'd be in if on pace for them; then week by week, your Green, Amber and Red days, how workouts felt 48 hours later, and minutes walked. Hover any week for its numbers. Click a colour in a week's bar (its Red days, say) to list those days with everything written about them: the day's note, workout notes, why a workout ended early, notes on exercises and walks. Click a colour in the key above to list every day of that colour in the period that has notes.
 - **Programme:** your programme's phases (the long-term stages) and blocks (the 4 to 10 week cycles) on one timeline over the weeks, with deload weeks marked; workouts done each week (against those planned, when the programme has set days); and **block by block**, each main lift's estimated max at the end of the block and how far it moved during it, leaving out deload sessions.
 - **Balance:** sets (or weight lifted) each week by kind of movement: squat (knee-led legs), lunge, hinge (hip-led, like deadlifts), push, pull, carry, core, and the rest (arm and shoulder work, conditioning, mobility). Below, each kind's share of the period, pull sets for every push set, and how long sessions take each week.
-- **Compare:** the person and period chosen at the top set beside another person over the same dates, or beside another time: the period before, the same dates a year before, or any block trained in. A table of workouts, weight lifted, check-ins and each main lift's best estimated max, with the difference; workouts each week on the same scale; and one lift's estimated max for both on one chart (two periods line up from each one's first day).
-- **Sessions:** every session in the period in one table. Click a column to sort by it (again to reverse), pick **Amber days**, **Ended early** and the like to show only those, and search notes, exercises and workouts with the box at the top. **Save for Excel (CSV)** saves what the table shows as a file Excel opens, with "·", accents and curly quotes shown as they should be.
+- **Compare:** the person and period chosen at the top set beside another person over the same dates, or beside another time: the period before, the same dates a year before, or any block trained in. The other person is drawn in their own colour. The block the period ends in isn't offered, as that would compare it with itself. A table of workouts, weight lifted, check-ins and each main lift's best estimated max, with the difference (a percentage is left out when one is more than four times the other, as it says little); workouts each week on the same scale; and one lift's estimated max for both on one chart (two periods line up from each one's first day).
+- **Sessions:** every session in the period in one table. Click a column to sort by it (again to reverse), pick **Amber days**, **Ended early** and the like to show only those (the choice is kept in the address; with **Red days**, Red days with no workout are counted and pointed to on the calendar), and search notes, exercises and workouts with the box at the top. **Save for Excel (CSV)** saves what the table shows as a file Excel opens, with "·", accents and curly quotes shown as they should be.
 - **The side panel:** clicking a session, a day in the calendar or a point on a chart opens that day beside the view, with **Edit** and **Delete** as on the Progress tab. Drag its left edge to make it wider or narrower (double-click the edge to put it back); it stays that width next time. **Close** or Esc closes it.
 - **Keys:** **1** to **7** switch views, **/** jumps to the search box, **j** and **k** move up and down the sessions table, **Enter** opens a row, and **Esc** closes the side panel.
 
@@ -225,24 +232,25 @@ The **Settings** tab (the cog) has everything that isn't training, in four group
 
 ## Backup
 
-Everything is kept on the device, and on the home PC if you sync, so back up now and then. The app reminds you if it's been a while. Saving a backup is in **Settings** on any device; restoring and importing are on the home PC.
+Everything is kept on the device, and on the home PC if you sync, so back up now and then. Who's training reminds you if it's been a while, or if nothing on this device has been backed up yet. Saving a backup is in **Settings** on any device; restoring and importing are on the home PC.
 
-- **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage.
+- **Save a backup:** one file with everyone's programmes and history, your gyms and equipment, and your own exercises. Keep it somewhere safe, such as cloud storage. A device with nothing on it yet saves an empty backup, and says so.
 - **Share a backup:** on a tablet or phone that can share files, such as Android, this sends the backup file straight to another app, such as Google Drive or email, instead of to Downloads.
 - **Restore a backup:** brings back what's in a backup file. Choose the file, then:
   - **Add what's missing** keeps everything on this device and adds only what the backup has that this device doesn't, such as a person or sessions removed by mistake. Nothing already here changes. If the backup has one of your own exercises with the same name as one here but counting something else (time rather than weight and reps, say), it's added as a separate exercise with a number on its name, such as "Ab wheel rollout (2)", and the result says so. Rename it under **Your exercises**.
   - **Replace everything** makes this device match the backup exactly. It first lists what's on this device but not in the backup, which would be removed, including any workout under way, and warns if the backup is older than what's here. Tick **I understand these will be removed** to go ahead.
   - On a device with nothing on it yet, such as a new test copy, **Restore** simply brings everything in.
+  - A backup made by a newer version of the app says to update the app first.
 - **Undo this restore:** every restore first keeps a copy of what was on this device. **Undo this restore** puts it back, and can itself be undone. It first says what the restore brought in, which goes, and lists apart anything added since that would be removed too, such as a weigh-in, and asks you to tick **I understand these will be removed**. It's on the device the restore was done on, even a tablet after the app is reopened, and on a synced device the undo reaches the other devices too.
 - **Moving to a new tablet:** connect it to the home PC (see below) rather than restoring.
 - **Import from Rebuild Log** (on the PC): brings in history from a Rebuild Log backup for the person you choose. It asks first, naming the person. If those sessions are already in someone else's history, it says so and waits for you to tick that you mean to put them in both. Importing the same file again for the same person doesn't double anything up. **Undo this import**, under Restore a backup, puts everything back as it was before.
 
 ### Sync with the home PC
 
-Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. While the app is open on the home Wi-Fi and the PC is on, a change on one device shows on the others within a second or two. Each device carries on working without the PC; whatever's changed goes across the next time it can reach it. A dot in the top left corner shows how it stands: **green** while the PC is there, **orange** when it can't be reached. While it's orange the app keeps trying by itself, so a tablet opened before the PC is switched on goes green within about 15 seconds of the PC coming on, and its changes go across. Tap it for more. The footer shows when this device last synced.
+Keeps the tablet, phone and the PC's browser in step through a small sync program on the home PC, which also keeps a copy of everything with a dated backup each day. While the app is open on the home Wi-Fi and the PC is on, a change on one device shows on the others within a second or two. Each device carries on working without the PC; whatever's changed goes across the next time it can reach it. A dot at the top right of the screen (top left on the PC dashboard) shows how it stands: **green** while the PC is there, **orange** when it can't be reached. While it's orange the app keeps trying by itself, so a tablet opened before the PC is switched on goes green within about 15 seconds of the PC coming on, and its changes go across. Tap it to go straight to the sync card in Settings. The footer shows when this device last synced.
 
 - **Setting up the PC (once):** download the sync program from this card, unzip it, and follow its README. It starts whenever you sign in to Windows, and shows a PC address and a pairing code.
-- **Connecting a device:** type the address and pairing code here, then **Connect**. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.
+- **Connecting a device:** type the address and pairing code here, then **Connect**. The code can be typed with a space or without the dash, in small or capital letters. A brand-new device has **Connect to the home PC** on its first screen. Connect the device with the data first. If the PC and this device both already have data, choose **Use the PC's data** (a backup of this device is saved first) or **Combine both**.
 - If the same thing is changed on two devices before they sync, the later change wins. A change made after a device has heard of the other always counts, and a device whose clock is wrong is put right, so it doesn't win every time. A device whose change lost takes the PC's copy.
 - A day's walks, check-in and notes changed on two devices before they sync are kept together: a walk logged on each is two walks, and both notes are kept.
 - The first time, Chrome may ask to let the app reach devices on your local network. Choose **Allow**.

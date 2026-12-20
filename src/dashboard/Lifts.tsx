@@ -117,7 +117,9 @@ export function Lifts({ data, range, open, selected, chosen, choose }: {
         <p className="dash-readout" role="status">{hover || "Hover a point for its numbers, or click it to open that day. Gold rings are new bests, the crown the best of the period."}</p>
         {lines.some((l) => l.points.length) ? (
           <BigChart lines={lines} metric={metric} bands={blockBands(inPeriod, range)} programme={data.programme} range={range} hover={setHover} open={open} />
-        ) : <p className="hint">No {mainName.toLowerCase()} in this period.</p>}
+        ) : <p className="hint">{periodHistory.length
+          ? `${plural(periodHistory.length, "session")} of ${mainName.toLowerCase()} in this period, but no ${METRIC_NAME[metric].toLowerCase()} to draw${metric === "e1rm" ? ", as it isn't done for reps" : ""}. Its sets are listed below.`
+          : `No ${mainName.toLowerCase()} in this period.`}</p>}
       </section>
 
       <div className="dash-pair">

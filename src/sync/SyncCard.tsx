@@ -1,6 +1,6 @@
 // Connecting this device to the home PC, and how syncing is going.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Confirm } from "../shared/Confirm.tsx";
 import { formatDateTime, plural } from "../shared/format.ts";
 import { db } from "../store/db.ts";
@@ -59,7 +59,7 @@ export function SyncDot() {
   if (link !== "on" && link !== "off") return null;
   const label = link === "on" ? "Connected to the home PC" : "Can't reach the home PC";
   return (
-    <a href="#/settings" className={`sync-status sync-status-${link}`} aria-label={label} title={label}>
+    <a href="#/settings/sync" className={`sync-status sync-status-${link}`} aria-label={label} title={label}>
       <span className="sync-dot" aria-hidden="true" />
       <span className="sync-word" aria-hidden="true">{link === "on" ? "Synced" : "PC offline"}</span>
     </a>
@@ -67,6 +67,20 @@ export function SyncDot() {
 }
 
 export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
+  // Opened from the sync dot or Connect to the home PC: bring this card into view, once
+  const card = useRef<HTMLElement>(null);
+  // The cards above fill in a moment later and push it down, so it's brought back into view as they do,
+  // until the screen settles or the person scrolls themselves
+  useEffect(() => {
+    if (!location.hash.startsWith("#/settings/sync")) return;
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const timers = [0, 100, 250, 500, 900, 1500].map((ms) => setTimeout(() => { if (!stopped) card.current?.scrollIntoView({ block: "start" }); }, ms));
+    addEventListener("wheel", stop, { once: true });
+    addEventListener("touchstart", stop, { once: true });
+    addEventListener("keydown", stop, { once: true });
+    return () => { timers.forEach(clearTimeout); removeEventListener("wheel", stop); removeEventListener("touchstart", stop); removeEventListener("keydown", stop); };
+  }, []);
   const s = useSyncStatus();
   const [address, setAddress] = useState("");
   const [code, setCode] = useState("");
@@ -123,7 +137,7 @@ export function SyncCard({ saveBackup }: { saveBackup: () => Promise<void> }) {
 
   if (s === undefined) return null;
   return (
-    <section className="card" aria-labelledby="sync-heading">
+    <section className="card" aria-labelledby="sync-heading" id="sync" ref={card}>
       <h3 id="sync-heading">Sync with the home PC</h3>
       {s.config ? (
         <>
