@@ -2,6 +2,12 @@
 
 The newest version is first. The version you're running is at the bottom of every screen.
 
+## 0.47.0 · 20 December 2026
+
+- **Search finds everything.** The dashboard's search looks through the whole history, whatever the period, so an old note turns up. Tick **Only search this period** to keep it to the period.
+- **Deload weeks no longer drop the strength lines.** Their lighter weights are planned, so they're left out of the lines on the Overview, Lifts and Compare. Their sets are still listed.
+- **A second column on a big screen.** On a screen 1920 wide or more, the Overview's calendar and latest sessions sit side by side, as do bodyweight and the check-in weeks on Body and wellbeing.
+
 ## 0.46.0 · 20 December 2026
 
 - **Numbers that won't do say why.** A box with a number that can't be used, such as 0 sets, 5000kg or a plate size you already have, now says why right beside it, instead of quietly going back.

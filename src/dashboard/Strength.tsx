@@ -2,7 +2,7 @@
 // lifts to show, every chosen lift on one chart as its change since the start of the period, and a chart per
 // lift below with its scale, the programme's blocks shaded behind, and a crown on the best session.
 import { useMemo, useState } from "react";
-import { blockBands, percentChange, thinOut, type Range } from "../engine/dashboard.ts";
+import { blockBands, percentChange, thinOut, withoutDeloads, type Range } from "../engine/dashboard.ts";
 import { rankLifts } from "../engine/lifts.ts";
 import { liftSeries, type LiftPoint } from "../engine/progress.ts";
 import { crownPath, monthTicks, remember as store, t, useLiftLook, useWidth } from "./chart.ts";
@@ -42,8 +42,11 @@ export function Strength({ profileId, data, sessions, range, open, showLift }: {
   const pick = (m: Metric) => { setMetric(m); store.set("jfdi-dash-metric", m); };
 
   const [hover, setHover] = useState("");
+  // Deload weeks are planned lighter, so they're left out of the lines rather than dropping every one for a week
+  const training = useMemo(() => withoutDeloads(sessions), [sessions]);
+  const deloads = sessions.length - training.length;
   const shown = lifts.filter((l) => chosen.includes(l.exercise)).map((l) => {
-    const points = thinOut(pointsFor(liftSeries(sessions, l.exercise), metric), range);
+    const points = thinOut(pointsFor(liftSeries(training, l.exercise), metric), range);
     return { ...l, points, ...look.get(l.exercise)! };
   }).filter((l) => l.points.length);
   const bands = useMemo(() => blockBands(sessions, range), [sessions, range]);
@@ -75,7 +78,10 @@ export function Strength({ profileId, data, sessions, range, open, showLift }: {
               );
             })}
           </fieldset>
-          <p className="dash-readout" role="status">{hover || "Hover a point for its numbers, or click it to open that day."}</p>
+          {shown.length === 0 && chosen.length > 0 && deloads > 0 && (
+            <p className="hint">{training.some((s) => s.status === "done") ? "The lifts ticked were only done in deload weeks in this period, which are left out of the lines." : "Only deload weeks in this period, which are left out of the lines. Their sets are in each session."}</p>
+          )}
+          <p className="dash-readout" role="status">{hover || `Hover a point for its numbers, or click it to open that day.${deloads ? " Deload weeks are left out of the lines." : ""}`}</p>
           {shown.length > 0 && (
             <>
               <AllLifts lifts={shown} metric={metric} t0={t0} t1={t1} hover={setHover} open={open} />

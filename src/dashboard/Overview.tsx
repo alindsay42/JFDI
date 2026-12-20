@@ -34,7 +34,7 @@ export function Overview({ profile, data, range, today, open, selected, showSess
   const next = bodyweightView(data.weighIns, profile.bodyweight, today).next;
 
   return (
-    <div className="dash-overview">
+    <div className="dash-overview dash-two">
       <p className="dash-where">
         {data.programme && active
           ? <>{data.programme.name}{phase && <> · {phase.name}</>}{block && <> · {block.name}</>}{latest?.programme?.week && <> · Week {latest.programme.week}</>}</>
@@ -79,7 +79,7 @@ export function Overview({ profile, data, range, today, open, selected, showSess
 
       <Strength profileId={profile.id} data={data} sessions={inPeriod} range={range} open={open} showLift={showLift} />
 
-      <section className="dash-card" aria-labelledby="latest-heading">
+      <section className="dash-card dash-half" aria-labelledby="latest-heading">
         <div className="dash-card-head">
           <h2 id="latest-heading">Latest sessions</h2>
           {rows.length > 10 && <button type="button" className="btn btn-quiet btn-small" onClick={showSessions}>All {rows.length}</button>}

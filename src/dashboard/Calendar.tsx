@@ -69,7 +69,7 @@ export function Calendar({ data, range, today, open, selected }: {
   const rows = span === "1m" || span === "3m";
 
   return (
-    <section className="dash-card" aria-labelledby="calendar-heading">
+    <section className="dash-card dash-half" aria-labelledby="calendar-heading">
       <div className="dash-card-head">
         <h2 id="calendar-heading">Calendar</h2>
         <div className="dash-switch" role="radiogroup" aria-label="Calendar shows">

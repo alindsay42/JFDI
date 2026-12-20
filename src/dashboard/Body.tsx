@@ -34,10 +34,10 @@ export function Body({ profile, data, range, today, open }: {
     setPicked((p) => (p && p.level === level && p.week === week ? null : { level, week }));
 
   return (
-    <div className="dash-overview">
+    <div className="dash-overview dash-two">
       <Bodyweight profile={profile} data={data} range={range} today={today} open={open} />
 
-      <section className="dash-card" aria-labelledby="checks-heading">
+      <section className="dash-card dash-half" aria-labelledby="checks-heading">
         <div className="dash-card-head">
           <h2 id="checks-heading">How you've been, week by week</h2>
           <ul className="dash-legend" aria-label="Key: click a colour for its days with notes">
@@ -154,7 +154,7 @@ function Bodyweight({ profile, data, range, today, open }: {
   const view = bodyweightView(data.weighIns, profile.bodyweight, today);
   const next = view.next;
   if (!pts.length) {
-    return <section className="dash-card"><h2>Bodyweight</h2><p className="hint">No weigh-ins in this period.</p></section>;
+    return <section className="dash-card dash-half"><h2>Bodyweight</h2><p className="hint">No weigh-ins in this period.</p></section>;
   }
   // Out to the next goal when it's within reach of the chart
   const goals = (profile.bodyweight?.goals ?? []).filter((g) => inRange(g.by, { from: range.from, to: next ? next.goal.by : range.to }));
@@ -180,7 +180,7 @@ function Bodyweight({ profile, data, range, today, open }: {
   const first = pts[0]!, last = pts.at(-1)!;
   const change = Math.round((last.kg - first.kg) * 10) / 10;
   return (
-    <section className="dash-card" aria-labelledby="bw-heading">
+    <section className="dash-card dash-half" aria-labelledby="bw-heading">
       <div className="dash-card-head">
         <h2 id="bw-heading">Bodyweight</h2>
         <span className="muted">

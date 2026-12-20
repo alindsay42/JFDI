@@ -52,6 +52,8 @@ export interface DashState {
   vs: string;
   /** The Sessions filter: green, amber, red, ended, swaps or worse */
   only: string;
+  /** A search keeps to the period ("period"), rather than the whole history */
+  within: string;
 }
 
 /** A real date from the address (2026-03-01), or nothing: a bookmark with a mistyped date opens as if it had none */
@@ -71,6 +73,7 @@ export function dashHash(s: DashState, defaultWho: string): string {
   if (s.lift.length) q.set("lift", s.lift.join(","));
   if (s.vs) q.set("vs", s.vs);
   if (s.only) q.set("only", s.only);
+  if (s.within) q.set("within", s.within);
   if (s.day) q.set("day", s.day);
   const query = q.toString();
   return `#/dashboard/${s.view}${query ? `?${query}` : ""}`;
@@ -92,6 +95,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     lift: (query.get("lift") ?? "").split(",").filter(Boolean),
     vs: query.get("vs") ?? "",
     only: query.get("only") ?? "",
+    within: query.get("within") === "period" ? "period" : "",
   };
   const profile = profiles.find((p) => p.id === state.who)!;
   // Each change starts from the last one asked for, even before the screen has caught up (keys pressed quickly)
@@ -245,7 +249,8 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
             <Compare profiles={profiles} profile={profile} data={data} range={range} open={open} vs={state.vs} setVs={(vs) => update({ vs })} />
           )}
           {data && range && state.view === "sessions" && (
-            <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} only={state.only} setOnly={(only) => update({ only }, true)} />
+            <Sessions profile={profile} data={data} range={range} today={today} query={state.q} open={open} selected={state.day} only={state.only} setOnly={(only) => update({ only }, true)}
+              periodOnly={state.within === "period"} setPeriodOnly={(on) => update({ within: on ? "period" : "" }, true)} />
           )}
         </main>
         <Version />
