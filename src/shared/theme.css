@@ -858,3 +858,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 .undo-bar.is-raised { bottom: calc(96px + env(safe-area-inset-bottom)); }
+/* Narrow phones (320 wide): boxes in a row shrink and wrap rather than pushing the screen sideways */
+.field, .goal-form > * { min-width: 0; max-width: 100%; }
+.drag-list > li, .ex-row > *, .ex-fields { min-width: 0; max-width: 100%; }
+.prog, .prog-toggle { min-width: 0; max-width: 100%; white-space: normal; }
+@media (max-width: 400px) { .ex-name { min-width: 0; flex-basis: 8em; } }
+/* A long one-word name wraps itself, never the Change label, and the initial stays round */
+.you-name { min-width: 0; }
+.you-name .person-initial, .you-name .person-photo { flex-shrink: 0; }
+.you-switch { white-space: nowrap; flex-shrink: 0; }
