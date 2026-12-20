@@ -123,8 +123,8 @@
 }
 .dash-weeks.is-tall .dash-day { min-height: 64px; }
 .dash-weeks.is-tall .dash-day-w { white-space: normal; line-height: 1.15; }
-/* A narrow calendar (the side panel open) drops the week's sum, which the label's hover still gives */
-@container (max-width: 760px) {
+/* A narrow calendar (the side panel open, or two columns at 1920) drops the week's sum, which the label's hover still gives */
+@container (max-width: 1000px) {
   .dash-weeks-head, .dash-week { grid-template-columns: 6em repeat(7, minmax(0, 1fr)); }
   .dash-week-sum, .dash-weeks-head span:last-child { display: none; }
 }
@@ -382,3 +382,8 @@
 .dash-overlay-a-dot { fill: var(--you-text); }
 .dash-overlay-b-dot { fill: var(--other, var(--muted)); }
 .dash-scope { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+/* Latest sessions beside the calendar (two columns at 1920): a tighter date, and one line a row */
+@container (max-width: 760px) {
+  .dash-latest button { grid-template-columns: 9.5em minmax(0, 1fr) auto 16px; gap: 12px; }
+  .dash-latest button > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}

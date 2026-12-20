@@ -179,7 +179,11 @@ function Overlay({ a, b, exercise, people, hover, open }: {
     .flatMap((p) => (p.e1rm === null ? [] : [{ date: p.date, value: p.e1rm, best: p.best }]));
   const lines = [{ side: a, cls: "dash-overlay-a", points: pts(a) }, { side: b, cls: "dash-overlay-b", points: pts(b) }];
   const all = lines.flatMap((l) => l.points);
-  if (!all.length) return <p className="hint">Neither has this lift in the period.</p>;
+  if (!all.length) {
+    // Done only in deload weeks, which the line leaves out: say so rather than that it wasn't done
+    const deloadOnly = [a, b].some((s) => s.sessions.some((x) => x.status === "done" && x.deload && x.date >= (s.range.from ?? "") && x.date <= s.range.to && x.exercises.some((e) => e.exercise === exercise)));
+    return <p className="hint">{deloadOnly ? "Only deload weeks in this period for this lift, which are left out of the lines." : "Neither has this lift in the period."}</p>;
+  }
   const start = (s: Side) => t(s.range.from ?? lines.find((l) => l.side === s)!.points[0]?.date ?? s.range.to);
   // Two people share the dates; two periods line up from each one's first day
   const pos = (s: Side, d: string) => (people ? t(d) : t(d) - start(s));

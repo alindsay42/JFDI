@@ -78,6 +78,9 @@ export function Strength({ profileId, data, sessions, range, open, showLift }: {
               );
             })}
           </fieldset>
+          {shown.length === 0 && chosen.length > 0 && deloads > 0 && (
+            <p className="hint">{training.some((s) => s.status === "done") ? "The lifts ticked were only done in deload weeks in this period, which are left out of the lines." : "Only deload weeks in this period, which are left out of the lines. Their sets are in each session."}</p>
+          )}
           <p className="dash-readout" role="status">{hover || `Hover a point for its numbers, or click it to open that day.${deloads ? " Deload weeks are left out of the lines." : ""}`}</p>
           {shown.length > 0 && (
             <>

@@ -288,6 +288,23 @@ test("strength lines leave out deload weeks, though their sets are still listed"
   await expect(page.locator(".dash-readout").first()).toContainText("Deload weeks are left out of the lines.");
 });
 
+test("a period of only deload weeks says so, rather than that there's nothing to draw", async ({ page }) => {
+  await samDemo(page);
+  // 7 to 11 September 2026 is one of the demo's deload weeks
+  await page.goto("./#/dashboard/lifts?when=custom&from=2026-09-07&to=2026-09-11&lift=back-squat");
+  await expect(page.getByText("Only deload weeks in this period, which are left out of the lines. Its sets are listed below.")).toBeVisible();
+  await expect(page.getByText(/isn't done for reps/)).toHaveCount(0);
+  await expect(page.locator(".dash-sets li").first()).toBeVisible();
+
+  await page.keyboard.press("1");
+  await expect(page.getByText("Only deload weeks in this period, which are left out of the lines. Their sets are in each session.")).toBeVisible();
+
+  // Against a year before, when there was nothing
+  await page.goto("./#/dashboard/compare?when=custom&from=2026-09-07&to=2026-09-11&vs=lastYear");
+  await expect(page.getByText("Only deload weeks in this period for this lift, which are left out of the lines.")).toBeVisible();
+  await expect(page.getByText("Neither has this lift in the period.")).toHaveCount(0);
+});
+
 test.describe("on a screen 1920 wide", () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
   test("the middle gets a second column of panels, back to one when the side panel opens", async ({ page }) => {
