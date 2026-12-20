@@ -873,3 +873,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 .you-name .person-initial, .you-name .person-photo { flex-shrink: 0; }
 .you-switch { white-space: nowrap; flex-shrink: 0; }
 #sync { scroll-margin-top: 12px; }
+/* Kit rows: a long "counts as" list shrinks to fit a narrow phone rather than pushing the screen sideways */
+.kit-row > *, .counts-as { min-width: 0; max-width: 100%; }
+.counts-as { flex-wrap: wrap; }
+.counts-as select { min-width: 0; max-width: 100%; flex: 1 1 10rem; }
