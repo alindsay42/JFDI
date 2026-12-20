@@ -85,13 +85,13 @@ export function Body({ profile, data, range, today, open }: {
         <section className="dash-card" aria-labelledby="walks-heading">
           <div className="dash-card-head">
             <h2 id="walks-heading">Walking</h2>
-            <span className="muted">{plural(sum("walks"), "walk")}, {sum("walkMinutes")} minutes</span>
+            <span className="muted">{plural(sum("walks"), "walk")}, {plural(sum("walkMinutes"), "minute")}</span>
           </div>
           <p className="dash-readout" role="status">{hover.walks || "Minutes walked each week. Hover a week."}</p>
           <WeekChart
             rows={rows}
             series={[{ key: "walkMinutes", name: "Minutes", colour: "var(--series-3)" }]}
-            label={`Walking by week: ${sum("walkMinutes")} minutes in all`}
+            label={`Walking by week: ${plural(sum("walkMinutes"), "minute")} in all`}
             describe={(r) => `${wc(r)}: ${r.walks ? `${plural(r.walks, "walk")}, ${r.walkMinutes} minutes` : "no walks"}`}
             hover={say("walks")}
           />

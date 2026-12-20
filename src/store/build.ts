@@ -1,5 +1,6 @@
 // Saving programmes from Build mode. Edits go into a draft as they're made, so nothing is lost if the
 // tablet sleeps; Save checks the programme and makes it the version everyone running it uses.
+import { sameName } from "./profiles.ts";
 import { placesOf } from "../build/model.ts";
 import { asFile, type Programme } from "../formats/programme.ts";
 import { checkAgainstLibrary, validateProgramme } from "../formats/validate.js";
@@ -71,6 +72,8 @@ export async function saveProgramme(db: JfdiDatabase, p: Programme, now = new Da
   const saved: Programme = { ...p, updatedAt: now.toISOString() };
   const problems = programmeProblems(saved);
   if (problems.length) throw new SaveError(problems);
+  const twin = (await db.programmes.toArray()).find((o) => o.id !== p.id && sameName(o.name, p.name));
+  if (twin) throw new SaveError([`There's already a programme called ${twin.name}. Give this one a different name, so the two can be told apart.`]);
   await db.transaction("rw", [db.programmes, db.profiles, db.settings], async () => {
     await db.programmes.put(asFile(saved));
     const runners = await db.profiles.filter((pr) => pr.programmes.active?.programme === p.id).toArray();

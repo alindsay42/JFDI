@@ -1,6 +1,7 @@
 // The PC dashboard: the views down the left, one filter bar for who and when, and a side panel with the day
 // or session clicked. What's shown lives in the address (#/dashboard/sessions?who=andrew&when=12w), so any
 // view can be bookmarked or reopened as it was.
+import { personLabel } from "../store/profiles.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { periodRange, PERIODS, PERIOD_NAMES, type PeriodKey, type Range } from "../engine/dashboard.ts";
@@ -49,6 +50,8 @@ export interface DashState {
   lift: string[];
   /** What Compare sets beside the person and period: person:id, before, lastYear or block:id@from */
   vs: string;
+  /** The Sessions filter: green, amber, red, ended, swaps or worse */
+  only: string;
 }
 
 /** A real date from the address (2026-03-01), or nothing: a bookmark with a mistyped date opens as if it had none */
@@ -67,6 +70,7 @@ export function dashHash(s: DashState, defaultWho: string): string {
   if (s.q) q.set("q", s.q);
   if (s.lift.length) q.set("lift", s.lift.join(","));
   if (s.vs) q.set("vs", s.vs);
+  if (s.only) q.set("only", s.only);
   if (s.day) q.set("day", s.day);
   const query = q.toString();
   return `#/dashboard/${s.view}${query ? `?${query}` : ""}`;
@@ -87,6 +91,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     day: dateOr(query.get("day")),
     lift: (query.get("lift") ?? "").split(",").filter(Boolean),
     vs: query.get("vs") ?? "",
+    only: query.get("only") ?? "",
   };
   const profile = profiles.find((p) => p.id === state.who)!;
   // Each change starts from the last one asked for, even before the screen has caught up (keys pressed quickly)
@@ -96,6 +101,15 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
     stateRef.current = { ...stateRef.current, ...change };
     setHash(dashHash(stateRef.current, current.id), replace);
   };
+  // Coming back to the dashboard opens it where this person left it, on this PC (not the side panel's day)
+  const lastKey = `jfdi-dash-last:${current.id}`;
+  const bare = params.length === 0 && [...query.keys()].length === 0;
+  useEffect(() => {
+    const saved = bare ? remember.get(lastKey) : null;
+    if (saved && saved.startsWith("#/dashboard/")) setHash(saved, true);
+  }, []);
+  const here = dashHash({ ...state, day: "" }, current.id);
+  useEffect(() => { if (!bare) remember.set(lastKey, here); }, [here, bare, lastKey]);
   const updateRef = useRef(update);
   updateRef.current = update;
   const search = useRef<HTMLInputElement>(null);
@@ -188,13 +202,13 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
           <label className="dash-field">
             <span>Who</span>
             <select value={state.who} onChange={(e) => update({ who: e.target.value, day: "" })}>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {profiles.map((p) => <option key={p.id} value={p.id}>{personLabel(p, profiles)}</option>)}
             </select>
           </label>
           <label className="dash-field">
             <span>When</span>
             <select value={state.when} onChange={(e) => update({ when: e.target.value as PeriodKey })}>
-              {PERIODS.map((p) => <option key={p} value={p}>{PERIOD_NAMES[p]}</option>)}
+              {PERIODS.map((p) => <option key={p} value={p}>{PERIOD_NAMES[p]}{!active && (p === "programme" || p === "phase" || p === "block") ? " (none on the go: the last 12 weeks)" : ""}</option>)}
             </select>
           </label>
           {state.when === "custom" && (
@@ -231,7 +245,7 @@ export function Dashboard({ profiles, current }: { profiles: JFDIProfile[]; curr
             <Compare profiles={profiles} profile={profile} data={data} range={range} open={open} vs={state.vs} setVs={(vs) => update({ vs })} />
           )}
           {data && range && state.view === "sessions" && (
-            <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} />
+            <Sessions profile={profile} data={data} range={range} query={state.q} open={open} selected={state.day} only={state.only} setOnly={(only) => update({ only }, true)} />
           )}
         </main>
         <Version />

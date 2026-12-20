@@ -11,7 +11,7 @@ import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
 import { missingBars } from "../engine/bars.ts";
 import { missingKit, unmatched, withGuesses } from "../engine/kit.ts";
-import { AddBar, barName } from "../shared/AddBar.tsx";
+import { aBar, AddBar } from "../shared/AddBar.tsx";
 import { KitNotes } from "../shared/Equipment.tsx";
 import { library } from "../store/household.ts";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -150,7 +150,7 @@ function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDI
     <>
       {home && missing.map((m) => (
         <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
-          lead={<><strong>This programme uses a {barName(m.barType).toLowerCase()}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
+          lead={<><strong>This programme uses {aBar(m.barType)}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
       ))}
       {home && lacking.length > 0 && <KitNotes gymName={home.kit.name} lacking={lacking} unmatched={unmatched(home.kit.items).length > 0} title="Kit this programme needs" />}
       <section className="card" aria-labelledby="plan-heading">

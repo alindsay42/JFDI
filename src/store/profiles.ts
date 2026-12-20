@@ -13,6 +13,23 @@ export const PROFILE_COLOURS = [
   { name: "Slate", hex: "#475569" },
 ] as const;
 
+/** Two names that read the same, whatever the capitals or spaces. */
+export const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+
+/** A colour's name, for telling apart two people with the same name. */
+export const colourName = (hex: string) => PROFILE_COLOURS.find((c) => c.hex === hex.toLowerCase())?.name ?? "own colour";
+
+/**
+ * A person's name as lists and buttons show it: with their colour when someone else has the same name, so
+ * two Alexes can be told apart (they can arrive through Combine, or the same name added on two devices).
+ */
+export function personLabel(p: { id: string; name: string; colour: string }, all: ReadonlyArray<{ id: string; name: string; colour: string }>): string {
+  const twins = all.filter((o) => o.id !== p.id && sameName(o.name, p.name));
+  if (!twins.length) return p.name;
+  const colour = colourName(p.colour);
+  return twins.some((o) => colourName(o.colour) === colour) ? `${p.name} (${colour}, ${p.id})` : `${p.name} (${colour})`;
+}
+
 /** A profile id from a name: lower case, letters and digits joined by hyphens, unique among `taken`. */
 export function profileId(name: string, taken: Iterable<string>): string {
   const base =

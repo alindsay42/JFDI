@@ -9,6 +9,8 @@ export const BAR_TYPES: Array<[string, string]> = [
 ];
 
 export const barName = (barType: string) => BAR_TYPES.find(([t]) => t === barType)?.[1] ?? `${barType} bar`;
+/** "a trap bar", "an EZ curl bar": the bar's name in lower case, with the right a or an. */
+export const aBar = (barType: string) => { const n = barName(barType).toLowerCase(); return `${/^[aeiou]/.test(n) ? "an" : "a"} ${n}`; };
 
 export function AddBar({ gym, barType, kg, lead }: { gym: Gym; barType: string; kg: number; lead: ReactNode }) {
   const name = barName(barType);

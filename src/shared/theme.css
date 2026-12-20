@@ -861,3 +861,5 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--surface); color: var(--text); box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
 }
 .undo-bar.is-raised { bottom: calc(96px + env(safe-area-inset-bottom)); }
+.name-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.field-wrap { flex-wrap: wrap; }

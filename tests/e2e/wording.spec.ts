@@ -101,3 +101,40 @@ test("an exercise of your own can't share a name, and says which it clashes with
   await expect(page.getByLabel("Exercise name")).toHaveValue("x".repeat(80));
   await expect(page.getByText("That's the longest a name can be: 80 letters.")).toBeVisible();
 });
+
+test("programmes, gyms and kit can't share a name, and a blank gym name goes back, saying so", async ({ page }) => {
+  await samDemo(page);
+  await page.goto("./#/programme");
+  await page.getByLabel("Name").fill("demo: TWO-session strength");
+  await expect(page.getByRole("alert")).toHaveText("There's already a programme called Demo: two-session strength. Choose a different name.");
+  await expect(page.getByRole("button", { name: "Create" })).toBeDisabled();
+
+  await page.goto("./#/equipment");
+  const gymName = page.getByLabel("Gym name");
+  await gymName.fill("");
+  await gymName.blur();
+  await expect(page.getByRole("alert").filter({ hasText: "A gym needs a name, so it's still Home gym." })).toBeVisible();
+  await expect(gymName).toHaveValue("Home gym");
+  await page.getByRole("button", { name: "+ Add a gym" }).click();
+  await page.getByLabel("New gym name").fill("home GYM");
+  await expect(page.getByRole("alert").filter({ hasText: "There's already a gym called Home gym" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add gym" })).toBeDisabled();
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  // Kit: a typed name that's taken is turned down; a second plate set gets a number
+  const other = page.getByRole("region", { name: "Other kit" });
+  const first = (await other.locator(".name-input").first().inputValue());
+  await page.getByLabel("New kit name").fill(first.toUpperCase());
+  await expect(other.getByRole("alert")).toHaveText(`There's already ${first} here`);
+  await expect(other.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  const second = other.locator(".name-input").nth(1);
+  await second.fill(first);
+  await second.blur();
+  await expect(other.getByRole("alert").filter({ hasText: `There's already ${first} here. Choose a different name; this isn't saved.` })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Other kit" }).locator(".name-input").nth(1)).not.toHaveValue(first);
+
+  const plates = page.getByRole("region", { name: "Plates" });
+  await plates.getByRole("button", { name: "+ Add a plate set" }).click();
+  await expect(plates.getByLabel("Plates 2: name")).toBeVisible();
+});

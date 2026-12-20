@@ -22,14 +22,23 @@ export function useLiftLook(sessions: ProgressData["sessions"]): Map<string, { c
 export const t = (d: string) => Date.parse(`${d}T12:00:00Z`);
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 
-/** A label at the 1st of each month between two times (every other month over 200 days, every third over 400) */
+/**
+ * Labels at the 1st of months between two times: every month, then every 2nd (over 200 days), 3rd (400), 6th
+ * (700) or 12th (1500). Over 300 days the first label and each January carry the year; yearly ones are just it.
+ */
 export function monthTicks(t0: number, t1: number): Array<{ at: number; label: string }> {
   const ticks: Array<{ at: number; label: string }> = [];
+  const days = (t1 - t0) / 864e5;
+  const step = days > 1500 ? 12 : days > 700 ? 6 : days > 400 ? 3 : days > 200 ? 2 : 1;
   const d = new Date(t0);
   d.setUTCDate(1);
   d.setUTCMonth(d.getUTCMonth() + 1);
-  const step = t1 - t0 > 400 * 864e5 ? 3 : t1 - t0 > 200 * 864e5 ? 2 : 1;
-  for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + step)) ticks.push({ at: d.getTime(), label: month.format(d) });
+  while (step >= 6 && d.getUTCMonth() % step !== 0) d.setUTCMonth(d.getUTCMonth() + 1);
+  for (; d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + step)) {
+    const year = String(d.getUTCFullYear());
+    const label = step === 12 ? year : days > 300 && (!ticks.length || d.getUTCMonth() === 0) ? `${month.format(d)} ${year}` : month.format(d);
+    ticks.push({ at: d.getTime(), label });
+  }
   return ticks;
 }
 

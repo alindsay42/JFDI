@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { JfdiDatabase } from "../../src/store/db.ts";
 import { addProfile, getPeople, inOrder, setPeopleOrder } from "../../src/store/profiles.ts";
 
@@ -31,4 +31,20 @@ it("keeps the order in a backup, and a restore puts it back", async () => {
   await setPeopleOrder(db, []);
   await restoreBackup(db, backup);
   expect((await getPeople(db)).map((x) => x.id)).toEqual(["brodie", "diane", "andrew"]);
+});
+
+describe("telling two people with the same name apart", () => {
+  it("adds their colour only when someone else has the same name, and the id if the colour's the same too", async () => {
+    const { personLabel, sameName, colourName } = await import("../../src/store/profiles.ts");
+    const a = { id: "alex", name: "Alex", colour: "#7c3aed" };
+    const b = { id: "alex-2", name: "alex ", colour: "#2563eb" };
+    const c = { id: "sam", name: "Sam", colour: "#7c3aed" };
+    expect(sameName("Alex", " alex")).toBe(true);
+    expect(personLabel(c, [a, b, c])).toBe("Sam");
+    expect(personLabel(a, [a, b, c])).toBe("Alex (Purple)");
+    expect(personLabel(b, [a, b, c])).toBe("alex  (Blue)");
+    const d = { id: "alex-3", name: "Alex", colour: "#7C3AED" };
+    expect(personLabel(d, [a, d])).toBe("Alex (Purple, alex-3)");
+    expect(colourName("#123456")).toBe("own colour");
+  });
 });

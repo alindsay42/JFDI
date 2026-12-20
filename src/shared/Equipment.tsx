@@ -1,5 +1,6 @@
 // Gyms and their equipment. Changes save as you go; anything that doesn't make sense is explained and not saved.
 import { FieldError } from "./FieldError.tsx";
+import { sameName } from "../store/profiles.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { JFDIHouseholdEquipment } from "../formats/generated/equipment.ts";
@@ -10,7 +11,7 @@ import { usePC } from "./device.ts";
 import { missingBars } from "../engine/bars.ts";
 import { missingKit, NONE, STANDARD_KIT, standardName, standardOf, unmatched, withGuesses, type MissingKit } from "../engine/kit.ts";
 import { library } from "../store/household.ts";
-import { AddBar, BAR_TYPES, barName } from "./AddBar.tsx";
+import { aBar, AddBar, BAR_TYPES } from "./AddBar.tsx";
 import { Confirm } from "./Confirm.tsx";
 import { go, useRouteParams } from "./route.ts";
 import { PlainScreen, Screen } from "./Screen.tsx";
@@ -79,16 +80,14 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
   const [removingKit, setRemovingKit] = useState<{ id: string; name: string; exercises: string[] } | null>(null);
   const gym = gyms?.find((g) => g.id === chosenId) ?? gyms?.[0];
   const pc = usePC();
-  // Everyone else training here, whose targets a change to the kit also changes
-  const alsoHere = useLiveQuery(async () => {
+  // Everyone training here; the others are whose targets a change to the kit also changes
+  const trainingHere = useLiveQuery(async () => {
     if (!gyms || !gym) return [];
-    const names: string[] = [];
-    for (const p of await db.profiles.toArray()) {
-      if (p.id === profile?.id) continue;
-      if (gymFor(gyms, await getGymChoice(db, p.id))?.id === gym.id) names.push(p.name);
-    }
-    return names;
-  }, [gyms, gym?.id, profile?.id]) ?? [];
+    const here: Array<{ id: string; name: string }> = [];
+    for (const p of await db.profiles.toArray()) if (gymFor(gyms, await getGymChoice(db, p.id))?.id === gym.id) here.push(p);
+    return here;
+  }, [gyms, gym?.id]) ?? [];
+  const alsoHere = trainingHere.filter((p) => p.id !== profile?.id).map((p) => p.name);
   // The programmes of people training here: bars and other kit they use that this gym doesn't have
   const programmes = useLiveQuery(async () => {
     if (!gyms || !gym) return [];
@@ -126,7 +125,13 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
     if (using.length) setRemovingKit({ id, name: item!.name, exercises: using });
     else removeNow(id);
   };
-  const add = (item: Omit<Item, "id">) => save([...gym!.kit.items, { ...item, id: idFor(`${item.kind}-${item.name}`, gym!.kit.items) } as Item]);
+  // A second plate set, say, is called "Plates 2", so the two can be told apart
+  const add = (item: Omit<Item, "id">) => {
+    let name = item.name;
+    for (let n = 2; gym!.kit.items.some((i) => sameName(i.name, name)); n++) name = `${item.name} ${n}`;
+    const named = { ...item, name };
+    save([...gym!.kit.items, { ...named, id: idFor(`${named.kind}-${named.name}`, gym!.kit.items) } as Item]);
+  };
 
   const body = gyms === undefined ? null : !gym ? <p>No gyms yet.</p> : (
     <>
@@ -143,10 +148,7 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
         </div>
         {adding && <AddGym gyms={gyms} done={(id) => { setAdding(false); if (id) go("equipment", id); }} />}
         <div className="goal-form">
-          <label className="field field-inline"><span>Name</span>
-            <input aria-label="Gym name" defaultValue={gym.kit.name} key={gym.id}
-              onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== gym.kit.name) save(gym.kit.items, v); }} />
-          </label>
+          <GymName gym={gym} gyms={gyms} save={(v) => save(gym.kit.items, v)} />
           {gym.id !== gyms[0]!.id && pc && <button type="button" className="btn btn-danger-quiet btn-small" onClick={() => setRemoving(true)}>Remove this gym</button>}
         </div>
         {gym.id !== gyms[0]!.id && !pc && <p className="hint">Removing a gym is done on the home PC.</p>}
@@ -164,7 +166,7 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
       <Bars items={gym.kit.items} change={change} remove={remove} add={add}>
         {missing.map((m) => (
           <AddBar key={m.barType} gym={gym} barType={m.barType} kg={m.kg}
-            lead={<><strong>{listNames(m.programmes)} {m.programmes.length === 1 ? "uses" : "use"} a {barName(m.barType).toLowerCase()}, which {gym.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
+            lead={<><strong>{listNames(m.programmes)} {m.programmes.length === 1 ? "uses" : "use"} {aBar(m.barType)}, which {gym.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
         ))}
       </Bars>
       <Plates items={gym.kit.items} change={change} remove={remove} add={add} />
@@ -184,7 +186,9 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
 
       <Confirm danger open={removing} title={`Remove ${gym.kit.name}?`} confirmLabel="Remove" onCancel={() => setRemoving(false)}
         onConfirm={() => { setRemoving(false); void deleteGym(db, gym.id).then(() => go("equipment")); }}>
-        Anyone training there goes back to {gyms[0]!.kit.name}. Workouts already done aren't affected.
+        {trainingHere.length
+          ? `${listNames(trainingHere.map((p) => p.name))} ${trainingHere.length === 1 ? "trains" : "train"} there, and will go back to ${gyms[0]!.kit.name}.`
+          : `Nobody trains there at the moment.`} Workouts already done aren't affected.
       </Confirm>
     </>
   );
@@ -192,17 +196,39 @@ export function Equipment({ profile }: { profile: JFDIProfile | undefined }) {
   return <Screen profile={profile} route="equipment"><h1 className="page-title">Gyms and equipment</h1>{body}</Screen>;
 }
 
+/** The gym's name: a blank goes back to what it was, and a name another gym has is turned down, both saying so. */
+function GymName({ gym, gyms, save }: { gym: Gym; gyms: Gym[]; save: (name: string) => void }) {
+  const [why, setWhy] = useState("");
+  useEffect(() => setWhy(""), [gym.id]);
+  return (
+    <label className="field field-inline field-wrap"><span>Name</span>
+      <input aria-label="Gym name" defaultValue={gym.kit.name} key={`${gym.id}-${gym.kit.name}`} aria-invalid={!!why || undefined}
+        onBlur={(e) => {
+          const v = e.target.value.trim();
+          const twin = gyms.find((g) => g.id !== gym.id && sameName(g.kit.name, v));
+          if (!v) { e.target.value = gym.kit.name; setWhy(`A gym needs a name, so it's still ${gym.kit.name}.`); }
+          else if (twin) setWhy(`There's already a gym called ${twin.kit.name}. Choose a different name; this isn't saved.`);
+          else { setWhy(""); if (v !== gym.kit.name) save(v); }
+        }} />
+      {why && <FieldError>{why}</FieldError>}
+    </label>
+  );
+}
+
 function AddGym({ gyms, done }: { gyms: Gym[]; done: (id?: string) => void }) {
   const [name, setName] = useState("");
   const [from, setFrom] = useState(gyms[0]!.id);
   const [error, setError] = useState("");
+  const twin = gyms.find((g) => sameName(g.kit.name, name));
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (twin) return;
     addGym(db, name, from).then(done).catch((err: Error) => setError(err.message));
   };
   return (
     <form className="goal-form" onSubmit={submit}>
-      <label className="field field-inline"><span>New gym</span><input aria-label="New gym name" placeholder="Hotel" value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label className="field field-inline"><span>New gym</span><input aria-label="New gym name" placeholder="Hotel" value={name} aria-invalid={!!twin || undefined} onChange={(e) => setName(e.target.value)} />
+        {twin && <FieldError>There's already a gym called {twin.kit.name}</FieldError>}</label>
       <label className="field field-inline"><span>Start from</span>
         <select aria-label="Start the new gym from" value={from} onChange={(e) => setFrom(e.target.value)}>
           {gyms.map((g) => <option key={g.id} value={g.id}>A copy of {g.kit.name}</option>)}
@@ -211,7 +237,7 @@ function AddGym({ gyms, done }: { gyms: Gym[]; done: (id?: string) => void }) {
         </select>
       </label>
       <button type="button" className="btn btn-quiet" onClick={() => done()}>Cancel</button>
-      <button type="submit" className="btn btn-you" disabled={!name.trim()}>Add gym</button>
+      <button type="submit" className="btn btn-you" disabled={!name.trim() || !!twin}>Add gym</button>
       {error && <p className="problems" role="alert">{error}</p>}
     </form>
   );
@@ -296,10 +322,21 @@ interface Editing {
   add: (item: Omit<Item, "id">) => void;
 }
 
-function Name({ item, change, label }: { item: Item; change: Editing["change"]; label: string }) {
+/** A piece of kit's name: a blank goes back, and a name something else here has is turned down, both saying so. */
+function Name({ item, items, change, label }: { item: Item; items: Item[]; change: Editing["change"]; label: string }) {
+  const [why, setWhy] = useState("");
   return (
-    <input className="name-input" aria-label={label} defaultValue={item.name} key={`${item.id}-${item.name}`}
-      onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== item.name) change(item.id, { name: v }); }} />
+    <span className="name-field">
+      <input className="name-input" aria-label={label} defaultValue={item.name} key={`${item.id}-${item.name}`} aria-invalid={!!why || undefined}
+        onBlur={(e) => {
+          const v = e.target.value.trim();
+          const twin = items.find((i) => i.id !== item.id && sameName(i.name, v));
+          if (!v) { e.target.value = item.name; setWhy(`A name is needed, so it's still ${item.name}.`); }
+          else if (twin) setWhy(`There's already ${twin.name} here. Choose a different name; this isn't saved.`);
+          else { setWhy(""); if (v !== item.name) change(item.id, { name: v }); }
+        }} />
+      {why && <FieldError>{why}</FieldError>}
+    </span>
   );
 }
 
@@ -312,7 +349,7 @@ function Bars({ items, change, remove, add, children }: Editing & { children?: R
       <ul className="kit-list">
         {bars.map((b) => (
           <li key={b.id} className="kit-row">
-            <Name item={b} change={change} label={`${b.name}: name`} />
+            <Name items={items} item={b} change={change} label={`${b.name}: name`} />
             <select aria-label={`${b.name}: type`} value={b.barType} onChange={(e) => change(b.id, { barType: e.target.value as Item["barType"] })}>
               {BAR_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
@@ -343,7 +380,7 @@ function Plates({ items, change, remove, add }: Editing) {
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
-              <Name item={s} change={change} label={`${s.name}: name`} />
+              <Name items={items} item={s} change={change} label={`${s.name}: name`} />
               <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
@@ -383,6 +420,7 @@ function WeightedKit({ items, change, remove, add }: Editing) {
   const sets = items.filter((i) => i.kind === "weights");
   const [size, setSize] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
+  const twin = items.find((i) => sameName(i.name, name));
   return (
     <section className="card" aria-labelledby="weights-heading">
       <h2 id="weights-heading">Weighted kit</h2>
@@ -396,7 +434,7 @@ function WeightedKit({ items, change, remove, add }: Editing) {
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
-              <Name item={s} change={change} label={`${s.name}: name`} />
+              <Name items={items} item={s} change={change} label={`${s.name}: name`} />
               <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
@@ -428,9 +466,12 @@ function WeightedKit({ items, change, remove, add }: Editing) {
           </div>
         );
       })}
-      <form className="kit-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { add({ name: name.trim(), kind: "weights", weights: [] }); setName(""); } }}>
-        <input className="name-input" aria-label="New weighted kit name" placeholder="Kettlebells" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-        <button type="submit" className="btn btn-quiet btn-small" disabled={!name.trim()}>+ Add weighted kit</button>
+      <form className="kit-row" onSubmit={(e) => { e.preventDefault(); if (name.trim() && !twin) { add({ name: name.trim(), kind: "weights", weights: [] }); setName(""); } }}>
+        <span className="name-field">
+          <input className="name-input" aria-label="New weighted kit name" placeholder="Kettlebells" value={name} maxLength={60} aria-invalid={!!twin || undefined} onChange={(e) => setName(e.target.value)} />
+          {twin && <FieldError>There's already {twin.name} here</FieldError>}
+        </span>
+        <button type="submit" className="btn btn-quiet btn-small" disabled={!name.trim() || !!twin}>+ Add weighted kit</button>
       </form>
     </section>
   );
@@ -450,7 +491,7 @@ function Dumbbells({ items, change, remove, add }: Editing) {
           return (
             <div key={s.id} className="kit-group">
               <div className="kit-row">
-                <Name item={s} change={change} label={`${s.name}: name`} />
+                <Name items={items} item={s} change={change} label={`${s.name}: name`} />
                 <CountsAs item={s} change={change} />
                 <span className="kg-field"><span>Each handle</span>
                   <Kg label={`${s.name}: handle weight`} value={s.kg} blank="to weigh" onCommit={(kg) => change(s.id, { kg })} /><span aria-hidden="true">kg</span></span>
@@ -470,7 +511,7 @@ function Dumbbells({ items, change, remove, add }: Editing) {
         return (
           <div key={s.id} className="kit-group">
             <div className="kit-row">
-              <Name item={s} change={change} label={`${s.name}: name`} />
+              <Name items={items} item={s} change={change} label={`${s.name}: name`} />
               <CountsAs item={s} change={change} />
               <button type="button" className="icon-btn set-remove" aria-label={`Remove ${s.name}`} onClick={() => remove(s.id)}>×</button>
             </div>
@@ -515,6 +556,7 @@ function Other({ items, change, remove, add }: Editing) {
   const others = items.filter((i) => !SHOWN.has(i.kind));
   const [name, setName] = useState("");
   const [kind, setKind] = useState("station");
+  const twin = items.find((i) => sameName(i.name, name));
   const label = (k: string) => OTHER_KINDS.find(([v]) => v === k)?.[1] ?? (k === "attachment" ? "Attachment" : k);
   return (
     <section className="card" aria-labelledby="other-heading">
@@ -524,7 +566,7 @@ function Other({ items, change, remove, add }: Editing) {
       <ul className="kit-list">
         {others.map((o) => (
           <li key={o.id} className="kit-row">
-            <Name item={o} change={change} label={`${o.name}: name`} />
+            <Name items={items} item={o} change={change} label={`${o.name}: name`} />
             {o.kind === "attachment" ? <span className="muted">{label(o.kind)}</span> : (
               <select aria-label={`${o.name}: type`} value={o.kind} onChange={(e) => change(o.id, { kind: e.target.value as Item["kind"] })}>
                 {OTHER_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -535,12 +577,15 @@ function Other({ items, change, remove, add }: Editing) {
           </li>
         ))}
       </ul>
-      <form className="kit-row" onSubmit={(e) => { e.preventDefault(); if (name.trim()) { add({ name: name.trim(), kind: kind as Item["kind"] }); setName(""); } }}>
-        <input className="name-input" aria-label="New kit name" placeholder="Cable machine" value={name} onChange={(e) => setName(e.target.value)} />
+      <form className="kit-row" onSubmit={(e) => { e.preventDefault(); if (name.trim() && !twin) { add({ name: name.trim(), kind: kind as Item["kind"] }); setName(""); } }}>
+        <span className="name-field">
+          <input className="name-input" aria-label="New kit name" placeholder="Cable machine" value={name} aria-invalid={!!twin || undefined} onChange={(e) => setName(e.target.value)} />
+          {twin && <FieldError>There's already {twin.name} here</FieldError>}
+        </span>
         <select aria-label="New kit type" value={kind} onChange={(e) => setKind(e.target.value)}>
           {OTHER_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <button type="submit" className="btn btn-quiet btn-small" disabled={!name.trim()}>Add</button>
+        <button type="submit" className="btn btn-quiet btn-small" disabled={!name.trim() || !!twin}>Add</button>
       </form>
     </section>
   );

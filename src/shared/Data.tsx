@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { personLabel } from "../store/profiles.ts";
 import { useRef, useState, type ReactNode } from "react";
 import type { JFDIBackup } from "../formats/generated/backup.ts";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
@@ -392,7 +393,7 @@ export function ImportSection({ profiles, defaultProfile }: { profiles: JFDIProf
           <label className="field field-narrow">
             <span>Whose history</span>
             <select value={who} onChange={(e) => setWho(e.target.value)}>
-              {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {profiles.map((p) => <option key={p.id} value={p.id}>{personLabel(p, profiles)}</option>)}
             </select>
           </label>
           <div className="actions actions-start">

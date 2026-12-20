@@ -109,6 +109,18 @@ describe("stopping a programme", () => {
   });
 });
 
+describe("programme names", () => {
+  it("won't save a second programme with a name already taken", async () => {
+    let p = newProgramme("strength BLOCK 1 ", [BLOCK1.id]);
+    p = { ...p, name: BLOCK1.name.toUpperCase() };
+    p = addExercises(p, p.workouts[0]!.id, ["deadlift"], library, equipment);
+    await expect(saveProgramme(db, p)).rejects.toThrow(`There's already a programme called ${BLOCK1.name}.`);
+    expect(await db.programmes.count()).toBe(1);
+    // Saving Block 1 itself, under its own name, is fine
+    await expect(saveProgramme(db, block1())).resolves.toBeTruthy();
+  });
+});
+
 describe("problems, in words", () => {
   it("names the days that have no exercises yet", async () => {
     const { programmeProblems } = await import("../../src/store/build.ts");

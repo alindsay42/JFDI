@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent as React
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { backupDue } from "../store/backup.ts";
 import { db } from "../store/db.ts";
-import { addProfile, PROFILE_COLOURS, setCurrentProfileId, setPeopleOrder } from "../store/profiles.ts";
+import { addProfile, PROFILE_COLOURS, sameName, setCurrentProfileId, setPeopleOrder } from "../store/profiles.ts";
 import { SyncDot } from "../sync/SyncCard.tsx";
 import { go } from "./route.ts";
 import { youStyle } from "./style.ts";
@@ -165,10 +165,11 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
   for (const p of people) (others[p.colour] ??= []).push(p.name);
   const [colour, setColour] = useState<string>(() => (PROFILE_COLOURS.find((c) => !others[c.hex]) ?? PROFILE_COLOURS[0]).hex);
   const [busy, setBusy] = useState(false);
+  const twin = people.find((p) => sameName(p.name, name));
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim() || busy) return;
+    if (!name.trim() || busy || twin) return;
     setBusy(true);
     try {
       const p = await addProfile(db, name, colour);
@@ -183,7 +184,8 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
       <h2>Add person</h2>
       <label className="field">
         <span>Name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} required />
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" maxLength={40} required aria-invalid={!!twin || undefined} />
+        {twin && <span className="field-error" role="alert">{twin.name} is already here. Choose a different name, such as adding an initial, so you can tell them apart.</span>}
       </label>
       <fieldset className="field">
         <legend>Colour</legend>
@@ -192,7 +194,7 @@ function AddPerson({ people, onCancel }: { people: ReadonlyArray<{ name: string;
       </fieldset>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
-        <button type="submit" className="btn btn-you" disabled={!name.trim() || busy}>Add</button>
+        <button type="submit" className="btn btn-you" disabled={!name.trim() || busy || !!twin}>Add</button>
       </div>
     </form>
   );

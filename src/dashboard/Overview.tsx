@@ -51,7 +51,8 @@ export function Overview({ profile, data, range, today, open, selected, showSess
           <h2>Weight lifted</h2>
           <p className="dash-big">{number.format(h.volumeKg)}<span className="dash-unit"> kg</span></p>
           <p className="muted">
-            {h.volumeChange === null ? "Kilos times reps, every set done"
+            {h.fewBefore ? "Too little in the period before to compare"
+              : h.volumeChange === null ? "Kilos times reps, every set done"
               : h.volumeChange === 0 ? "The same as the period before"
               : `${h.volumeChange > 0 ? "Up" : "Down"} ${Math.abs(h.volumeChange)}% on the period before`}
           </p>

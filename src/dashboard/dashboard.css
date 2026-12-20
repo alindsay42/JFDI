@@ -367,10 +367,10 @@
 .dash-compare-table thead small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
 .dash-compare-table tbody tr { cursor: default; }
 .dash-side-a { border-bottom: 3px solid var(--you-text); }
-.dash-side-b { border-bottom: 3px dashed var(--muted); }
+.dash-side-b { border-bottom: 3px dashed var(--other, var(--muted)); }
 .dash-compare-lift { margin: 18px 0 4px; }
 .dash-compare-lift select { min-height: 36px; border: 1px solid var(--line); border-radius: var(--corner); background: var(--bg); color: var(--text); padding: 0 10px; font-weight: 600; }
 .dash-overlay-a { fill: none; stroke: var(--you-text); stroke-width: 2; stroke-linejoin: round; }
-.dash-overlay-b { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
+.dash-overlay-b { fill: none; stroke: var(--other, var(--muted)); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
 .dash-overlay-a-dot { fill: var(--you-text); }
-.dash-overlay-b-dot { fill: var(--muted); }
+.dash-overlay-b-dot { fill: var(--other, var(--muted)); }

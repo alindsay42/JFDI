@@ -1,3 +1,4 @@
+import { sameName } from "../store/profiles.ts";
 import { useLiveQuery } from "dexie-react-hooks";
 import { getGyms } from "../store/gyms.ts";
 import { getOwnExercises } from "../store/exercises.ts";
@@ -27,9 +28,10 @@ export function BuildHome({ profile, profiles }: { profile: JFDIProfile | undefi
     ...drafts.filter((d) => d.basedOn === null && !saved.some((s) => s.id === d.programme.id)).map((d) => d.programme),
   ].sort((a, b) => a.name.localeCompare(b.name));
 
+  const twin = all.find((x) => sameName(x.name, name));
   async function create(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || twin) return;
     const p = newProgramme(name, all.map((x) => x.id));
     await putDraft(db, { programme: p, basedOn: null });
     go("programme", p.id);
@@ -65,10 +67,11 @@ export function BuildHome({ profile, profiles }: { profile: JFDIProfile | undefi
         <h2>New programme</h2>
         <label className="field field-narrow">
           <span>Name</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required aria-invalid={!!twin || undefined} />
+          {twin && <span className="field-error" role="alert">There's already a programme called {twin.name}. Choose a different name.</span>}
         </label>
         <div className="actions actions-start">
-          <button type="submit" className="btn btn-you" disabled={!name.trim()}>Create</button>
+          <button type="submit" className="btn btn-you" disabled={!name.trim() || !!twin}>Create</button>
         </div>
       </form>
       <section className="card" aria-labelledby="gyms-card-heading">

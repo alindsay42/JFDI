@@ -9,10 +9,9 @@ import type { JFDIProfile } from "../formats/generated/profile.ts";
 import type { Programme } from "../formats/programme.ts";
 import { formatKg, formatLongDate, formatShortDate, plural } from "../shared/format.ts";
 import type { ProgressData } from "../train/ProgressParts.tsx";
-import { t, useLiftLook, useWidth } from "./chart.ts";
+import { monthTicks, t, useLiftLook, useWidth } from "./chart.ts";
 import { WeekChart } from "./WeekChart.tsx";
 
-const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const short = (d: string) => dayMonth.format(new Date(`${d}T12:00:00Z`));
 
@@ -48,7 +47,9 @@ export function ProgrammeView({ profile, data, range, today, open }: {
         <h3 className="dash-sub-head">Workouts, week by week</h3>
         <p className="muted dash-sub">
           {plural(done, "workout")} done{planned ? ` of ${planned} planned (${Math.round((done / planned) * 100)}%)` : `, ${Math.round((done / Math.max(1, rows.length)) * 10) / 10} a week`}.
-          {planned ? " The outline is what was planned; a bar over it is a week with extra." : " This programme's workouts are done in order rather than on set days, so there's no number planned each week."}
+          {planned ? " The outline is what was planned; a bar over it is a week with extra."
+            : programme && active ? " This programme's workouts are done in order rather than on set days, so there's no number planned each week."
+            : " With no programme on the go, there's no number planned each week."}
         </p>
         <ul className="dash-legend" aria-label="Key">
           <li><span className="dash-cell dash-done" /> Done</li>
@@ -174,11 +175,9 @@ function Timeline({ sessions, rows, range, today, programme, hover }: {
           <g key={r.week} onMouseEnter={() => hover(describeWeek(r))}>
             <rect x={L + i * weekW + 0.5} y={2 * (rowH + gap)} width={Math.max(1, weekW - 1)} height={rowH} rx="2"
               className={r.deload ? "dash-tl-week is-deload" : r.done ? "dash-tl-week is-done" : "dash-tl-week"} />
-            {(i === 0 || r.week.slice(0, 7) !== rows[i - 1]!.week.slice(0, 7)) && (
-              <text x={L + i * weekW} y={H - 6} className="dash-axis">{month.format(new Date(`${r.week}T12:00:00Z`))}</text>
-            )}
           </g>
         ))}
+        {monthTicks(t0, t1).map((m) => <text key={m.at} x={x(new Date(m.at).toISOString().slice(0, 10))} y={H - 6} className="dash-axis" textAnchor="middle">{m.label}</text>)}
         {t(today) >= t0 && t(today) <= t1 && <line x1={x(today)} x2={x(today)} y1={0} y2={3 * rowH + 2 * gap} className="dash-today" />}
       </svg>
       <ul className="dash-legend" aria-label="Key">
