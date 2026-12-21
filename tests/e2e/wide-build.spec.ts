@@ -15,6 +15,13 @@ async function newProgramme(page: Page, name = "Desk plan") {
   await expect(page.getByRole("region", { name: "All exercises" }).or(page.getByRole("listbox", { name: "All exercises" }))).toBeVisible();
 }
 
+/** Changes the plan on its own tab, then goes back to the workouts */
+async function onPlan(page: Page, option: string) {
+  await page.getByRole("tab", { name: "Plan", exact: true }).click();
+  await page.getByRole("radio", { name: option }).check();
+  await page.getByRole("tab", { name: "Workouts", exact: true }).click();
+}
+
 const day = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
 const names = (page: Page, name: string) => day(page, name).locator(".wb-ex-name").allInnerTexts();
 const lib = (page: Page, name: string) =>
@@ -44,7 +51,7 @@ async function search(page: Page, text: string) {
 
 test("build a week at the desk: drag exercises onto days, add from the keyboard, change them on the right, undo, save", async ({ page }) => {
   await newProgramme(page);
-  await page.getByRole("radio", { name: "Set days" }).check();
+  await onPlan(page, "Set days");
   await expect(day(page, "Mon")).toBeVisible();
 
   // Drag from the list onto Monday, which already has a workout, and onto Wednesday, which is free
@@ -93,7 +100,7 @@ test("build a week at the desk: drag exercises onto days, add from the keyboard,
 
 test("move, pair, copy, paste, duplicate and remove with the mouse and keyboard", async ({ page }) => {
   await newProgramme(page);
-  await page.getByRole("radio", { name: "Set days" }).check();
+  await onPlan(page, "Set days");
   await day(page, "Mon").getByRole("button", { name: /^Mon/ }).click();
   for (const ex of ["Back squat", "Bench press", "Barbell row"]) {
     await search(page, ex.toLowerCase());
@@ -150,7 +157,7 @@ test("several weeks: every week shows, and a whole week is copied over another",
   await day(page, "Day 1").getByRole("button", { name: /^Day 1/ }).click();
   await search(page, "back squat");
   await page.getByLabel("Search exercises").press("Enter");
-  await page.getByRole("radio", { name: "2 weeks" }).check();
+  await onPlan(page, "2 weeks");
   await expect(day(page, "Week 2 Day 1")).toBeVisible();
   await expect.poll(() => names(page, "Week 2 Day 1")).toEqual(["Back squat"]);
 
@@ -180,7 +187,7 @@ test("a workout opened from elsewhere on the PC opens the wide builder with its 
 
 test("blank rest says the exercise's own usual rest, and a free day lights up while an exercise is dragged over it", async ({ page }) => {
   await newProgramme(page);
-  await page.getByRole("radio", { name: "Set days" }).check();
+  await onPlan(page, "Set days");
   await day(page, "Mon").getByRole("button", { name: /^Mon/ }).click();
   for (const ex of ["Bench press", "Face pull"]) {
     await search(page, ex.toLowerCase());
@@ -208,4 +215,52 @@ test("blank rest says the exercise's own usual rest, and a free day lights up wh
   await expect(day(page, "Wed")).toHaveCSS("border-top-style", "dashed");
   await page.mouse.up();
   await expect.poll(() => names(page, "Wed")).toEqual(["Face pull"]);
+});
+
+test("the programme's parts are numbered tabs; the workouts fill the screen and say which day new exercises go to", async ({ page }) => {
+  await newProgramme(page);
+  const tabs = page.getByRole("tablist", { name: "Parts of the programme" }).getByRole("tab");
+  await expect(tabs).toHaveText(["1Plan", "2Workouts", "3Weights and blocks", "4Daily check", "5Who's on it, copy, delete"]);
+  await expect(page.getByRole("tab", { name: "Workouts", exact: true })).toHaveAttribute("aria-selected", "true");
+
+  // The day new exercises go to is named over the list and marked in the plan
+  await expect(page.getByText("Adding to Day 1")).toBeVisible();
+  await expect(day(page, "Day 1")).toHaveClass(/is-target/);
+  await expect(day(page, "Day 1").getByText("Adding here")).toBeVisible();
+  await search(page, "back squat");
+  await page.getByLabel("Search exercises").press("Enter");
+  await expect.poll(() => names(page, "Day 1")).toEqual(["Back squat"]);
+  await page.getByRole("tab", { name: "Plan", exact: true }).click();
+  await page.getByRole("radio", { name: "Set days" }).check();
+  await page.getByRole("tab", { name: "Workouts", exact: true }).click();
+  await day(page, "Thu").getByRole("button", { name: /^Thu/ }).click();
+  await expect(page.getByText(/^Adding to Thu/)).toBeVisible();
+  await expect(day(page, "Thu")).toHaveClass(/is-target/);
+  await expect(day(page, "Mon")).not.toHaveClass(/is-target/);
+
+  // Adding many exercises doesn't make the page longer: the day scrolls inside the plan
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const before = await height();
+  for (const n of ["Deadlift", "Bench press", "Barbell row", "Plank", "Goblet squat", "Face pull", "Romanian deadlift", "DB curl", "DB lateral raise", "Back squat"]) {
+    await search(page, n.toLowerCase());
+    await expect(lib(page, n)).toBeVisible();
+    await lib(page, n).dblclick();
+  }
+  await expect.poll(() => names(page, "Thu")).toHaveLength(10);
+  expect(await height()).toBeLessThanOrEqual(Math.max(before, 900) + 2);
+
+  // The keys work on the workouts only while they show: Delete on another tab removes nothing
+  await day(page, "Thu").getByRole("button", { name: /^Plank/ }).click();
+  await page.getByRole("tab", { name: "Weights and blocks", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Training blocks" })).toBeVisible();
+  await page.locator("body").press("Delete");
+  await page.getByRole("button", { name: "Next: Daily check" }).click();
+  await expect(page.getByRole("tab", { name: "Daily check", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Workouts", exact: true }).click();
+  await expect.poll(() => names(page, "Thu")).toContain("Plank");
+
+  // The tabs go left and right with the arrow keys too
+  await page.getByRole("tab", { name: "Workouts", exact: true }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Weights and blocks", exact: true })).toBeFocused();
+  await expect(page.getByRole("tab", { name: "Weights and blocks", exact: true })).toHaveAttribute("aria-selected", "true");
 });

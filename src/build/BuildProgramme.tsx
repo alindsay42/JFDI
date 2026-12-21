@@ -112,7 +112,7 @@ export function SaveBar({ draft }: { draft: DraftState }) {
 }
 
 /** Starts a new programme from this one, to change without touching anyone running it. */
-function CopyProgramme({ p }: { p: Programme }) {
+export function CopyProgramme({ p }: { p: Programme }) {
   const copy = async () => {
     const taken = [...(await db.programmes.toArray()).map((x) => x.id), ...(await listDrafts(db)).map((d) => d.programme.id)];
     const next = copyOf(p, taken);
@@ -168,14 +168,14 @@ export function useGuard(draft: DraftState): { guard: Guard; asking: React.React
 }
 
 /** Notes about bars and kit the programme needs that the home gym hasn't got. */
-export function KitWarnings({ p }: { p: Programme }) {
+export function KitWarnings({ p, folded }: { p: Programme; folded?: boolean }) {
   // Bars this programme's lifts use that home doesn't have: targets would rest on a guessed weight
   const gyms = useLiveQuery(() => getGyms(db));
   const home = gyms?.[0];
   const missing = home ? missingBars([p], home.kit) : [];
   // And any other kit its exercises need that home hasn't got
   const lacking = home ? missingKit([p], library.exercises, { items: withGuesses(home.kit.items) }, gyms!.map((g) => g.kit)) : [];
-  return (
+  const notes = (
     <>
       {home && missing.map((m) => (
         <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
@@ -183,6 +183,16 @@ export function KitWarnings({ p }: { p: Programme }) {
       ))}
       {home && lacking.length > 0 && <KitNotes gymName={home.kit.name} lacking={lacking} unmatched={unmatched(home.kit.items).length > 0} title="Kit this programme needs" />}
     </>
+  );
+  if (!folded) return notes;
+  // On the PC they fold into one line until opened
+  const count = missing.length + lacking.length;
+  if (!home || count === 0) return null;
+  return (
+    <details className="kit-fold">
+      <summary>{count} kit {count === 1 ? "note" : "notes"}</summary>
+      <div className="kit-fold-body">{notes}</div>
+    </details>
   );
 }
 
@@ -249,44 +259,49 @@ export function PlanSettings({ draft, guard }: { draft: DraftState; guard: Guard
 /** Weights, training blocks, the daily check, then copying and deleting the programme. */
 export function PlanExtras({ draft, runners }: { draft: DraftState; runners: JFDIProfile[] }) {
   const p = draft.programme!;
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
   return (
     <>
       <Weights draft={draft} />
       <Deloads draft={draft} />
       <DailyCheck draft={draft} />
-
       {!draft.isNew && <CopyProgramme p={p} />}
-
-      {!draft.isNew && (
-        <section className="card danger-zone">
-          <h2>Delete programme</h2>
-          <p className="hint">
-            {runners.length
-              ? `${runners.map((r) => r.name).join(" and ")} ${runners.length > 1 ? "are" : "is"} running it, so it can't be deleted.`
-              : "Nobody is running it. Sessions already logged keep their own copy."}
-          </p>
-          <div className="actions actions-start">
-            <button type="button" className="btn btn-danger-quiet" disabled={runners.length > 0} onClick={() => setDeleting(true)}>Delete</button>
-          </div>
-          {deleteError && <p className="problems" role="alert">{deleteError}</p>}
-          <Confirm
-            open={deleting}
-            title={`Delete ${p.name}?`}
-            confirmLabel="Delete"
-            danger
-            onCancel={() => setDeleting(false)}
-            onConfirm={() => {
-              setDeleting(false);
-              deleteProgramme(db, p.id).then(() => go("programme")).catch((e: Error) => setDeleteError(e.message));
-            }}
-          >
-            <p>This can't be undone, except by restoring a backup.</p>
-          </Confirm>
-        </section>
-      )}
+      <DeleteProgramme draft={draft} runners={runners} />
     </>
+  );
+}
+
+/** Deleting the programme, once it's been saved and if nobody is running it. */
+export function DeleteProgramme({ draft, runners }: { draft: DraftState; runners: JFDIProfile[] }) {
+  const p = draft.programme!;
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  if (draft.isNew) return null;
+  return (
+    <section className="card danger-zone">
+      <h2>Delete programme</h2>
+      <p className="hint">
+        {runners.length
+          ? `${runners.map((r) => r.name).join(" and ")} ${runners.length > 1 ? "are" : "is"} running it, so it can't be deleted.`
+          : "Nobody is running it. Sessions already logged keep their own copy."}
+      </p>
+      <div className="actions actions-start">
+        <button type="button" className="btn btn-danger-quiet" disabled={runners.length > 0} onClick={() => setDeleting(true)}>Delete</button>
+      </div>
+      {deleteError && <p className="problems" role="alert">{deleteError}</p>}
+      <Confirm
+        open={deleting}
+        title={`Delete ${p.name}?`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleting(false)}
+        onConfirm={() => {
+          setDeleting(false);
+          deleteProgramme(db, p.id).then(() => go("programme")).catch((e: Error) => setDeleteError(e.message));
+        }}
+      >
+        <p>This can't be undone, except by restoring a backup.</p>
+      </Confirm>
+    </section>
   );
 }
 
@@ -460,7 +475,7 @@ function SetDaysWeek({ draft, week, guard }: { draft: DraftState; week: number; 
 const STYLES: Array<[CheckStyle, string]> = [["off", "Off"], ["freshness", "On"]];
 
 /** The Green / Amber / Red check before each workout, and what Amber and Red do. */
-function DailyCheck({ draft }: { draft: DraftState }) {
+export function DailyCheck({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const { update } = draft;
   const levels = p.readiness.levels;
@@ -563,7 +578,7 @@ function Wording({ level, text, draft }: { level: "green" | "amber" | "red"; tex
 }
 
 /** Whether the app suggests the next weight, or shows last time's and leaves going up to the person. */
-function Weights({ draft }: { draft: DraftState }) {
+export function Weights({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const repeat = p.weights === "repeat";
   return (
@@ -587,7 +602,7 @@ function Weights({ draft }: { draft: DraftState }) {
 const PERCENTS = [30, 40, 50, 60, 70, 80, 90];
 
 /** Training blocks: deload weeks started from Today, at the end of every block, or both; how much lighter; and where the next block starts. */
-function Deloads({ draft }: { draft: DraftState }) {
+export function Deloads({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const d = deloadOf(p);
   const set = (c: Partial<DeloadChoices>) => draft.update((q) => setDeload(q, { onDemand: false, everyWeeks: null, ...DEFAULT_DELOAD, ...(deloadOf(q) ?? {}), ...c }));

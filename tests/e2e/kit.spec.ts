@@ -113,7 +113,12 @@ async function addOnBlock1(page: Page, name: string) {
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.locator(".you-bar")).toContainText(name);
   await page.goto("./#/programme/strength-block-1");
-  await page.getByRole("button", { name: "Use this programme" }).click();
+  // On the PC, who's on it has its own tab
+  const use = page.getByRole("button", { name: "Use this programme" });
+  const tab = page.getByRole("tab", { name: "Who's on it, copy, delete" });
+  await use.or(tab).first().waitFor();
+  if (await tab.isVisible()) await tab.click();
+  await use.click();
   await expect(page.getByRole("heading", { name: `${name} is on this programme` })).toBeVisible();
   await page.getByRole("link", { name: "Today" }).click();
 }

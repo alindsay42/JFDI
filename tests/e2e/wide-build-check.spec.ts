@@ -14,6 +14,13 @@ async function newProgramme(page: Page, name = "Desk plan") {
   await page.getByRole("button", { name: "Create" }).click();
 }
 
+/** Changes the plan on its own tab, then goes back to the workouts */
+async function onPlan(page: Page, option: string) {
+  await page.getByRole("tab", { name: "Plan", exact: true }).click();
+  await page.getByRole("radio", { name: option }).check();
+  await page.getByRole("tab", { name: "Workouts", exact: true }).click();
+}
+
 const day = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
 const names = (page: Page, name: string) => day(page, name).locator(".wb-ex-name").allInnerTexts();
 const dayHead = (page: Page, name: string) => day(page, name).locator(".wb-day-head");
@@ -47,7 +54,7 @@ test.describe("on a PC", () => {
 
   test("a pasted or duplicated workout with exercises asks before Delete or Rest throws it away", async ({ page }) => {
     await newProgramme(page);
-    await page.getByRole("radio", { name: "Set days" }).check();
+    await onPlan(page, "Set days");
     await addTo(page, "Mon", "Back squat");
     await addTo(page, "Mon", "Bench press");
 
@@ -78,7 +85,7 @@ test.describe("on a PC", () => {
 
   test("a rest typed in the builder is the rest the workout counts down; blank keeps the usual rest", async ({ page }) => {
     await newProgramme(page);
-    await page.getByRole("radio", { name: "Set days" }).check();
+    await onPlan(page, "Set days");
     await addTo(page, "Mon", "Bench press");
     await addTo(page, "Mon", "Face pull");
     const details = page.getByRole("complementary", { name: "Details" });
@@ -87,6 +94,7 @@ test.describe("on a PC", () => {
     await page.keyboard.press("Escape");
     await page.keyboard.press("Control+s");
     await expect(page.getByText("Saved.").first()).toBeVisible();
+    await page.getByRole("tab", { name: "Who's on it, copy, delete" }).click();
     await page.getByRole("button", { name: "Use this programme" }).click();
     await page.evaluate(() => { location.hash = "#/"; });
     await page.getByRole("button", { name: "Start workout" }).click();
@@ -118,7 +126,7 @@ test.describe("on a PC", () => {
 
   test("a drag let go outside any day, or a wobble while clicking, moves nothing", async ({ page }) => {
     await newProgramme(page);
-    await page.getByRole("radio", { name: "Set days" }).check();
+    await onPlan(page, "Set days");
     await addTo(page, "Mon", "Back squat");
     await addTo(page, "Mon", "Bench press");
     const before = await names(page, "Mon");
@@ -142,7 +150,7 @@ test.describe("on a PC", () => {
 
   test("long names wrap inside their columns at 1280 and 1920", async ({ page }) => {
     await newProgramme(page, "Supercalifragilisticexpialidociousprogrammenamewithoutanyspaces");
-    await page.getByRole("radio", { name: "Set days" }).check();
+    await onPlan(page, "Set days");
     await page.getByRole("button", { name: "+ New exercise" }).click();
     const form = page.getByRole("form", { name: "New exercise" });
     await form.getByLabel("Exercise name").fill("Single-arm landmine Romanian deadlift with a pause at the knee, slow eccentric x");

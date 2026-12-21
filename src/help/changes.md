@@ -4,7 +4,7 @@ The newest version is first. The version you're running is at the bottom of ever
 
 ## 0.48.0 · 21 December 2026
 
-- **Build programmes on the PC.** On the PC, a programme opens in one wide screen: exercises on the left, every week of the plan as a grid of days in the middle, and whatever you click on the right. Drag exercises onto any day or between days, click several to change them together, and use the keyboard: **/** to search, **Ctrl+C** and **Ctrl+V** to copy a workout or a whole week, **Ctrl+D** to duplicate, **Ctrl+Z** to undo and **Ctrl+S** to save. Each exercise's rest can now be set too. The tablet's builder is unchanged. See Building on the PC in the help.
+- **Build programmes on the PC.** On the PC, a programme opens in one wide screen with five numbered tabs: Plan, Workouts, Weights and blocks, Daily check, and Who's on it. Workouts fills the screen: exercises on the left, every week of the plan as a grid of days in the middle, and whatever you click on the right. The day new exercises go to is marked **Adding here**. Drag exercises onto any day or between days, click several to change them together, and use the keyboard: **/** to search, **Ctrl+C** and **Ctrl+V** to copy a workout or a whole week, **Ctrl+D** to duplicate, **Ctrl+Z** to undo and **Ctrl+S** to save. Each exercise's rest can now be set too. The tablet's builder is unchanged. See Building on the PC in the help.
 
 ## 0.47.0 · 20 December 2026
 

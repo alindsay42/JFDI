@@ -2,7 +2,7 @@
 // and whatever's selected on the right. Drag exercises onto any day, or between days; the keyboard does the
 // rest (spec: Building on the PC). Every change goes into the draft straight away, as on the tablet.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { WEEKDAYS, type Exercise, type Item, type Programme, type Slot, type Tier, type Weekday } from "../formats/programme.ts";
 import { plural } from "../shared/format.ts";
@@ -10,7 +10,7 @@ import { ExerciseForm } from "../shared/OwnExercises.tsx";
 import { db } from "../store/db.ts";
 import { getGyms } from "../store/gyms.ts";
 import { equipment, library } from "../store/household.ts";
-import { KitWarnings, PlanExtras, PlanSettings, UseProgramme, useGuard } from "./BuildProgramme.tsx";
+import { CopyProgramme, DailyCheck, Deloads, DeleteProgramme, KitWarnings, PlanSettings, UseProgramme, useGuard, Weights } from "./BuildProgramme.tsx";
 import {
   copyWeek, dayName, duplicateToNextDay, ensureWorkout, findSlot, group, hasExercise, insertExercise, MAX_DAYS, moveDay, moveExercise,
   moveGroup, pasteWorkout, removeDay, removeExercises, renameWorkout, setDay, setSlotProgression, slotProgression, startKg, targetField,
@@ -34,6 +34,16 @@ type Clip = { kind: "workout"; workout: string; name: string } | { kind: "week";
 
 /** What's being dragged. */
 type Drag = { kind: "lib"; exercise: string } | { kind: "ex"; from: ExerciseAt } | { kind: "item"; workout: string; index: number };
+
+/** The programme's parts, one tab each, done in order. */
+const TABS = [
+  { id: "plan", label: "Plan" },
+  { id: "workouts", label: "Workouts" },
+  { id: "weights", label: "Weights and blocks" },
+  { id: "check", label: "Daily check" },
+  { id: "people", label: "Who's on it, copy, delete" },
+] as const;
+type Tab = (typeof TABS)[number]["id"];
 
 const DAY_TYPES = { workout: "Workout", conditioning: "Walk", rest: "Rest", free: "Free" } as const;
 type DayType = keyof typeof DAY_TYPES;
@@ -81,6 +91,7 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
     }
     return { kind: "none" };
   });
+  const [tab, setTab] = useState<Tab>("workouts");
   const [clip, setClip] = useState<Clip | null>(null);
   const [note, setNote] = useState("");
   const [lit, setLit] = useState<string | null>(null);
@@ -286,6 +297,8 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
     const k = e.key.toLowerCase();
     if (ctrl && k === "s") { e.preventDefault(); void draft.save(); return; }
     if (typing) return;
+    // The rest of the keys work on the workouts, so only while they're showing
+    if (tab !== "workouts") return;
     if (ctrl && k === "z" && !e.shiftKey) { e.preventDefault(); history.undo(); return; }
     if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) { e.preventDefault(); history.redo(); return; }
     // Text picked out on the page copies as text, as usual
@@ -315,30 +328,73 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
 
   const ctx: GridCtx = { p, selection, setSel, history, drop, target, say };
 
+  // The workouts fill the screen from where they start down to its bottom edge
+  const cols = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = cols.current;
+      if (el) el.style.setProperty("--wb-above", `${Math.round(el.getBoundingClientRect().top + scrollY) + 16}px`);
+    };
+    fit();
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  });
+
+  const next = TABS[TABS.findIndex((t) => t.id === tab) + 1];
   return (
     <div className="wide-build">
-      <KitWarnings p={p} />
-      <div className="wide-top">
-        <PlanSettings draft={ed} guard={guard} />
-        {profile && <UseProgramme draft={draft} profile={profile} />}
+      <div className="wb-tabs">
+        <div role="tablist" aria-label="Parts of the programme">
+          {TABS.map((t, i) => (
+            <button key={t.id} type="button" role="tab" id={`wb-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`wb-panel-${t.id}`}
+              tabIndex={tab === t.id ? 0 : -1} onClick={() => setTab(t.id)}
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                e.preventDefault();
+                e.stopPropagation();
+                const next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length]!;
+                setTab(next.id);
+                document.getElementById(`wb-tab-${next.id}`)?.focus();
+              }}>
+              <span className="wb-step" aria-hidden="true">{i + 1}</span>{t.label}
+            </button>
+          ))}
+        </div>
+        <KitWarnings p={p} folded />
       </div>
-      <div className="wide-cols">
-        <ExerciseColumn p={p} gyms={gyms ?? []} lit={lit} setLit={setLit} search={search} target={target}
-          addTo={addTo} />
-        <section className="wb-plan" aria-label="The plan">
-          <div className="wb-toolbar">
-            <button type="button" className="btn btn-quiet btn-small" disabled={!history.canUndo} onClick={history.undo} title="Ctrl+Z">Undo</button>
-            <button type="button" className="btn btn-quiet btn-small" disabled={!history.canRedo} onClick={history.redo} title="Ctrl+Y">Redo</button>
-            <p className="wb-note" role="status">{note}</p>
+      <div role="tabpanel" id={`wb-panel-${tab}`} aria-labelledby={`wb-tab-${tab}`} className={`wb-panel wb-panel-${tab}`}>
+        {tab === "plan" && <PlanSettings draft={ed} guard={guard} />}
+        {tab === "workouts" && (
+          <div className="wide-cols" ref={cols}>
+            <ExerciseColumn p={p} gyms={gyms ?? []} lit={lit} setLit={setLit} search={search} target={target}
+              addTo={addTo} />
+            <section className="wb-plan" aria-label="The plan">
+              <div className="wb-toolbar">
+                <button type="button" className="btn btn-quiet btn-small" disabled={!history.canUndo} onClick={history.undo} title="Ctrl+Z">Undo</button>
+                <button type="button" className="btn btn-quiet btn-small" disabled={!history.canRedo} onClick={history.redo} title="Ctrl+Y">Redo</button>
+                <p className="wb-note" role="status">{note}</p>
+              </div>
+              {p.plan.weeks.map((_, w) => <WeekGrid key={w} ctx={ctx} week={w} clip={clip} copyWeek={() => { setSel({ kind: "week", week: w }); setClip({ kind: "week", week: w }); say(`Copied week ${w + 1}. Select another week and press Ctrl+V to paste over it.`); }}
+                pasteWeek={() => { if (clip?.kind === "week") say(guard((q) => copyWeek(q, clip.week, w), `Copy week ${clip.week + 1} over week ${w + 1}`) ? `Week ${clip.week + 1} pasted over week ${w + 1}.` : ""); }} />)}
+            </section>
+            <Details key={JSON.stringify(selection)} p={p} selection={selection} history={history} guard={guard} clip={clip}
+              copy={copy} paste={paste} duplicate={duplicate} removePicks={removePicks} clearDay={clearDay} setSel={setSel} />
           </div>
-          {p.plan.weeks.map((_, w) => <WeekGrid key={w} ctx={ctx} week={w} clip={clip} copyWeek={() => { setSel({ kind: "week", week: w }); setClip({ kind: "week", week: w }); say(`Copied week ${w + 1}. Select another week and press Ctrl+V to paste over it.`); }}
-            pasteWeek={() => { if (clip?.kind === "week") say(guard((q) => copyWeek(q, clip.week, w), `Copy week ${clip.week + 1} over week ${w + 1}`) ? `Week ${clip.week + 1} pasted over week ${w + 1}.` : ""); }} />)}
-        </section>
-        <Details key={JSON.stringify(selection)} p={p} selection={selection} history={history} guard={guard} clip={clip}
-          copy={copy} paste={paste} duplicate={duplicate} removePicks={removePicks} clearDay={clearDay} setSel={setSel} />
-      </div>
-      <div className="wide-extras">
-        <PlanExtras draft={ed} runners={runners} />
+        )}
+        {tab === "weights" && <div className="wb-pair"><Weights draft={ed} /><Deloads draft={ed} /></div>}
+        {tab === "check" && <DailyCheck draft={ed} />}
+        {tab === "people" && (
+          <div className="wb-pair">
+            {profile && <UseProgramme draft={draft} profile={profile} />}
+            {!draft.isNew && <CopyProgramme p={p} />}
+            <DeleteProgramme draft={draft} runners={runners} />
+          </div>
+        )}
+        {next && tab !== "workouts" && (
+          <p className="wb-next">
+            <button type="button" className="btn btn-quiet" onClick={() => { setTab(next.id); scrollTo(0, 0); }}>Next: {next.label}</button>
+          </p>
+        )}
       </div>
       {asking}
     </div>
@@ -378,6 +434,7 @@ function ExerciseColumn({ p, gyms, lit, setLit, search, target, addTo }: {
   const there = target ? workoutOn(p, target.week, target.day) : undefined;
   const list = useRef<HTMLUListElement>(null);
   const where = target ? dayName(p, target.week, target.day) : null;
+  const thereName = there ? p.workouts.find((w) => w.id === there)?.name : undefined;
 
   // The highlight follows the search: the first match, unless the highlighted one is still shown
   useEffect(() => {
@@ -396,7 +453,10 @@ function ExerciseColumn({ p, gyms, lit, setLit, search, target, addTo }: {
 
   return (
     <section className="wb-lib" aria-labelledby="wb-lib-heading">
-      <h2 id="wb-lib-heading">Exercises <span className="muted">({shown.length})</span></h2>
+      <div className="wb-lib-head">
+        <h2 id="wb-lib-heading">Exercises <span className="muted">({shown.length})</span></h2>
+        {!creating && <button type="button" className="btn btn-quiet btn-small" onClick={() => setCreating(true)}>+ New exercise</button>}
+      </div>
       <div className="wb-lib-filters">
         <input ref={search} type="search" placeholder="Search  /" aria-label="Search exercises" value={f.search}
           onChange={(e) => f.setSearch(e.target.value)}
@@ -413,9 +473,10 @@ function ExerciseColumn({ p, gyms, lit, setLit, search, target, addTo }: {
           }} />
         <LibraryFilters f={f} />
       </div>
-      <p className="hint wb-lib-hint">
-        {where ? <>Drag onto any day, or double-click to add to <strong>{where}</strong>.</> : "Drag onto any day."}
+      <p className="wb-adding" aria-live="polite">
+        {where ? <>Adding to <strong>{where}{thereName && thereName !== where ? ` · ${thereName}` : ""}</strong></> : "Add a day to the plan first."}
       </p>
+      <p className="hint wb-lib-hint">Double-click or Enter adds here. Click a day to change where, or drag onto any day.</p>
       <ul ref={list} className="wb-lib-list" role="listbox" aria-label="All exercises">
         {shown.map((e) => {
           const inThere = !!there && hasExercise(p, there, e.id);
@@ -433,16 +494,12 @@ function ExerciseColumn({ p, gyms, lit, setLit, search, target, addTo }: {
         })}
         {shown.length === 0 && <li className="pick-empty">Nothing matches</li>}
       </ul>
-      {creating ? (
+      {creating && (
         <div className="own-new">
           <h3>New exercise</h3>
           <ExerciseForm gyms={gyms} done={() => setCreating(false)}
             added={(ex) => { if (target) addTo(ex.id, target.week, target.day); }} />
         </div>
-      ) : (
-        <p className="hint own-prompt">
-          Not in the list? <button type="button" className="btn btn-quiet btn-small" onClick={() => setCreating(true)}>+ New exercise</button>
-        </p>
       )}
     </section>
   );
@@ -505,8 +562,10 @@ function DayColumn({ ctx, week, day, adding }: { ctx: GridCtx; week: number; day
   };
 
   const dayLabel = adding ? "New day" : dayName(p, week, day);
+  // The day new exercises go to, marked so it's plain where a double-click or Enter adds
+  const isTarget = !adding && !!ctx.target && ctx.target.week === week && sameDay(ctx.target.day, day);
   return (
-    <div className={`wb-day wb-day-${type}${current ? " is-current" : ""}${picked ? " is-picked" : ""}${over !== null ? " is-over" : ""}`}
+    <div className={`wb-day wb-day-${type}${current ? " is-current" : ""}${picked ? " is-picked" : ""}${over !== null ? " is-over" : ""}${isTarget ? " is-target" : ""}`}
       role="group" aria-label={dayLabel}
       onDragOver={(e) => { if (!dragging) return; e.preventDefault(); e.dataTransfer.dropEffect = dragging.kind === "lib" ? "copy" : "move"; setOver(indexAt(e.clientY)); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
@@ -518,7 +577,7 @@ function DayColumn({ ctx, week, day, adding }: { ctx: GridCtx; week: number; day
       ) : (
         <button type="button" className="wb-day-head" aria-pressed={picked} aria-label={`${dayLabel}${w ? `: ${w.name}` : `: ${DAY_TYPES[type]}`}`}
           onClick={() => setSel({ kind: "day", week, day })}>
-          <span className="day-label">{label}</span>
+          <span className="day-label">{label}{isTarget && <span className="wb-here">Adding here</span>}</span>
           <span className="day-name">{w ? w.name : type === "conditioning" ? "Walk" : DAY_TYPES[type]}</span>
           {shared !== undefined && <span className="muted wb-shared">Same as {typeof shared === "number" ? `Day ${shared + 1}` : DAY_NAMES[shared]}</span>}
         </button>

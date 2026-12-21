@@ -1,43 +1,59 @@
 /* The programme builder on the PC: exercises, the plan and details side by side. */
 .page.page-wide { max-width: none; padding-inline: 24px; }
 
-.wide-build { display: flex; flex-direction: column; gap: 16px; }
-/* The cards above the columns line up with them: the plan over exercises and the week grid, who's on it over details */
-.wide-top, .wide-cols {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 320px;
-  gap: 16px;
-  align-items: start;
+.wide-build { display: flex; flex-direction: column; gap: 14px; }
+
+/* The programme's parts as numbered tabs, done in order; kit notes fold into one line at the end */
+.wb-tabs { position: relative; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.wb-tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: 4px; }
+.wb-tabs [role="tab"] {
+  all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 14px; min-height: 44px; color: var(--muted); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px;
 }
-@media (min-width: 1700px) { .wide-top, .wide-cols { grid-template-columns: 300px minmax(0, 1fr) 360px; } }
-.wide-top > :first-child { grid-column: 1 / 3; }
-.wide-top > :only-child { grid-column: 1 / -1; }
-.wide-top > .card { height: 100%; }
+.wb-tabs [role="tab"]:hover { color: var(--text); }
+.wb-tabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 6px; }
+.wb-tabs [role="tab"][aria-selected="true"] { color: var(--text); font-weight: 800; border-bottom-color: var(--you); }
+.wb-step {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--line); color: var(--text); font-size: 0.8rem; font-weight: 800;
+}
+[aria-selected="true"] > .wb-step { background: var(--you); color: var(--on-you); }
+.kit-fold { margin-left: auto; }
+.kit-fold > summary {
+  cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 36px;
+  border: 1px solid var(--line); border-left: 4px solid #d97706; border-radius: 8px; font-weight: 600; font-size: 0.9rem; white-space: nowrap;
+}
+.kit-fold > summary::-webkit-details-marker { display: none; }
+.kit-fold > summary::after { content: "\25B8"; color: var(--muted); }
+.kit-fold[open] > summary::after { content: "\25BE"; }
+.kit-fold-body {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(960px, 85vw); max-height: 70vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 28px rgb(0 0 0 / 35%);
+}
 
 /* Kit warnings: a quiet amber edge rather than a box each, so several don't shout */
 .wide-build .add-bar { border: 1px solid var(--line); border-left: 4px solid #d97706; background: var(--surface); border-radius: 8px; }
 .wide-build .card .add-bar { background: transparent; }
-/* Weights and training blocks side by side with copying and deleting; the daily check across the width, Green, Amber and Red side by side */
-.wide-extras {
+
+/* The other tabs: cards side by side, at a width that reads well */
+.wb-panel-plan > .card { max-width: 1100px; }
+.wb-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; max-width: 1400px; }
+.wb-panel-check .daily-check { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start; max-width: 1400px; }
+.wb-panel-check .daily-check > * { grid-column: 1 / -1; }
+.wb-panel-check .daily-check > .check-level { grid-column: auto; margin-top: 12px; }
+
+/* Workouts: three columns that fill the screen below the tabs. The page doesn't grow as exercises are added;
+   each column scrolls inside itself. */
+.wide-cols {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "weights blocks" "copy blocks" "delete blocks" "check check";
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: 270px minmax(0, 1fr) 330px;
   gap: 16px;
+  align-items: stretch;
+  height: calc(100dvh - var(--wb-above, 200px));
+  min-height: 520px;
 }
-.wide-extras > :nth-child(1) { grid-area: weights; }
-.wide-extras > :nth-child(2) { grid-area: blocks; }
-.wide-extras > :nth-child(3) { grid-area: check; }
-.wide-extras > :nth-child(4) { grid-area: copy; }
-.wide-extras > :nth-child(5) { grid-area: delete; }
-.wide-extras .daily-check { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; align-items: start; }
-.wide-extras .daily-check > * { grid-column: 1 / -1; }
-.wide-extras .daily-check > .check-level { grid-column: auto; margin-top: 12px; }
-
-
-/* The three columns are one workspace, as tall as the plan up to the height of the screen. Nothing follows the
-   page as it scrolls: the plan scrolls inside its own column when it's taller, and the exercise list fills its column. */
-.wide-cols { align-items: stretch; }
+@media (min-width: 1700px) { .wide-cols { grid-template-columns: 300px minmax(0, 1fr) 360px; } }
 .wb-lib, .wb-details {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -45,18 +61,24 @@
   padding: 14px;
   min-width: 0;
 }
-.wb-plan { max-height: calc(100dvh - 96px); overflow-y: auto; }
+.wb-plan { overflow-y: auto; min-height: 0; }
+.wb-details { overflow-y: auto; min-height: 0; }
 .wb-lib h2, .wb-details h2 { font-size: 1.15rem; margin-bottom: 8px; overflow-wrap: anywhere; }
 .wb-details h3 { font-size: 1rem; margin: 14px 0 6px; }
 
 /* Exercises */
-.wb-lib { display: flex; flex-direction: column; gap: 8px; }
+.wb-lib { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+.wb-lib-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wb-lib-head h2 { margin: 0; }
+.wb-next { margin: 16px 0 0; }
+.wb-adding { margin: 0; padding: 6px 10px; border: 2px solid var(--you); border-radius: 999px; color: var(--you-text); font-size: 0.9rem; overflow-wrap: anywhere; }
+.wb-adding strong { color: var(--text); }
 .wb-lib-filters { display: grid; gap: 6px; }
 .wb-lib-filters input, .wb-lib-filters select {
   width: 100%; min-height: 40px; padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem;
 }
 .wb-lib-hint { margin: 0; font-size: 0.85rem; }
-.wb-lib-list { list-style: none; margin: 0; padding: 2px; flex: 1 1 auto; height: 0; min-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--corner); background: var(--bg); }
+.wb-lib-list { list-style: none; margin: 0; padding: 2px; flex: 1 1 auto; height: 0; min-height: 120px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--corner); background: var(--bg); }
 .wb-lib-list li[role="option"] {
   display: flex; justify-content: space-between; gap: 6px; align-items: baseline;
   padding: 6px 8px; border-radius: 6px; cursor: grab; user-select: none; font-size: 0.92rem;
@@ -68,7 +90,7 @@
 .wb-in { font-size: 0.75rem; white-space: nowrap; }
 
 /* The plan */
-.wb-plan { user-select: none; display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: start; }
+.wb-plan { user-select: none; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .wb-toolbar { display: flex; align-items: center; gap: 8px; min-height: 40px; }
 .wb-note { flex: 1; margin: 0 0 0 8px; color: var(--muted); font-size: 0.9rem; }
 .wb-week { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
@@ -86,6 +108,11 @@
 }
 .wb-day.is-current { border-color: color-mix(in srgb, var(--you-text) 45%, transparent); }
 .wb-day.is-picked { border-color: var(--you); }
+.wb-days .wb-day.is-target { border: 2px solid var(--you); background: color-mix(in srgb, var(--you) 12%, var(--bg)); }
+.wb-here {
+  float: right; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--you); color: var(--on-you);
+  font-size: 0.7rem; font-weight: 800; text-transform: none; letter-spacing: 0;
+}
 .wb-day-free, .wb-day-rest, .wb-day-conditioning { background: transparent; border: 2px dashed var(--line); }
 .wb-day-head {
   all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 1px;
