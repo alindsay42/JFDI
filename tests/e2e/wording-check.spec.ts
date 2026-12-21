@@ -121,7 +121,8 @@ test.describe("on the home PC", () => {
   test("Compare doesn't offer the block the period ends in", async ({ page }) => {
     await samDemo(page);
     await go(page, "#/dashboard/compare?when=block");
-    await expect(page.locator("main")).toContainText("14 Sept 2026 to 20 Dec 2026");
+    // This block runs to today, so only its start is fixed
+    await expect(page.locator("main")).toContainText(/14 Sept 2026 to \d+ \w+ 20\d\d/);
     const against = page.locator("select").nth(2);
     await expect(against.locator("option", { hasText: "Block 4" })).toHaveCount(1);
     await expect(against.locator("option", { hasText: "Block 5" })).toHaveCount(0);
