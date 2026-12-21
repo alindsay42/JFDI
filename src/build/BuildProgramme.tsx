@@ -137,18 +137,24 @@ interface Asking { next: Programme; lost: string[]; what: string }
  * Makes a change to the plan, asking first if it would throw away a workout with exercises in it
  * (fewer repeat weeks, a set day changed away from Workout, Copy week 1 here, removing a day).
  */
-export type Guard = (change: (p: Programme) => Programme, what: string) => void;
+/** Says whether the change was made straight away (false: nothing to change, or waiting for a yes) */
+export type Guard = (change: (p: Programme) => Programme, what: string, emptying?: string) => boolean;
 
 /** Asks before a change that would throw away workouts with exercises in them; makes any other change straight away. */
 export function useGuard(draft: DraftState): { guard: Guard; asking: React.ReactNode } {
   const [asking, setAsking] = useState<Asking | null>(null);
-  const guard: Guard = (change, what) => {
+  const guard: Guard = (change, what, emptying) => {
     const p = draft.programme!;
     const next = change(p);
-    if (next === p) return;
+    if (next === p) return false;
     const lost = lostWorkouts(p, next);
-    if (lost.length) setAsking({ next, lost: lost.map((w) => w.name), what });
-    else draft.update(() => next);
+    // A day being emptied asks even when the same exercises are on another day (a pasted or duplicated copy):
+    // the person sees this day go, so it's this day they're asked about
+    const gone = emptying ? p.workouts.find((w) => w.id === emptying) : undefined;
+    if (gone && gone.items.length && !next.workouts.some((w) => w.id === gone.id) && !lost.includes(gone)) lost.push(gone);
+    if (lost.length) { setAsking({ next, lost: lost.map((w) => w.name), what }); return false; }
+    draft.update(() => next);
+    return true;
   };
   const confirm = (
     <Confirm open={asking !== null} title={`${asking?.what ?? ""}?`} confirmLabel="Throw them away" danger

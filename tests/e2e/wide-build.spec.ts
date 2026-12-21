@@ -177,3 +177,35 @@ test("a workout opened from elsewhere on the PC opens the wide builder with its 
   await page.reload();
   await expect(page.getByRole("complementary", { name: "Details" }).getByLabel("Workout name")).toHaveValue("Day 1");
 });
+
+test("blank rest says the exercise's own usual rest, and a free day lights up while an exercise is dragged over it", async ({ page }) => {
+  await newProgramme(page);
+  await page.getByRole("radio", { name: "Set days" }).check();
+  await day(page, "Mon").getByRole("button", { name: /^Mon/ }).click();
+  for (const ex of ["Bench press", "Face pull"]) {
+    await search(page, ex.toLowerCase());
+    await page.getByLabel("Search exercises").press("Enter");
+  }
+  const details = page.getByRole("complementary", { name: "Details" });
+  await day(page, "Mon").getByRole("button", { name: /^Bench press/ }).click();
+  await expect(details).toContainText("Left blank, rest is 150 seconds, this exercise's usual.");
+  await day(page, "Mon").getByRole("button", { name: /^Face pull/ }).click();
+  await expect(details).toContainText("Left blank, rest is 45 seconds, this exercise's usual.");
+  await day(page, "Mon").getByRole("button", { name: /^Bench press/ }).click({ modifiers: ["Control"] });
+  await expect(details).toContainText("Left blank, each rests for its usual time.");
+
+  // Hold a drag over Wednesday, a free day: it shows it will take it
+  const from = day(page, "Mon").getByRole("button", { name: /^Face pull/ });
+  await from.hover();
+  const a = (await from.boundingBox())!;
+  const b = (await day(page, "Wed").boundingBox())!;
+  await page.mouse.move(a.x + 10, a.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 30, a.y + 12, { steps: 3 });
+  await page.mouse.move(b.x + b.width / 2, b.y + 80, { steps: 6 });
+  await page.mouse.move(b.x + b.width / 2 + 1, b.y + 81, { steps: 2 });
+  await expect(day(page, "Wed")).toHaveClass(/is-over/);
+  await expect(day(page, "Wed")).toHaveCSS("border-top-style", "dashed");
+  await page.mouse.up();
+  await expect.poll(() => names(page, "Wed")).toEqual(["Face pull"]);
+});

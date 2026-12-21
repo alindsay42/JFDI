@@ -63,7 +63,6 @@
 }
 .wb-day.is-current { border-color: color-mix(in srgb, var(--you-text) 45%, transparent); }
 .wb-day.is-picked { border-color: var(--you); }
-.wb-day.is-over { border-color: var(--focus); border-style: dashed; }
 .wb-day-free, .wb-day-rest, .wb-day-conditioning { background: transparent; border: 2px dashed var(--line); }
 .wb-day-head {
   all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 1px;
@@ -72,6 +71,8 @@
 .wb-day-head:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
 .wb-day-head:focus-visible { outline: 3px solid var(--focus); }
 .wb-day-head .day-name { font-size: 0.9rem; }
+/* Where a drag will land, on any kind of day */
+.wb-days .wb-day.is-over { border: 2px dashed var(--focus); background: color-mix(in srgb, var(--focus) 10%, transparent); }
 .wb-day-free .day-name, .wb-day-rest .day-name, .wb-day-conditioning .day-name { color: var(--muted); font-weight: 600; }
 .wb-shared { font-size: 0.75rem; }
 .wb-add-day .day-label { color: var(--muted); }

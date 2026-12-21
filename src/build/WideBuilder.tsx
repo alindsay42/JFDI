@@ -164,8 +164,7 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
     if (clip.kind === "week") {
       const to = selection.kind === "none" ? null : selection.week;
       if (to === null || to === clip.week || clip.week >= p.plan.weeks.length) { say("Select another week to paste the copied week over."); return; }
-      guard((q) => copyWeek(q, clip.week, to), `Copy week ${clip.week + 1} over week ${to + 1}`);
-      say(`Week ${clip.week + 1} pasted over week ${to + 1}.`);
+      say(guard((q) => copyWeek(q, clip.week, to), `Copy week ${clip.week + 1} over week ${to + 1}`) ? `Week ${clip.week + 1} pasted over week ${to + 1}.` : "");
       return;
     }
     if (selection.kind !== "day" && selection.kind !== "ex") { say("Select a day to paste the workout onto."); return; }
@@ -173,9 +172,8 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
     const { week, day } = selection;
     const next = pasteWorkout(p, clip.workout, week, day);
     if (next === p) { say("This week already has 7 days."); return; }
-    guard(() => next, `Paste ${clip.name} over ${dayName(p, week, day)}`);
     setSel({ kind: "day", week, day });
-    say(`Pasted ${clip.name} onto ${dayName(p, week, day)}.`);
+    say(guard(() => next, `Paste ${clip.name} over ${dayName(p, week, day)}`) ? `Pasted ${clip.name} onto ${dayName(p, week, day)}.` : "");
   };
 
   const duplicate = () => {
@@ -203,10 +201,10 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
   const clearDay = (week: number, day: DayKey) => {
     if (p.plan.mode === "adhoc") {
       if (typeof day !== "number" || p.plan.weeks[week]!.workouts.length === 1) { say("A week needs at least one day."); return; }
-      guard((q) => removeDay(q, week, day), `Remove ${dayName(p, week, day)}`);
+      guard((q) => removeDay(q, week, day), `Remove ${dayName(p, week, day)}`, workoutOn(p, week, day));
       setSel({ kind: "none" });
     } else if (typeof day !== "number") {
-      guard((q) => setDay(q, week, day, { type: "free" }), `Make ${dayName(p, week, day)} Free`);
+      guard((q) => setDay(q, week, day, { type: "free" }), `Make ${dayName(p, week, day)} Free`, workoutOn(p, week, day));
     }
   };
 
@@ -334,7 +332,7 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
             <p className="wb-note" role="status">{note}</p>
           </div>
           {p.plan.weeks.map((_, w) => <WeekGrid key={w} ctx={ctx} week={w} clip={clip} copyWeek={() => { setSel({ kind: "week", week: w }); setClip({ kind: "week", week: w }); say(`Copied week ${w + 1}. Select another week and press Ctrl+V to paste over it.`); }}
-            pasteWeek={() => { if (clip?.kind === "week") { guard((q) => copyWeek(q, clip.week, w), `Copy week ${clip.week + 1} over week ${w + 1}`); say(`Week ${clip.week + 1} pasted over week ${w + 1}.`); } }} />)}
+            pasteWeek={() => { if (clip?.kind === "week") say(guard((q) => copyWeek(q, clip.week, w), `Copy week ${clip.week + 1} over week ${w + 1}`) ? `Week ${clip.week + 1} pasted over week ${w + 1}.` : ""); }} />)}
         </section>
         <Details key={JSON.stringify(selection)} p={p} selection={selection} history={history} guard={guard} clip={clip}
           copy={copy} paste={paste} duplicate={duplicate} removePicks={removePicks} clearDay={clearDay} setSel={setSel} />
@@ -675,7 +673,7 @@ function DayDetails({ p, week, day, history, guard, clip, copy, paste, duplicate
           <select aria-label={`${DAY_NAMES[day]} is`} value={type}
             onChange={(e) => {
               const c = e.target.value as DayType;
-              guard((q) => setDay(q, week, day as Weekday, c === "conditioning" ? { type: "conditioning", activity: "Walk" } : { type: c }), `Make ${name} ${DAY_TYPES[c]}`);
+              guard((q) => setDay(q, week, day as Weekday, c === "conditioning" ? { type: "conditioning", activity: "Walk" } : { type: c }), `Make ${name} ${DAY_TYPES[c]}`, id);
             }}>
             {(Object.keys(DAY_TYPES) as DayType[]).map((t) => <option key={t} value={t}>{DAY_TYPES[t]}</option>)}
           </select>
@@ -756,7 +754,10 @@ function ExerciseDetails({ p, picks, history, removePicks, setSel, at }: {
   const sets = same((r) => r.slot.sets);
   const target = field ? same((r) => r.slot[field]) : null;
   const kg = same((r) => startKg(p, r.slot));
-  const rest = same((r) => r.item.restSec);
+  // A rest set on the exercise itself (from a programme file) counts first, as in the workout
+  const rest = same((r) => r.slot.restSec ?? r.item.restSec);
+  // Left blank, each exercise rests for its own usual time: 90 seconds unless the library says otherwise
+  const usual = same((r) => r.ex?.restSec ?? 90);
   const tier = same((r) => r.item.tier);
   const prog = same((r) => slotProgression(p, r.workout, r.ref));
   const first = rows[0]!;
@@ -804,7 +805,7 @@ function ExerciseDetails({ p, picks, history, removePicks, setSel, at }: {
         {allSingle && (
           <label className="wb-field"><span>Rest</span>
             <NumberField label={`${label} rest`} value={rest.value} mixed={rest.mixed} min={0} max={3600} whole optional suffix="s"
-              onCommit={(v) => each((q, r) => updateItem(q, r.workout, r.ref.item, { restSec: v ?? null }), "rest")} />
+              onCommit={(v) => each((q, r) => updateSlot(updateItem(q, r.workout, r.ref.item, { restSec: v ?? null }), r.workout, r.ref, { restSec: undefined }), "rest")} />
           </label>
         )}
         {checkOn && allSingle && (
@@ -817,7 +818,9 @@ function ExerciseDetails({ p, picks, history, removePicks, setSel, at }: {
           </label>
         )}
       </div>
-      {allSingle && rest.value === undefined && !rest.mixed && <p className="hint">Rest left blank is 90 seconds.</p>}
+      {allSingle && rest.value === undefined && !rest.mixed && (
+        <p className="hint">{usual.mixed ? "Left blank, each rests for its usual time." : `Left blank, rest is ${usual.value} seconds, ${one ? "this exercise's" : "their"} usual.`}</p>
+      )}
 
       {weighted && !repeat && field && (
         <>
