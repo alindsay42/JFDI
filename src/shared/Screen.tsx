@@ -25,7 +25,7 @@ function Cog() {
 }
 
 /** A screen for one person: their colour along the top, their name (tap to change person), and the main tabs. */
-export function Screen({ profile, route, children }: { profile: JFDIProfile; route: Route; children: ReactNode }) {
+export function Screen({ profile, route, children, wide }: { profile: JFDIProfile; route: Route; children: ReactNode; wide?: boolean }) {
   // The person's colour frames the screen: the browser's bar at the top and the phone's bar at the bottom
   useEffect(() => {
     setFrame(profile.colour);
@@ -50,14 +50,14 @@ export function Screen({ profile, route, children }: { profile: JFDIProfile; rou
         </nav>
         <SyncDot />
       </header>
-      <main className="page">{children}</main>
+      <main className={wide ? "page page-wide" : "page"}>{children}</main>
       <Version />
     </div>
   );
 }
 
 /** A screen that doesn't belong to anyone, such as Backup before anyone has been added. */
-export function PlainScreen({ title, children }: { title: string; children: ReactNode }) {
+export function PlainScreen({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
     <div className="screen">
       <header className="plain-bar">
@@ -65,7 +65,7 @@ export function PlainScreen({ title, children }: { title: string; children: Reac
         <span className="brand brand-small"><img className="brand-mark" src={`${import.meta.env.BASE_URL}icons/logo.webp`} alt="" width={32} height={32} />J.F.D.I.</span>
         <SyncDot />
       </header>
-      <main className="page">
+      <main className={wide ? "page page-wide" : "page"}>
         <h1 className="page-title">{title}</h1>
         {children}
       </main>

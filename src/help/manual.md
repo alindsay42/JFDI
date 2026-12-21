@@ -106,6 +106,17 @@ The wording of each level can be changed. When the daily check is on, each exerc
 
 **Starting weights:** open the person's starting weights below the start date to give them their own weight for any exercise. For example, you might start a squat at 60kg while someone else on the same programme starts at 25kg. Anything not changed uses the programme's weight, and **Use 30kg** (or whatever the programme's is) goes back to it. Once someone has done an exercise, it goes up from what they actually lifted.
 
+### Building on the PC
+
+On a PC (a screen at least 1280 wide, with a mouse), a programme opens in one wide screen instead, with nothing to open and close: the programme's name, schedule and who's on it at the top, then three columns, then weights, training blocks and the daily check below. Saving works as on the tablet: **Save** at the top, or **Ctrl+S**.
+
+- **Exercises, on the left:** search, or pick a movement or kit, as in Choosing exercises. Drag one onto any day, or double-click it to add it to the selected day. An exercise already in the selected day says so. **+ New exercise** adds your own straight to that day.
+- **The plan, in the middle:** every week, a column for each day (Monday to Sunday, or Day 1, Day 2 and so on), with each workout's exercises in order and supersets and giant sets bracketed. Drag an exercise to reorder it, or onto another day; drag a group by its heading to move the whole group. Dropping an exercise on a Free, Rest or Walk day makes it a workout day; in ad hoc, dropping on **+ Add day** adds a day. A day already has that exercise: it says so, and nothing moves. An exercise dragged out of a superset stands on its own.
+- **Details, on the right:** whatever's clicked. An exercise: its weight, sets, reps (or time, distance or calories), rest (blank is 90 seconds), priority when the daily check is on, and how it goes up. **Ctrl+click** more exercises to change them together: a box they differ on says **Mixed**, and what's typed goes to them all. Two or more from one day can be made a superset or giant set; one in a group can be taken out. A day: what it is (Workout, Walk, Rest or Free), the workout's name, **Copy workout** and **Duplicate to next free day**, and in ad hoc, moving or removing the day. Click a week's name to copy the whole week.
+- **Keys:** **/** jumps to the search, and **Enter** adds the highlighted exercise (the first match, straight after typing) to the selected day. The arrow keys move between exercises and days; **Alt** and an arrow moves the selected exercise up, down or to the next day. **Delete** removes the selected exercises, or empties the selected day. **Ctrl+C** and **Ctrl+V** copy a workout onto another day, or a week over another week. **Ctrl+D** duplicates a workout onto the next free or rest day (in ad hoc, a new day after it). **Ctrl+Z** undoes and **Ctrl+Y** redoes, also with the **Undo** and **Redo** buttons above the plan. **Esc** clears the selection.
+
+Anything that would throw away a workout with exercises in it asks first, as on the tablet, and Undo brings it back. Undo covers the changes made since the programme was opened on this screen. On a tablet or phone, the builder is as described above.
+
 ## Your exercises
 
 Add exercises the app doesn't come with, such as an ab wheel rollout. Open **Edit exercises** on the Programme tab, or **+ New exercise** while choosing exercises for a workout.
