@@ -460,7 +460,7 @@ function WeekGrid({ ctx, week, clip, copyWeek: copyThis, pasteWeek }: {
   const picked = selection.kind === "week" && selection.week === week;
   const title = several ? `Week ${week + 1}` : "Every week";
   // Days with a workout get the room; free, rest and walk days stay narrow
-  const cols = [...days.map((d) => (typeOf(p, week, d) === "workout" ? "minmax(150px, 1fr)" : "minmax(72px, 0.4fr)")), ...(canAdd ? ["minmax(72px, 0.4fr)"] : [])].join(" ");
+  const cols = [...days.map((d) => (typeOf(p, week, d) === "workout" ? "minmax(150px, 1fr)" : "minmax(72px, 110px)")), ...(canAdd ? ["minmax(72px, 90px)"] : [])].join(" ");
   return (
     <section className={`wb-week${picked ? " is-picked" : ""}`} aria-label={title}>
       <div className="wb-week-head">
