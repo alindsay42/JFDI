@@ -1,18 +1,25 @@
 /* The programme builder on the PC: exercises, the plan and details side by side. */
 .page.page-wide { max-width: none; padding-inline: 24px; }
 
-.wide-build { display: flex; flex-direction: column; gap: var(--gap); }
-.wide-top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--gap); align-items: start; }
-.wide-top > :only-child { grid-column: 1 / -1; }
-.wide-extras { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--gap); align-items: start; }
-
-.wide-cols {
+.wide-build { display: flex; flex-direction: column; gap: 16px; }
+/* The cards above the columns line up with them: the plan over exercises and the week grid, who's on it over details */
+.wide-top, .wide-cols {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr) 320px;
   gap: 16px;
   align-items: start;
 }
-@media (min-width: 1700px) { .wide-cols { grid-template-columns: 300px minmax(0, 1fr) 360px; } }
+@media (min-width: 1700px) { .wide-top, .wide-cols { grid-template-columns: 300px minmax(0, 1fr) 360px; } }
+.wide-top > :first-child { grid-column: 1 / 3; }
+.wide-top > :only-child { grid-column: 1 / -1; }
+.wide-top > .card { height: 100%; }
+
+/* Kit warnings: a quiet amber edge rather than a box each, so several don't shout */
+.wide-build .add-bar { border: 1px solid var(--line); border-left: 4px solid #d97706; background: var(--surface); border-radius: 8px; }
+.wide-build .card .add-bar { background: transparent; }
+/* Weights, training blocks and the daily check in three even columns; copying and deleting below */
+.wide-extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+
 
 /* The two side columns stay in view while the plan scrolls */
 .wb-lib, .wb-details {
@@ -31,7 +38,9 @@
 /* Exercises */
 .wb-lib { display: flex; flex-direction: column; gap: 8px; }
 .wb-lib-filters { display: grid; gap: 6px; }
-.wb-lib-filters input, .wb-lib-filters select { width: 100%; }
+.wb-lib-filters input, .wb-lib-filters select {
+  width: 100%; min-height: 40px; padding: 0 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font: inherit; font-size: 0.95rem;
+}
 .wb-lib-hint { margin: 0; font-size: 0.85rem; }
 .wb-lib-list { list-style: none; margin: 0; padding: 2px; min-height: 200px; max-height: 52dvh; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--corner); background: var(--bg); }
 .wb-lib-list li[role="option"] {
