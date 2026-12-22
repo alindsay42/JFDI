@@ -17,7 +17,7 @@ import { ExerciseForm } from "../shared/OwnExercises.tsx";
 import type { Tier, Workout } from "../formats/programme.ts";
 
 /** Main, Supporting or Extra: what Amber acts on. Only shown when the programme has the daily check on. */
-function TierSelect({ label, tier, onChange, disabled }: { label: string; tier: Tier; onChange: (t: Tier) => void; disabled?: boolean }) {
+export function TierSelect({ label, tier, onChange, disabled }: { label: string; tier: Tier; onChange: (t: Tier) => void; disabled?: boolean }) {
   return (
     <select className="tier-select" aria-label={label} value={tier} disabled={disabled} onChange={(e) => onChange(e.target.value as Tier)}>
       {(Object.keys(TIER_NAMES) as Tier[]).map((t) => <option key={t} value={t}>{TIER_NAMES[t]}</option>)}
@@ -25,9 +25,9 @@ function TierSelect({ label, tier, onChange, disabled }: { label: string; tier: 
   );
 }
 
-const GROUP_NAMES: Record<Item["type"], string> = { single: "", superset: "Superset", giant: "Giant set", finisher: "Finisher" };
-const UNITS: Record<string, string> = { reps: "reps", seconds: "sec", metres: "m", calories: "cal" };
-const NO_KG = new Set(["bodyweight", "band"]);
+export const GROUP_NAMES: Record<Item["type"], string> = { single: "", superset: "Superset", giant: "Giant set", finisher: "Finisher" };
+export const UNITS: Record<string, string> = { reps: "reps", seconds: "sec", metres: "m", calories: "cal" };
+export const NO_KG = new Set(["bodyweight", "band"]);
 
 /** Building one workout: choose exercises with the two lists, then order, set and group them below. */
 export function WorkoutEditor({ draft, workout }: { draft: DraftState; workout: Workout }) {
@@ -215,13 +215,13 @@ function ExerciseRow({ p, workoutId, item, at, ex, handle, pairing, setPairing, 
   );
 }
 
-const RISES: Record<"on" | "off", ProgressionChoice> = {
+export const RISES: Record<"on" | "off", ProgressionChoice> = {
   on: { style: "double", jumpKg: 2.5, stall: null },
   off: { style: "none", jumpKg: 2.5, stall: null },
 };
 
 /** No weight to add (bodyweight, bands, stretches and holds): the target rises, or stays the same. */
-function Rises({ name, field, rises, onChange }: { name: string; field: string; rises: boolean; onChange: (on: boolean) => void }) {
+export function Rises({ name, field, rises, onChange }: { name: string; field: string; rises: boolean; onChange: (on: boolean) => void }) {
   return (
     <div className="prog">
       <label className="field field-inline"><span>Next time</span>
@@ -235,7 +235,7 @@ function Rises({ name, field, rises, onChange }: { name: string; field: string; 
 }
 
 /** How an exercise goes up: a one-line summary that opens to the choices. */
-function Progression({ name, field, choice, steps, onChange }: { name: string; field: string; choice: ProgressionChoice; steps?: boolean; onChange: (c: ProgressionChoice) => void }) {
+export function Progression({ name, field, choice, steps, onChange }: { name: string; field: string; choice: ProgressionChoice; steps?: boolean; onChange: (c: ProgressionChoice) => void }) {
   const [open, setOpen] = useState(false);
   const set = (c: Partial<ProgressionChoice>) => onChange({ ...choice, ...c });
   return (
@@ -285,9 +285,11 @@ function Progression({ name, field, choice, steps, onChange }: { name: string; f
   );
 }
 
-function NumberField({ label, value, onCommit, min, max, whole, optional, suffix, disabled }: {
+export function NumberField({ label, value, onCommit, min, max, whole, optional, suffix, disabled, mixed }: {
   label: string; value: number | undefined; onCommit: (v: number | undefined) => void; min: number; max: number;
   whole?: boolean; optional?: boolean; suffix?: string; disabled?: boolean;
+  /** Several exercises with different values: the box starts blank, and whatever's typed goes to them all */
+  mixed?: boolean;
 }) {
   const [text, setText] = useState(value === undefined ? "" : String(value));
   const focused = useRef(false);
@@ -299,15 +301,16 @@ function NumberField({ label, value, onCommit, min, max, whole, optional, suffix
     if (!Number.isFinite(v) || v < min || v > max || (whole && !Number.isInteger(v))) return false;
     return v;
   };
-  const bad = parse(text) === false;
+  const bad = parse(text) === false && !(mixed && text.trim() === "");
   return (
     <span className="num-field">
       <input
         aria-label={label} inputMode={whole ? "numeric" : "decimal"} value={text} disabled={disabled} aria-invalid={bad || undefined}
+        placeholder={mixed ? "Mixed" : undefined}
         className={whole ? "small" : undefined}
         onFocus={() => { focused.current = true; }}
         onBlur={() => { focused.current = false; setText(value === undefined ? "" : String(value)); }}
-        onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== false) onCommit(v); }}
+        onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== false && !(mixed && e.target.value.trim() === "")) onCommit(v); }}
       />
       {suffix && <span aria-hidden="true">{suffix}</span>}
       {bad && <FieldError>{whole ? `A whole number, ${min} to ${max}` : `${min} to ${max}`}{optional ? ", or blank" : ""}</FieldError>}
@@ -315,17 +318,18 @@ function NumberField({ label, value, onCommit, min, max, whole, optional, suffix
   );
 }
 
-function RangeField({ label, value, onCommit, suffix }: {
-  label: string; value: { min: number; max: number } | undefined; onCommit: (r: { min: number; max: number }) => void; suffix: string;
+export function RangeField({ label, value, onCommit, suffix, mixed }: {
+  label: string; value: { min: number; max: number } | undefined; onCommit: (r: { min: number; max: number }) => void; suffix: string; mixed?: boolean;
 }) {
   const [text, setText] = useState(formatRange(value));
   const focused = useRef(false);
   useEffect(() => { if (!focused.current) setText(formatRange(value)); }, [value]);
-  const bad = parseRange(text) === null;
+  const bad = parseRange(text) === null && !(mixed && text.trim() === "");
   return (
     <span className="num-field">
       <input
         aria-label={label} inputMode="text" value={text} aria-invalid={bad || undefined} className="small range"
+        placeholder={mixed ? "Mixed" : undefined}
         title="A number, or a range such as 8-12"
         onFocus={() => { focused.current = true; }}
         onBlur={() => { focused.current = false; setText(formatRange(value)); }}

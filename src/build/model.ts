@@ -729,3 +729,214 @@ export function ownWeights(p: Programme, wanted: Record<string, number>): Record
   }
   return out;
 }
+
+// ----- The wide builder on the PC (drag and drop, copy and paste) -----
+
+/** Where an exercise is dragged from, or what's selected: a workout and one of its exercises. */
+export interface ExerciseAt { workout: string; exercise: string }
+
+/** Whether a workout already has this exercise. A workout holds each exercise once. */
+export function hasExercise(p: Programme, workoutId: string, exerciseId: string): boolean {
+  const w = p.workouts.find((x) => x.id === workoutId);
+  return !!w && w.items.some((i) => i.slots.some((s) => s.exercise === exerciseId));
+}
+
+/** Where an exercise sits in a workout, or null. */
+export function findSlot(w: Workout, exerciseId: string): SlotRef | null {
+  for (let i = 0; i < w.items.length; i++) {
+    const j = w.items[i]!.slots.findIndex((s) => s.exercise === exerciseId);
+    if (j >= 0) return { item: i, slot: j };
+  }
+  return null;
+}
+
+/**
+ * Moves one exercise to a place in a workout, the same one or another, standing on its own there.
+ * `index` counts the target workout's items as they are before the move. Taken out of a group, the
+ * group closes up (a pair left with one stands alone). A workout that already has the exercise is left as it is.
+ */
+export function moveExercise(p: Programme, from: ExerciseAt, to: { workout: string; index: number }): Programme {
+  const src = p.workouts.find((x) => x.id === from.workout);
+  const at = src && findSlot(src, from.exercise);
+  if (!src || !at || !p.workouts.some((x) => x.id === to.workout)) return p;
+  if (to.workout !== from.workout && hasExercise(p, to.workout, from.exercise)) return p;
+  const item = src.items[at.item]!;
+  if (item.type === "single") return moveGroup(p, { workout: from.workout, index: at.item }, to);
+  const q = clone(p);
+  const s = q.workouts.find((x) => x.id === from.workout)!;
+  const it = s.items[at.item]!;
+  const slot = it.slots[at.slot]!;
+  const rounds = (it as GroupItem).rounds;
+  s.items[at.item] = reshape(it, it.slots.filter((_, j) => j !== at.slot))!;
+  const t = q.workouts.find((x) => x.id === to.workout)!;
+  const single: Item = { type: "single", tier: it.tier, slots: [{ ...slot, sets: slot.sets ?? rounds }] };
+  t.items.splice(Math.max(0, Math.min(t.items.length, to.index)), 0, single);
+  return q;
+}
+
+/**
+ * Moves an item (one exercise or a whole group) to a place in a workout, the same one or another.
+ * `index` counts the target's items as they are before the move. Refused (left as it is) if the target
+ * already has any of its exercises.
+ */
+export function moveGroup(p: Programme, from: { workout: string; index: number }, to: { workout: string; index: number }): Programme {
+  const src = p.workouts.find((x) => x.id === from.workout);
+  const item = src?.items[from.index];
+  const target = p.workouts.find((x) => x.id === to.workout);
+  if (!item || !target) return p;
+  if (from.workout === to.workout) {
+    const dest = to.index > from.index ? to.index - 1 : to.index;
+    return dest === from.index ? p : moveItem(p, from.workout, from.index, dest);
+  }
+  if (item.slots.some((s) => hasExercise(p, to.workout, s.exercise))) return p;
+  const q = clone(p);
+  const [it] = q.workouts.find((x) => x.id === from.workout)!.items.splice(from.index, 1);
+  const t = q.workouts.find((x) => x.id === to.workout)!;
+  t.items.splice(Math.max(0, Math.min(t.items.length, to.index)), 0, it!);
+  return q;
+}
+
+/**
+ * Moves an exercise into a group, or onto one standing alone to pair them: `slot` is where it goes among
+ * that item's exercises. A single becomes a superset, a superset a giant set; the group it came from closes
+ * up, and one left with a single exercise stands alone. Within one group, it reorders. Refused (left as it
+ * is) if the target workout already has the exercise, or the target is the exercise itself.
+ */
+export function moveIntoGroup(p: Programme, from: ExerciseAt, to: { workout: string; item: number; slot: number }): Programme {
+  const src = p.workouts.find((x) => x.id === from.workout);
+  const at = src && findSlot(src, from.exercise);
+  const target = p.workouts.find((x) => x.id === to.workout)?.items[to.item];
+  if (!src || !at || !target) return p;
+  if (to.workout !== from.workout && hasExercise(p, to.workout, from.exercise)) return p;
+  const q = clone(p);
+  const s = q.workouts.find((x) => x.id === from.workout)!;
+  const t = q.workouts.find((x) => x.id === to.workout)!;
+  const it = s.items[at.item]!;
+  const slot = it.slots[at.slot]!;
+  if (from.workout === to.workout && at.item === to.item) {
+    // Reordering inside its own group
+    if (it.slots.length === 1) return p;
+    const dest = to.slot > at.slot ? to.slot - 1 : to.slot;
+    if (dest === at.slot) return p;
+    const slots = it.slots.filter((_, j) => j !== at.slot);
+    slots.splice(Math.max(0, Math.min(slots.length, dest)), 0, slot);
+    s.items[at.item] = reshape(it, slots)!;
+    return q;
+  }
+  const goal = t.items[to.item]!;
+  const left = reshape(it, it.slots.filter((_, j) => j !== at.slot));
+  if (left) s.items[at.item] = left; else s.items.splice(at.item, 1);
+  const slots = [...goal.slots];
+  slots.splice(Math.max(0, Math.min(slots.length, to.slot)), 0, slot);
+  t.items[t.items.indexOf(goal)] = reshape(goal, slots)!;
+  return q;
+}
+
+/** Adds a library exercise straight into a group, or pairs it with one standing alone (see moveIntoGroup). */
+export function insertIntoGroup(
+  p: Programme, workoutId: string, exerciseId: string, to: { item: number; slot: number }, library: JFDIExerciseLibrary, equipment: JFDIHouseholdEquipment,
+): Programme {
+  const w = p.workouts.find((x) => x.id === workoutId);
+  if (!w || !w.items[to.item] || hasExercise(p, workoutId, exerciseId)) return p;
+  const q = addExercises(p, workoutId, [exerciseId], library, equipment);
+  return moveIntoGroup(q, { workout: workoutId, exercise: exerciseId }, { workout: workoutId, ...to });
+}
+
+/** Adds a library exercise to a workout at a place, standing alone. Already there: left as it is. */
+export function insertExercise(
+  p: Programme, workoutId: string, exerciseId: string, index: number, library: JFDIExerciseLibrary, equipment: JFDIHouseholdEquipment,
+): Programme {
+  if (hasExercise(p, workoutId, exerciseId)) return p;
+  const q = addExercises(p, workoutId, [exerciseId], library, equipment);
+  const n = q.workouts.find((x) => x.id === workoutId)!.items.length;
+  return moveItem(q, workoutId, n - 1, index);
+}
+
+/** A day in the plan: a weekday in set days, or Day 1, Day 2... (0, 1...) in ad hoc. */
+export type DayKey = Weekday | number;
+
+/** The workout on a day, if it has one. */
+export function workoutOn(p: Programme, week: number, day: DayKey): string | undefined {
+  if (p.plan.mode === "adhoc") return typeof day === "number" ? p.plan.weeks[week]?.workouts[day] : undefined;
+  if (typeof day === "number") return undefined;
+  const d = p.plan.weeks[week]?.days[day];
+  return d?.type === "workout" ? d.workout : undefined;
+}
+
+/** What a day is called on screen: "Mon", "Day 2", with the week when there's more than one. */
+export function dayName(p: Programme, week: number, day: DayKey): string {
+  const name = typeof day === "number" ? `Day ${day + 1}` : DAY_NAMES[day];
+  return p.plan.weeks.length > 1 ? `Week ${week + 1} ${name}` : name;
+}
+
+/**
+ * Makes sure a day has a workout, for an exercise dropped on it: a free, rest or walk day in set days becomes
+ * a workout day; in ad hoc, the day after the last becomes a new one. Gives the workout's id, or null if the
+ * week is full.
+ */
+export function ensureWorkout(p: Programme, week: number, day: DayKey): { programme: Programme; workout: string } | null {
+  const have = workoutOn(p, week, day);
+  if (have) return { programme: p, workout: have };
+  if (p.plan.mode === "adhoc") {
+    const n = p.plan.weeks[week]!.workouts.length;
+    if (typeof day !== "number" || day !== n || n >= MAX_DAYS) return null;
+    const q = addDay(p, week);
+    return { programme: q, workout: (q.plan.weeks[week] as { workouts: string[] }).workouts[n]! };
+  }
+  if (typeof day === "number") return null;
+  const q = setDay(p, week, day, { type: "workout" });
+  return { programme: q, workout: workoutOn(q, week, day)! };
+}
+
+const DEFAULT_NAME = /^(?:Week \d+ )?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|Day \d+)$/;
+
+/**
+ * Pastes a copy of a workout onto a day, replacing what was there; in ad hoc, a day just after the last adds one.
+ * A copy still called by its day ("Mon", "Day 1") takes the new day's name. Left as it is if the week is full.
+ */
+export function pasteWorkout(p: Programme, workoutId: string, week: number, day: DayKey): Programme {
+  const w = p.workouts.find((x) => x.id === workoutId);
+  if (!w) return p;
+  const r = duplicateWorkout(p, workoutId, dayName(p, week, day));
+  let q = r.programme;
+  const copy = q.workouts.find((x) => x.id === r.id)!;
+  if (DEFAULT_NAME.test(w.name)) copy.name = typeof day === "number" ? `Day ${day + 1}` : DAY_NAMES[day];
+  if (q.plan.mode === "adhoc") {
+    if (typeof day !== "number") return p;
+    const list = (q.plan.weeks[week] as { workouts: string[] }).workouts;
+    if (day < list.length) list[day] = r.id;
+    else if (day === list.length && list.length < MAX_DAYS) list.push(r.id);
+    else return p;
+    return pruneWorkouts(q);
+  }
+  if (typeof day === "number") return p;
+  q = setDay(q, week, day, { type: "workout", workout: r.id });
+  return q;
+}
+
+/**
+ * Duplicates a workout onto the next day that has nothing on it: in set days the next free or rest day after it
+ * that week; in ad hoc a new day just after it. Gives the new day, or null if there's no room.
+ */
+export function duplicateToNextDay(p: Programme, week: number, day: DayKey): { programme: Programme; day: DayKey } | null {
+  const id = workoutOn(p, week, day);
+  if (!id) return null;
+  if (p.plan.mode === "adhoc") {
+    const n = p.plan.weeks[week]!.workouts.length;
+    if (n >= MAX_DAYS || typeof day !== "number") return null;
+    let q = pasteWorkout(p, id, week, n);
+    q = moveDay(q, week, n, day + 1);
+    // Days still called Day 1, Day 2... are renumbered to where they now sit
+    const list = (q.plan.weeks[week] as { workouts: string[] }).workouts;
+    list.forEach((wid, i) => {
+      const w = q.workouts.find((x) => x.id === wid)!;
+      if (/^Day \d+$/.test(w.name)) w.name = `Day ${i + 1}`;
+    });
+    return { programme: q, day: day + 1 };
+  }
+  if (typeof day === "number") return null;
+  const days = p.plan.weeks[week]!.days;
+  const next = WEEKDAYS.slice(WEEKDAYS.indexOf(day) + 1).find((d) => days[d].type === "free" || days[d].type === "rest");
+  if (!next) return null;
+  return { programme: pasteWorkout(p, id, week, next), day: next };
+}

@@ -23,6 +23,8 @@ import {
 } from "./model.ts";
 import { useDraft, type DraftState } from "./useDraft.ts";
 import { WorkoutEditor } from "./WorkoutEditor.tsx";
+import { WideBuilder } from "./WideBuilder.tsx";
+import { usePC } from "../shared/device.ts";
 
 const DAY_NAMES: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" };
 
@@ -31,6 +33,7 @@ export function BuildProgramme({ profile, profiles, id, workout }: {
   profile: JFDIProfile | undefined; profiles: JFDIProfile[]; id: string; workout: string | undefined;
 }) {
   const draft = useDraft(id);
+  const pc = usePC();
   if (!draft.loaded) return null;
   if (!draft.programme) {
     return (
@@ -41,6 +44,16 @@ export function BuildProgramme({ profile, profiles, id, workout }: {
   }
   const p = draft.programme;
   const w = workout ? p.workouts.find((x) => x.id === workout) : undefined;
+  const runners = profiles.filter((pr) => pr.programmes.active?.programme === id);
+  // On the PC the whole programme is built on one wide screen, with any workout opened selected in it
+  if (pc) {
+    return (
+      <Frame profile={profile} title={<BuildTitle p={p} workout={undefined} />} wide>
+        <SaveBar draft={draft} />
+        <WideBuilder draft={draft} profile={profile} runners={runners} openWorkout={w?.id} />
+      </Frame>
+    );
+  }
   return (
     <Frame profile={profile} title={<BuildTitle p={p} workout={w?.name} />}>
       {/* Saving is for the whole programme, so it's on the plan; a workout has Done instead */}
@@ -48,7 +61,7 @@ export function BuildProgramme({ profile, profiles, id, workout }: {
       {workout ? (
         w ? <WorkoutEditor draft={draft} workout={w} /> : <p className="card">This workout isn't in the programme any more.</p>
       ) : (
-        <Planner draft={draft} profile={profile} runners={profiles.filter((pr) => pr.programmes.active?.programme === id)} />
+        <Planner draft={draft} profile={profile} runners={runners} />
       )}
     </Frame>
   );
@@ -65,7 +78,7 @@ function BuildTitle({ p, workout }: { p: Programme; workout: string | undefined 
   );
 }
 
-function SaveBar({ draft }: { draft: DraftState }) {
+export function SaveBar({ draft }: { draft: DraftState }) {
   const [asking, setAsking] = useState(false);
   if (draft.justSaved) return <div className="saved-bar" role="status">Saved.</div>;
   if (!draft.dirty && !draft.problems.length) return null;
@@ -99,7 +112,7 @@ function SaveBar({ draft }: { draft: DraftState }) {
 }
 
 /** Starts a new programme from this one, to change without touching anyone running it. */
-function CopyProgramme({ p }: { p: Programme }) {
+export function CopyProgramme({ p }: { p: Programme }) {
   const copy = async () => {
     const taken = [...(await db.programmes.toArray()).map((x) => x.id), ...(await listDrafts(db)).map((d) => d.programme.id)];
     const next = copyOf(p, taken);
@@ -124,149 +137,206 @@ interface Asking { next: Programme; lost: string[]; what: string }
  * Makes a change to the plan, asking first if it would throw away a workout with exercises in it
  * (fewer repeat weeks, a set day changed away from Workout, Copy week 1 here, removing a day).
  */
-export type Guard = (change: (p: Programme) => Programme, what: string) => void;
+/** Says whether the change was made straight away (false: nothing to change, or waiting for a yes) */
+export type Guard = (change: (p: Programme) => Programme, what: string, emptying?: string) => boolean;
 
-function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDIProfile | undefined; runners: JFDIProfile[] }) {
-  const p = draft.programme!;
+/** Asks before a change that would throw away workouts with exercises in them; makes any other change straight away. */
+export function useGuard(draft: DraftState): { guard: Guard; asking: React.ReactNode } {
   const [asking, setAsking] = useState<Asking | null>(null);
-  const update = draft.update;
-  const guard: Guard = (change, what) => {
+  const guard: Guard = (change, what, emptying) => {
+    const p = draft.programme!;
     const next = change(p);
+    if (next === p) return false;
     const lost = lostWorkouts(p, next);
-    if (lost.length) setAsking({ next, lost: lost.map((w) => w.name), what });
-    else update(() => next);
+    // A day being emptied asks even when the same exercises are on another day (a pasted or duplicated copy):
+    // the person sees this day go, so it's this day they're asked about
+    const gone = emptying ? p.workouts.find((w) => w.id === emptying) : undefined;
+    if (gone && gone.items.length && !next.workouts.some((w) => w.id === gone.id) && !lost.includes(gone)) lost.push(gone);
+    if (lost.length) { setAsking({ next, lost: lost.map((w) => w.name), what }); return false; }
+    draft.update(() => next);
+    return true;
   };
-  const plan = p.plan;
-  const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const confirm = (
+    <Confirm open={asking !== null} title={`${asking?.what ?? ""}?`} confirmLabel="Throw them away" danger
+      onCancel={() => setAsking(null)}
+      onConfirm={() => { const next = asking!.next; setAsking(null); draft.update(() => next); }}>
+      <p>{asking && asking.lost.length === 1 ? `This throws away ${asking.lost[0]}, with its exercises.` : `This throws away ${asking?.lost.join(", ")}, with their exercises.`}</p>
+      <p>Until you save, <strong>Discard</strong> still brings {asking && asking.lost.length === 1 ? "it" : "them"} back.</p>
+    </Confirm>
+  );
+  return { guard, asking: confirm };
+}
+
+/** Notes about bars and kit the programme needs that the home gym hasn't got. */
+export function KitWarnings({ p, folded }: { p: Programme; folded?: boolean }) {
   // Bars this programme's lifts use that home doesn't have: targets would rest on a guessed weight
   const gyms = useLiveQuery(() => getGyms(db));
   const home = gyms?.[0];
   const missing = home ? missingBars([p], home.kit) : [];
   // And any other kit its exercises need that home hasn't got
   const lacking = home ? missingKit([p], library.exercises, { items: withGuesses(home.kit.items) }, gyms!.map((g) => g.kit)) : [];
-
-  return (
+  const notes = (
     <>
       {home && missing.map((m) => (
         <AddBar key={m.barType} gym={home} barType={m.barType} kg={m.kg}
           lead={<><strong>This programme uses {aBar(m.barType)}, which {home.kit.name} doesn't have.</strong> Until it's added, targets assume it weighs {m.kg}kg.</>} />
       ))}
       {home && lacking.length > 0 && <KitNotes gymName={home.kit.name} lacking={lacking} unmatched={unmatched(home.kit.items).length > 0} title="Kit this programme needs" />}
-      <section className="card" aria-labelledby="plan-heading">
-        <h2 id="plan-heading">Plan</h2>
-        <label className="field field-narrow">
-          <span>Programme name</span>
-          <input value={p.name} maxLength={80} onChange={(e) => update((q) => ({ ...q, name: e.target.value }))} />
-        </label>
+    </>
+  );
+  if (!folded) return notes;
+  // On the PC they fold into one line until opened
+  const count = missing.length + lacking.length;
+  if (!home || count === 0) return null;
+  return (
+    <details className="kit-fold">
+      <summary>{count} kit {count === 1 ? "note" : "notes"}</summary>
+      <div className="kit-fold-body">{notes}</div>
+    </details>
+  );
+}
 
-        <div className="plan-controls">
-          <fieldset className="segmented" aria-label="How workouts are scheduled">
-            <legend>Schedule</legend>
-            {(["setDays", "adhoc"] as const).map((m) => (
-              <label key={m}>
-                <input type="radio" name="mode" checked={plan.mode === m} onChange={() => update((q) => setMode(q, m))} />
-                <span>{m === "adhoc" ? "Ad hoc" : "Set days"}</span>
-              </label>
-            ))}
-          </fieldset>
+/** The programme's name, how it's scheduled and how many weeks it repeats over. */
+export function PlanSettings({ draft, guard }: { draft: DraftState; guard: Guard }) {
+  const p = draft.programme!;
+  const plan = p.plan;
+  const update = draft.update;
+  return (
+    <section className="card" aria-labelledby="plan-heading">
+      <h2 id="plan-heading">Plan</h2>
+      <label className="field field-narrow">
+        <span>Programme name</span>
+        <input value={p.name} maxLength={80} onChange={(e) => update((q) => ({ ...q, name: e.target.value }))} />
+      </label>
 
-          <fieldset className="segmented" aria-label="Workouts repeat every">
-            <legend>Workouts repeat every</legend>
-            {Array.from({ length: MAX_WEEKS }, (_, i) => i + 1).map((n) => (
-              <label key={n}>
-                <input type="radio" name="weeks" checked={plan.weeks.length === n}
-                  onChange={() => guard((q) => setWeekCount(q, n), n === 1 ? "Repeat every week" : `Repeat every ${n} weeks`)} />
-                <span>{n === 1 ? "1 week" : `${n} weeks`}</span>
-              </label>
-            ))}
-          </fieldset>
-
-          {plan.mode === "adhoc" && (
-            <label className="field field-inline">
-              <span>Rest days between workouts</span>
-              <select
-                value={plan.minRestDays || ""}
-                onChange={(e) => update((q) => setMinRestDays(q, e.target.value === "" ? null : Number(e.target.value)))}
-              >
-                <option value="">Any</option>
-                {[1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
-              </select>
+      <div className="plan-controls">
+        <fieldset className="segmented" aria-label="How workouts are scheduled">
+          <legend>Schedule</legend>
+          {(["setDays", "adhoc"] as const).map((m) => (
+            <label key={m}>
+              <input type="radio" name="mode" checked={plan.mode === m} onChange={() => update((q) => setMode(q, m))} />
+              <span>{m === "adhoc" ? "Ad hoc" : "Set days"}</span>
             </label>
-          )}
-        </div>
-        <p className="hint">
-          {plan.mode === "adhoc"
-            ? "Workouts are done in order, on whichever days suit. A missed one stays next up."
-            : "Workouts are on set weekdays. The calendar decides the week, and a missed workout stays missed."}
-          {plan.weeks.length > 1
-            ? ` Each week below has its own workouts, and after week ${plan.weeks.length} they start again from week 1. This is separate from training blocks, which set when the deload comes.`
-            : " The same workouts every week."}
-        </p>
-      </section>
+          ))}
+        </fieldset>
+
+        <fieldset className="segmented" aria-label="Workouts repeat every">
+          <legend>Workouts repeat every</legend>
+          {Array.from({ length: MAX_WEEKS }, (_, i) => i + 1).map((n) => (
+            <label key={n}>
+              <input type="radio" name="weeks" checked={plan.weeks.length === n}
+                onChange={() => guard((q) => setWeekCount(q, n), n === 1 ? "Repeat every week" : `Repeat every ${n} weeks`)} />
+              <span>{n === 1 ? "1 week" : `${n} weeks`}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        {plan.mode === "adhoc" && (
+          <label className="field field-inline">
+            <span>Rest days between workouts</span>
+            <select
+              value={plan.minRestDays || ""}
+              onChange={(e) => update((q) => setMinRestDays(q, e.target.value === "" ? null : Number(e.target.value)))}
+            >
+              <option value="">Any</option>
+              {[1, 2, 3].map((n) => <option key={n} value={n}>At least {n}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      <p className="hint">
+        {plan.mode === "adhoc"
+          ? "Workouts are done in order, on whichever days suit. A missed one stays next up."
+          : "Workouts are on set weekdays. The calendar decides the week, and a missed workout stays missed."}
+        {plan.weeks.length > 1
+          ? ` Each week below has its own workouts, and after week ${plan.weeks.length} they start again from week 1. This is separate from training blocks, which set when the deload comes.`
+          : " The same workouts every week."}
+      </p>
+    </section>
+  );
+}
+
+/** Weights, training blocks, the daily check, then copying and deleting the programme. */
+export function PlanExtras({ draft, runners }: { draft: DraftState; runners: JFDIProfile[] }) {
+  const p = draft.programme!;
+  return (
+    <>
+      <Weights draft={draft} />
+      <Deloads draft={draft} />
+      <DailyCheck draft={draft} />
+      {!draft.isNew && <CopyProgramme p={p} />}
+      <DeleteProgramme draft={draft} runners={runners} />
+    </>
+  );
+}
+
+/** Deleting the programme, once it's been saved and if nobody is running it. */
+export function DeleteProgramme({ draft, runners }: { draft: DraftState; runners: JFDIProfile[] }) {
+  const p = draft.programme!;
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  if (draft.isNew) return null;
+  return (
+    <section className="card danger-zone">
+      <h2>Delete programme</h2>
+      <p className="hint">
+        {runners.length
+          ? `${runners.map((r) => r.name).join(" and ")} ${runners.length > 1 ? "are" : "is"} running it, so it can't be deleted.`
+          : "Nobody is running it. Sessions already logged keep their own copy."}
+      </p>
+      <div className="actions actions-start">
+        <button type="button" className="btn btn-danger-quiet" disabled={runners.length > 0} onClick={() => setDeleting(true)}>Delete</button>
+      </div>
+      {deleteError && <p className="problems" role="alert">{deleteError}</p>}
+      <Confirm
+        open={deleting}
+        title={`Delete ${p.name}?`}
+        confirmLabel="Delete"
+        danger
+        onCancel={() => setDeleting(false)}
+        onConfirm={() => {
+          setDeleting(false);
+          deleteProgramme(db, p.id).then(() => go("programme")).catch((e: Error) => setDeleteError(e.message));
+        }}
+      >
+        <p>This can't be undone, except by restoring a backup.</p>
+      </Confirm>
+    </section>
+  );
+}
+
+function Planner({ draft, profile, runners }: { draft: DraftState; profile: JFDIProfile | undefined; runners: JFDIProfile[] }) {
+  const p = draft.programme!;
+  const { guard, asking } = useGuard(draft);
+  return (
+    <>
+      <KitWarnings p={p} />
+      <PlanSettings draft={draft} guard={guard} />
 
       {profile && <UseProgramme draft={draft} profile={profile} />}
 
-      {plan.weeks.map((_, wi) => (
+      {p.plan.weeks.map((_, wi) => (
         <section key={wi} className="card week" aria-labelledby={`week-${wi}`}>
           <div className="week-head">
-            <h2 id={`week-${wi}`}>{plan.weeks.length > 1 ? `Week ${wi + 1}` : "Every week"}</h2>
+            <h2 id={`week-${wi}`}>{p.plan.weeks.length > 1 ? `Week ${wi + 1}` : "Every week"}</h2>
             {wi > 0 && (
               <button type="button" className="btn btn-quiet btn-small" onClick={() => guard((q) => copyWeek(q, 0, wi), `Copy week 1 over week ${wi + 1}`)}>
                 Copy week 1 here
               </button>
             )}
           </div>
-          {plan.mode === "adhoc" ? <AdhocWeek draft={draft} week={wi} guard={guard} /> : <SetDaysWeek draft={draft} week={wi} guard={guard} />}
+          {p.plan.mode === "adhoc" ? <AdhocWeek draft={draft} week={wi} guard={guard} /> : <SetDaysWeek draft={draft} week={wi} guard={guard} />}
         </section>
       ))}
 
-      <Weights draft={draft} />
-      <Deloads draft={draft} />
-      <DailyCheck draft={draft} />
-
-      <Confirm open={asking !== null} title={`${asking?.what ?? ""}?`} confirmLabel="Throw them away" danger
-        onCancel={() => setAsking(null)}
-        onConfirm={() => { const next = asking!.next; setAsking(null); update(() => next); }}>
-        <p>{asking && asking.lost.length === 1 ? `This throws away ${asking.lost[0]}, with its exercises.` : `This throws away ${asking?.lost.join(", ")}, with their exercises.`}</p>
-        <p>Until you save, <strong>Discard</strong> still brings {asking && asking.lost.length === 1 ? "it" : "them"} back.</p>
-      </Confirm>
-
-      {!draft.isNew && <CopyProgramme p={p} />}
-
-      {!draft.isNew && (
-        <section className="card danger-zone">
-          <h2>Delete programme</h2>
-          <p className="hint">
-            {runners.length
-              ? `${runners.map((r) => r.name).join(" and ")} ${runners.length > 1 ? "are" : "is"} running it, so it can't be deleted.`
-              : "Nobody is running it. Sessions already logged keep their own copy."}
-          </p>
-          <div className="actions actions-start">
-            <button type="button" className="btn btn-danger-quiet" disabled={runners.length > 0} onClick={() => setDeleting(true)}>Delete</button>
-          </div>
-          {deleteError && <p className="problems" role="alert">{deleteError}</p>}
-          <Confirm
-            open={deleting}
-            title={`Delete ${p.name}?`}
-            confirmLabel="Delete"
-            danger
-            onCancel={() => setDeleting(false)}
-            onConfirm={() => {
-              setDeleting(false);
-              deleteProgramme(db, p.id).then(() => go("programme")).catch((e: Error) => setDeleteError(e.message));
-            }}
-          >
-            <p>This can't be undone, except by restoring a backup.</p>
-          </Confirm>
-        </section>
-      )}
+      <PlanExtras draft={draft} runners={runners} />
+      {asking}
     </>
   );
 }
 
 /** Putting the current person on this programme, with a start date. The programme's weights are their starting weights. */
-function UseProgramme({ draft, profile }: { draft: DraftState; profile: JFDIProfile }) {
+export function UseProgramme({ draft, profile }: { draft: DraftState; profile: JFDIProfile }) {
   const p = draft.programme!;
   const active = profile.programmes.active;
   const onThis = active?.programme === p.id;
@@ -405,7 +475,7 @@ function SetDaysWeek({ draft, week, guard }: { draft: DraftState; week: number; 
 const STYLES: Array<[CheckStyle, string]> = [["off", "Off"], ["freshness", "On"]];
 
 /** The Green / Amber / Red check before each workout, and what Amber and Red do. */
-function DailyCheck({ draft }: { draft: DraftState }) {
+export function DailyCheck({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const { update } = draft;
   const levels = p.readiness.levels;
@@ -508,7 +578,7 @@ function Wording({ level, text, draft }: { level: "green" | "amber" | "red"; tex
 }
 
 /** Whether the app suggests the next weight, or shows last time's and leaves going up to the person. */
-function Weights({ draft }: { draft: DraftState }) {
+export function Weights({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const repeat = p.weights === "repeat";
   return (
@@ -532,7 +602,7 @@ function Weights({ draft }: { draft: DraftState }) {
 const PERCENTS = [30, 40, 50, 60, 70, 80, 90];
 
 /** Training blocks: deload weeks started from Today, at the end of every block, or both; how much lighter; and where the next block starts. */
-function Deloads({ draft }: { draft: DraftState }) {
+export function Deloads({ draft }: { draft: DraftState }) {
   const p = draft.programme!;
   const d = deloadOf(p);
   const set = (c: Partial<DeloadChoices>) => draft.update((q) => setDeload(q, { onDemand: false, everyWeeks: null, ...DEFAULT_DELOAD, ...(deloadOf(q) ?? {}), ...c }));
