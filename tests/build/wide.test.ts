@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addExercises, dayName, duplicateToNextDay, ensureWorkout, findSlot, hasExercise, insertExercise, moveExercise, moveGroup, newProgramme,
+  addExercises, dayName, duplicateToNextDay, ensureWorkout, findSlot, hasExercise, insertExercise, insertIntoGroup, moveExercise, moveGroup, moveIntoGroup, newProgramme,
   pasteWorkout, setDay, setMode, setWeekCount, workoutOn,
 } from "../../src/build/model.ts";
 import { asFile, asProgramme, type Programme } from "../../src/formats/programme.ts";
@@ -156,5 +156,59 @@ describe("days in the wide builder", () => {
     let full = block1();
     for (let i = 0; i < 5; i++) full = ensureWorkout(full, 0, i + 2)!.programme;
     expect(duplicateToNextDay(full, 0, 0)).toBeNull();
+  });
+
+  it("drops an exercise into a group: a superset becomes a giant set, and the group it left closes up", () => {
+    const p = moveIntoGroup(block1(), { workout: "session-a", exercise: "barbell-row" }, { workout: "session-b", item: 1, slot: 1 });
+    expect(shape(p, "session-a")[1]).toBe("single:bench-press");
+    expect(shape(p, "session-b")[1]).toBe("giant:overhead-press-ez+barbell-row+band-pull-up");
+    expect(p.workouts.find((w) => w.id === "session-b")!.items[1]).toMatchObject({ rounds: 5 });
+    expect(problems(p)).toEqual([]);
+  });
+
+  it("drops an exercise onto one standing alone to pair them, taking the target's sets as rounds", () => {
+    const p = moveIntoGroup(block1(), { workout: "session-a", exercise: "romanian-deadlift" }, { workout: "session-a", item: 0, slot: 1 });
+    expect(shape(p, "session-a").slice(0, 3)).toEqual(["superset:back-squat+romanian-deadlift", "superset:bench-press+barbell-row", "giant:db-lateral-raise+plank+battle-ropes"]);
+    expect(p.workouts.find((w) => w.id === "session-a")!.items[0]).toMatchObject({ rounds: 5 });
+    expect(problems(p)).toEqual([]);
+  });
+
+  it("moves an exercise from one group to another in the same day, and reorders inside a group", () => {
+    let p = moveIntoGroup(block1(), { workout: "session-a", exercise: "plank" }, { workout: "session-a", item: 1, slot: 0 });
+    expect(shape(p, "session-a")).toEqual(["single:back-squat", "giant:plank+bench-press+barbell-row", "single:romanian-deadlift", "superset:db-lateral-raise+battle-ropes"]);
+    // A group emptied to one before the target: the target is still found
+    p = moveIntoGroup(p, { workout: "session-a", exercise: "db-lateral-raise" }, { workout: "session-a", item: 0, slot: 0 });
+    expect(shape(p, "session-a")).toEqual(["superset:db-lateral-raise+back-squat", "giant:plank+bench-press+barbell-row", "single:romanian-deadlift", "single:battle-ropes"]);
+    // Reordering inside the giant set, down and up
+    p = moveIntoGroup(p, { workout: "session-a", exercise: "plank" }, { workout: "session-a", item: 1, slot: 3 });
+    expect(shape(p, "session-a")[1]).toBe("giant:bench-press+barbell-row+plank");
+    p = moveIntoGroup(p, { workout: "session-a", exercise: "plank" }, { workout: "session-a", item: 1, slot: 0 });
+    expect(shape(p, "session-a")[1]).toBe("giant:plank+bench-press+barbell-row");
+    expect(problems(p)).toEqual([]);
+  });
+
+  it("an exercise the last of its group is taken whole; refuses itself, its own place, and a day that already has it", () => {
+    const b = block1();
+    // A single dropped into a group: its item goes
+    const p = moveIntoGroup(b, { workout: "session-a", exercise: "back-squat" }, { workout: "session-a", item: 1, slot: 2 });
+    expect(shape(p, "session-a").slice(0, 2)).toEqual(["giant:bench-press+barbell-row+back-squat", "single:romanian-deadlift"]);
+    expect(moveIntoGroup(b, { workout: "session-a", exercise: "back-squat" }, { workout: "session-a", item: 0, slot: 1 })).toBe(b);
+    expect(moveIntoGroup(b, { workout: "session-a", exercise: "bench-press" }, { workout: "session-a", item: 1, slot: 1 })).toBe(b);
+    expect(moveIntoGroup(b, { workout: "session-a", exercise: "bench-press" }, { workout: "session-a", item: 1, slot: 0 })).toBe(b);
+    expect(moveIntoGroup(b, { workout: "session-a", exercise: "nope" }, { workout: "session-a", item: 1, slot: 0 })).toBe(b);
+    expect(moveIntoGroup(b, { workout: "session-a", exercise: "bench-press" }, { workout: "session-b", item: 99, slot: 0 })).toBe(b);
+    const twice = insertExercise(b, "session-b", "bench-press", 0, library, equipment);
+    expect(moveIntoGroup(twice, { workout: "session-a", exercise: "bench-press" }, { workout: "session-b", item: 2, slot: 0 })).toBe(twice);
+  });
+
+  it("adds a new exercise from the list straight into a group, or pairs it with one", () => {
+    const b = block1();
+    const p = insertIntoGroup(b, "session-b", "face-pull", { item: 1, slot: 2 }, library, equipment);
+    expect(shape(p, "session-b")[1]).toBe("giant:overhead-press-ez+band-pull-up+face-pull");
+    expect(shape(p, "session-b")).toHaveLength(shape(b, "session-b").length);
+    expect(problems(p)).toEqual([]);
+    expect(insertIntoGroup(b, "session-b", "deadlift", { item: 1, slot: 0 }, library, equipment)).toBe(b);
+    expect(insertIntoGroup(b, "session-b", "face-pull", { item: 99, slot: 0 }, library, equipment)).toBe(b);
+    expect(insertIntoGroup(b, "nope", "face-pull", { item: 0, slot: 0 }, library, equipment)).toBe(b);
   });
 });

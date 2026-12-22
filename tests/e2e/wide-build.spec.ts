@@ -163,7 +163,7 @@ test("several weeks: every week shows, and a whole week is copied over another",
 
   // Change week 1, then copy it over week 2
   await search(page, "deadlift");
-  await drag(page, lib(page, "Deadlift"), day(page, "Week 1 Day 1"));
+  await drag(page, lib(page, "Deadlift"), day(page, "Week 1 Day 1").getByRole("button", { name: /^Back squat/ }), { x: 20, y: 4 });
   await page.getByRole("button", { name: "Week 1", exact: true }).click();
   await page.keyboard.press("Control+c");
   await page.getByRole("button", { name: "Week 2", exact: true }).click();
@@ -263,4 +263,57 @@ test("the programme's parts are numbered tabs; the workouts fill the screen and 
   await page.getByRole("tab", { name: "Workouts", exact: true }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Weights and blocks", exact: true })).toBeFocused();
   await expect(page.getByRole("tab", { name: "Weights and blocks", exact: true })).toHaveAttribute("aria-selected", "true");
+});
+
+test("supersets and giant sets by dragging: onto an exercise pairs them, into a group adds, out of one takes it out", async ({ page }) => {
+  await newProgramme(page);
+  for (const n of ["Back squat", "Bench press", "Barbell row", "Deadlift"]) {
+    await search(page, n.toLowerCase());
+    await expect(lib(page, n)).toBeVisible();
+    await lib(page, n).dblclick();
+  }
+  await expect.poll(() => names(page, "Day 1")).toEqual(["Back squat", "Bench press", "Barbell row", "Deadlift"]);
+  const heads = () => day(page, "Day 1").locator(".wb-group-head").allInnerTexts();
+  const card = (n: string) => day(page, "Day 1").getByRole("button", { name: new RegExp(`^${n}`) });
+
+  // Held over the middle of another exercise, it says what it will make
+  const from = card("Bench press");
+  await from.hover();
+  const a = (await from.boundingBox())!;
+  const b = (await card("Back squat").boundingBox())!;
+  await page.mouse.move(a.x + 10, a.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 30, a.y + 12, { steps: 3 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
+  await page.mouse.move(b.x + b.width / 2 + 1, b.y + b.height / 2 + 1, { steps: 2 });
+  await expect(day(page, "Day 1").getByText("Makes a superset")).toBeVisible();
+  await page.mouse.up();
+  await expect(page.getByRole("status")).toHaveText("Now a superset: Back squat and Bench press.");
+  await expect.poll(heads).toEqual([expect.stringMatching(/^Superset/i)]);
+
+  // A third dropped among the group's exercises makes it a giant set
+  await drag(page, card("Barbell row"), card("Bench press"), { x: 20, y: 4 });
+  await expect(page.getByRole("status")).toHaveText("Now a giant set: Back squat, Barbell row and Bench press.");
+  await expect.poll(heads).toEqual([expect.stringMatching(/^Giant set/i)]);
+  await expect.poll(() => names(page, "Day 1")).toEqual(["Back squat", "Barbell row", "Bench press", "Deadlift"]);
+
+  // Dragged out to the end of the day it stands alone, and the giant set is a superset again
+  const box = (await day(page, "Day 1").boundingBox())!;
+  await drag(page, card("Barbell row"), day(page, "Day 1"), { x: 30, y: box.height - 12 });
+  await expect.poll(heads).toEqual([expect.stringMatching(/^Superset/i)]);
+  await expect.poll(() => names(page, "Day 1")).toEqual(["Back squat", "Bench press", "Deadlift", "Barbell row"]);
+
+  // Two standing alone can be paired from Details too
+  await card("Deadlift").click();
+  const details = page.getByRole("complementary", { name: "Details" });
+  await expect(details.getByRole("button", { name: "Join the superset above" })).toBeVisible();
+  await details.getByRole("button", { name: "Superset with Barbell row" }).click();
+  await expect.poll(heads).toEqual([expect.stringMatching(/^Superset/i), expect.stringMatching(/^Superset/i)]);
+
+  // From the list straight into a group
+  await search(page, "plank");
+  await drag(page, lib(page, "Plank"), card("Barbell row"), { x: 20, y: 4 });
+  await expect(page.getByRole("status")).toHaveText("Now a giant set: Deadlift, Plank and Barbell row.");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect.poll(heads).toEqual([expect.stringMatching(/^Superset/i), expect.stringMatching(/^Superset/i)]);
 });

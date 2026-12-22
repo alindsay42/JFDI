@@ -85,11 +85,15 @@ test.describe("on a PC", () => {
 
   test("a rest typed in the builder is the rest the workout counts down; blank keeps the usual rest", async ({ page }) => {
     await newProgramme(page);
+    // Today's day, so the workout is due today
+    const today = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date().getDay()]!;
     await onPlan(page, "Set days");
-    await addTo(page, "Mon", "Bench press");
-    await addTo(page, "Mon", "Face pull");
+    // Monday starts as a workout: it needs something in it to save
+    if (today !== "Mon") await addTo(page, "Mon", "Plank");
+    await addTo(page, today, "Bench press");
+    await addTo(page, today, "Face pull");
     const details = page.getByRole("complementary", { name: "Details" });
-    await day(page, "Mon").getByRole("button", { name: /^Face pull/ }).click();
+    await day(page, today).getByRole("button", { name: /^Face pull/ }).click();
     await details.getByLabel("Face pull rest").fill("200");
     await page.keyboard.press("Escape");
     await page.keyboard.press("Control+s");

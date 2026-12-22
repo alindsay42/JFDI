@@ -2,7 +2,7 @@
 // and whatever's selected on the right. Drag exercises onto any day, or between days; the keyboard does the
 // rest (spec: Building on the PC). Every change goes into the draft straight away, as on the tablet.
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { JFDIProfile } from "../formats/generated/profile.ts";
 import { WEEKDAYS, type Exercise, type Item, type Programme, type Slot, type Tier, type Weekday } from "../formats/programme.ts";
 import { plural } from "../shared/format.ts";
@@ -13,7 +13,7 @@ import { equipment, library } from "../store/household.ts";
 import { CopyProgramme, DailyCheck, Deloads, DeleteProgramme, KitWarnings, PlanSettings, UseProgramme, useGuard, Weights } from "./BuildProgramme.tsx";
 import {
   copyWeek, dayName, duplicateToNextDay, ensureWorkout, findSlot, group, hasExercise, insertExercise, MAX_DAYS, moveDay, moveExercise,
-  moveGroup, pasteWorkout, removeDay, removeExercises, renameWorkout, setDay, setSlotProgression, slotProgression, startKg, targetField,
+  moveGroup, insertIntoGroup, moveIntoGroup, pasteWorkout, removeDay, removeExercises, renameWorkout, setDay, setSlotProgression, slotProgression, startKg, targetField,
   updateItem, updateSlot, workoutOn, DAY_NAMES, formatRange, TIER_NAMES, type DayKey, type ExerciseAt,
 } from "./model.ts";
 import { LibraryFilters, useLibraryFilter } from "./PickLists.tsx";
@@ -31,6 +31,9 @@ type Selection =
 
 /** What Ctrl+C copied. */
 type Clip = { kind: "workout"; workout: string; name: string } | { kind: "week"; week: number };
+
+/** Where a drag lands in a day: between its items, or into one of them (a group, or one standing alone to pair with). */
+type Place = { kind: "at"; index: number } | { kind: "into"; item: number; slot: number };
 
 /** What's being dragged. */
 type Drag = { kind: "lib"; exercise: string } | { kind: "ex"; from: ExerciseAt } | { kind: "item"; workout: string; index: number };
@@ -127,7 +130,28 @@ export function WideBuilder({ draft, profile, runners, openWorkout }: {
     say(`Added ${exName(exercise)} to ${dayName(p, week, day)}.`);
   };
 
-  const drop = (drag: Drag, week: number, day: DayKey, index: number) => {
+  /** What a group is called once it has n exercises. */
+  const groupWord = (n: number) => (n >= 3 ? "giant set" : "superset");
+  const listNames = (ids: string[]) => ids.map(exName).join(", ").replace(/, ([^,]*)$/, " and $1");
+
+  const drop = (drag: Drag, week: number, day: DayKey, place: Place) => {
+    if (place.kind === "into" && drag.kind !== "item") {
+      const id = workoutOn(p, week, day);
+      if (!id) return;
+      const exercise = drag.kind === "lib" ? drag.exercise : drag.from.exercise;
+      const moving = drag.kind === "ex" && drag.from.workout === id;
+      if (!moving && hasExercise(p, id, exercise)) { say(`${dayName(p, week, day)} already has ${exName(exercise)}.`); return; }
+      const next = drag.kind === "lib"
+        ? insertIntoGroup(p, id, exercise, place, library, kit)
+        : moveIntoGroup(p, drag.from, { workout: id, ...place });
+      if (next === p) return;
+      history.update(() => next);
+      const made = next.workouts.find((x) => x.id === id)!.items.find((i) => i.slots.some((s) => s.exercise === exercise))!;
+      setSel({ kind: "ex", week, day, picks: [{ workout: id, exercise }] });
+      say(`Now a ${groupWord(made.slots.length)}: ${listNames(made.slots.map((s) => s.exercise))}.`);
+      return;
+    }
+    const index = place.kind === "at" ? place.index : place.item;
     if (drag.kind === "lib") { addTo(drag.exercise, week, day, index); return; }
     const made = ensureWorkout(p, week, day);
     if (!made) { say("This week already has 7 days."); return; }
@@ -406,7 +430,7 @@ interface GridCtx {
   selection: Selection;
   setSel: (s: Selection) => void;
   history: History;
-  drop: (drag: Drag, week: number, day: DayKey, index: number) => void;
+  drop: (drag: Drag, week: number, day: DayKey, place: Place) => void;
   target: { week: number; day: DayKey } | null;
   say: (text: string) => void;
 }
@@ -546,20 +570,43 @@ function DayColumn({ ctx, week, day, adding }: { ctx: GridCtx; week: number; day
   const type = adding ? "free" : typeOf(p, week, day);
   const label = typeof day === "number" ? `Day ${day + 1}` : DAY_NAMES[day];
   const body = useRef<HTMLOListElement>(null);
-  const [over, setOver] = useState<number | null>(null);
+  const [over, setOver] = useState<Place | null>(null);
   const picked = selection.kind === "day" && selection.week === week && sameDay(selection.day, day);
   const current = (selection.kind === "day" || selection.kind === "ex") && selection.week === week && sameDay(selection.day, day);
   // Another day already showing this workout (the same workout on Mon and Thu)
   const shared = id ? daysOf(p, week).find((d) => !sameDay(d, day) && workoutOn(p, week, d) === id && daysOf(p, week).indexOf(d) < daysOf(p, week).indexOf(day)) : undefined;
 
-  const indexAt = (y: number) => {
+  /**
+   * Where a drag at this height lands. Over a group's exercises, it joins the group there. Over the middle of
+   * one standing alone, it pairs with it as a superset. Otherwise it goes between, as an item of its own.
+   */
+  const placeAt = (y: number): Place => {
     const rows = Array.from(body.current?.children ?? []).filter((c) => (c as HTMLElement).dataset.index !== undefined) as HTMLElement[];
+    const joins = dragging?.kind === "lib" || dragging?.kind === "ex";
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i]!.getBoundingClientRect();
-      if (y < r.top + r.height / 2) return i;
+      const slots = Array.from(rows[i]!.querySelectorAll(":scope > .wb-group-slots > li:not(.wb-drop-line)"));
+      if (slots.length && joins) {
+        if (y < slots[0]!.getBoundingClientRect().top) return { kind: "at", index: i };
+        if (y > r.bottom) continue;
+        for (let j = 0; j < slots.length; j++) {
+          const sr = slots[j]!.getBoundingClientRect();
+          if (y < sr.top + sr.height / 2) return { kind: "into", item: i, slot: j };
+        }
+        return { kind: "into", item: i, slot: slots.length };
+      }
+      const only = w?.items[i]?.slots[0]?.exercise;
+      const self = dragging?.kind === "ex" && dragging.from.workout === id && dragging.from.exercise === only;
+      if (!slots.length && joins && !self) {
+        if (y < r.top + r.height * 0.3) return { kind: "at", index: i };
+        if (y < r.top + r.height * 0.7) return { kind: "into", item: i, slot: 1 };
+        continue;
+      }
+      if (y < r.top + r.height / 2) return { kind: "at", index: i };
     }
-    return rows.length;
+    return { kind: "at", index: rows.length };
   };
+
 
   const dayLabel = adding ? "New day" : dayName(p, week, day);
   // The day new exercises go to, marked so it's plain where a double-click or Enter adds
@@ -567,9 +614,9 @@ function DayColumn({ ctx, week, day, adding }: { ctx: GridCtx; week: number; day
   return (
     <div className={`wb-day wb-day-${type}${current ? " is-current" : ""}${picked ? " is-picked" : ""}${over !== null ? " is-over" : ""}${isTarget ? " is-target" : ""}`}
       role="group" aria-label={dayLabel}
-      onDragOver={(e) => { if (!dragging) return; e.preventDefault(); e.dataTransfer.dropEffect = dragging.kind === "lib" ? "copy" : "move"; setOver(indexAt(e.clientY)); }}
+      onDragOver={(e) => { if (!dragging) return; e.preventDefault(); e.dataTransfer.dropEffect = dragging.kind === "lib" ? "copy" : "move"; setOver(placeAt(e.clientY)); }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
-      onDrop={(e) => { e.preventDefault(); const d = dragging; dragging = null; const at = indexAt(e.clientY); setOver(null); if (d) drop(d, week, day, at); }}>
+      onDrop={(e) => { e.preventDefault(); const d = dragging; const at = placeAt(e.clientY); dragging = null; setOver(null); if (d) drop(d, week, day, at); }}>
       {adding ? (
         <button type="button" className="wb-day-head wb-add-day" onClick={() => ctx.history.update((q) => ensureWorkout(q, week, day)?.programme ?? q)}>
           <span className="day-label">+ Add day</span>
@@ -584,24 +631,33 @@ function DayColumn({ ctx, week, day, adding }: { ctx: GridCtx; week: number; day
       )}
       <ol ref={body} className="wb-items">
         {w?.items.map((item, i) => (
-          <ItemCard key={`${i}-${item.slots.map((s) => s.exercise).join("+")}`} ctx={ctx} week={week} day={day} workout={w.id} item={item} index={i} lineBefore={over === i} />
+          <ItemCard key={`${i}-${item.slots.map((s) => s.exercise).join("+")}`} ctx={ctx} week={week} day={day} workout={w.id} item={item} index={i}
+            lineBefore={over?.kind === "at" && over.index === i} joining={over?.kind === "into" && over.item === i ? over.slot : null} />
         ))}
-        {over !== null && over >= (w?.items.length ?? 0) && <li className="wb-drop-line" aria-hidden="true" />}
+        {over?.kind === "at" && over.index >= (w?.items.length ?? 0) && <li className="wb-drop-line" aria-hidden="true" />}
         {w && w.items.length === 0 && over === null && <li className="wb-empty muted">Drop exercises here</li>}
       </ol>
     </div>
   );
 }
 
-function ItemCard({ ctx, week, day, workout, item, index, lineBefore }: {
+function ItemCard({ ctx, week, day, workout, item, index, lineBefore, joining }: {
   ctx: GridCtx; week: number; day: DayKey; workout: string; item: Item; index: number; lineBefore: boolean;
+  /** A drag is over this item, to join it at this place among its exercises */
+  joining: number | null;
 }) {
   const { p } = ctx;
+  // What it will become if the drag is let go: moving inside its own group changes nothing but the order
+  const inside = dragging?.kind === "ex" && dragging.from.workout === workout && item.slots.some((s) => dragging?.kind === "ex" && s.exercise === dragging.from.exercise);
+  const becomes = joining === null || inside ? null : item.slots.length + 1 >= 3 ? (item.type === "giant" ? "Joins the giant set" : "Makes a giant set") : "Makes a superset";
   if (item.type === "single") {
     return (
       <>
         {lineBefore && <li className="wb-drop-line" aria-hidden="true" />}
-        <li data-index={index}><ExerciseCard ctx={ctx} week={week} day={day} workout={workout} slot={item.slots[0]} single /></li>
+        <li data-index={index} className={joining !== null ? "is-pairing" : undefined}>
+          <ExerciseCard ctx={ctx} week={week} day={day} workout={workout} slot={item.slots[0]} single />
+          {becomes && <span className="wb-becomes">{becomes}</span>}
+        </li>
       </>
     );
   }
@@ -609,17 +665,22 @@ function ItemCard({ ctx, week, day, workout, item, index, lineBefore }: {
   return (
     <>
       {lineBefore && <li className="wb-drop-line" aria-hidden="true" />}
-      <li data-index={index} className={`wb-group wb-group-${item.type}`}>
+      <li data-index={index} className={`wb-group wb-group-${item.type}${joining !== null ? " is-joining" : ""}`}>
         <div className="wb-group-head" draggable title="Drag to move the whole group"
           onDragStart={(e) => startDrag(e, { kind: "item", workout, index })} onDragEnd={() => { dragging = null; }}
           onClick={() => ctx.setSel({ kind: "ex", week, day, picks: item.slots.map((s) => ({ workout, exercise: s.exercise })) })}>
           <span>{name}</span> <span className="muted">× {item.rounds}</span>
         </div>
         <ol className="wb-group-slots">
-          {item.slots.map((s) => (
-            <li key={s.exercise}><ExerciseCard ctx={ctx} week={week} day={day} workout={workout} slot={s} single={false} /></li>
+          {item.slots.map((s, j) => (
+            <Fragment key={s.exercise}>
+              {joining === j && <li className="wb-drop-line" aria-hidden="true" />}
+              <li><ExerciseCard ctx={ctx} week={week} day={day} workout={workout} slot={s} single={false} /></li>
+            </Fragment>
           ))}
+          {joining === item.slots.length && <li className="wb-drop-line" aria-hidden="true" />}
         </ol>
+        {becomes && <span className="wb-becomes">{becomes}</span>}
         {p.readiness.preset !== "off" && <span className="visually-hidden">{TIER_NAMES[item.tier]}</span>}
       </li>
     </>
@@ -655,6 +716,27 @@ function ExerciseCard({ ctx, week, day, workout, slot, single }: {
       <span className="wb-ex-name">{name}</span>
       <span className="wb-ex-line muted">{slotLine(p, ex, slot, single)}</span>
     </div>
+  );
+}
+
+/** For one exercise standing alone: pair it with the one above or below, or join the group there. */
+function PairButtons({ p, one, history }: { p: Programme; one: ExerciseAt & { ref: { item: number } }; history: History }) {
+  const w = p.workouts.find((x) => x.id === one.workout);
+  if (!w) return null;
+  const name = (id: string) => p.exercises.find((e) => e.id === id)?.name ?? id;
+  const near = ([-1, 1] as const).flatMap((d) => {
+    const item = w.items[one.ref.item + d];
+    if (!item) return [];
+    const where = d < 0 ? "above" : "below";
+    const label = item.type === "single" ? `Superset with ${name(item.slots[0].exercise)}` : `Join the ${GROUP_NAMES[item.type].toLowerCase()} ${where}`;
+    return [{ d, label, to: { workout: one.workout, item: one.ref.item + d, slot: d < 0 ? item.slots.length : 0 } }];
+  });
+  return (
+    <>
+      {near.map((n) => (
+        <button key={n.d} type="button" className="btn btn-quiet btn-small" onClick={() => history.update((q) => moveIntoGroup(q, one, n.to))}>{n.label}</button>
+      ))}
+    </>
   );
 }
 
@@ -696,6 +778,7 @@ function Nothing() {
     <>
       <h2>Details</h2>
       <p className="hint">Click an exercise or a day to change it here. Drag exercises from the left onto any day, or between days.</p>
+      <p className="hint">Supersets and giant sets: drop an exercise onto another to pair them, or among a group's exercises to add it. Drag one out of a group to take it out. Two make a superset, three or more a giant set.</p>
       <h3>Keyboard</h3>
       <dl className="wb-keys">
         <dt><kbd>/</kbd></dt><dd>Search exercises; <kbd>Enter</kbd> adds the highlighted one to the selected day</dd>
@@ -906,6 +989,7 @@ function ExerciseDetails({ p, picks, history, removePicks, setSel, at }: {
             history.update((q) => rows.reduce((acc, r) => group(acc, r.workout, [r.exercise]), q));
           }}>Split up</button>
         )}
+        {one && one.item.type === "single" && <PairButtons p={p} one={one} history={history} />}
         {one && one.item.type !== "single" && (
           <button type="button" className="btn btn-quiet btn-small" onClick={() => history.update((q) => group(q, one.workout, [one.exercise]))}>
             Take out of {GROUP_NAMES[one.item.type].toLowerCase()}

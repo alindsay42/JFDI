@@ -796,6 +796,52 @@ export function moveGroup(p: Programme, from: { workout: string; index: number }
   return q;
 }
 
+/**
+ * Moves an exercise into a group, or onto one standing alone to pair them: `slot` is where it goes among
+ * that item's exercises. A single becomes a superset, a superset a giant set; the group it came from closes
+ * up, and one left with a single exercise stands alone. Within one group, it reorders. Refused (left as it
+ * is) if the target workout already has the exercise, or the target is the exercise itself.
+ */
+export function moveIntoGroup(p: Programme, from: ExerciseAt, to: { workout: string; item: number; slot: number }): Programme {
+  const src = p.workouts.find((x) => x.id === from.workout);
+  const at = src && findSlot(src, from.exercise);
+  const target = p.workouts.find((x) => x.id === to.workout)?.items[to.item];
+  if (!src || !at || !target) return p;
+  if (to.workout !== from.workout && hasExercise(p, to.workout, from.exercise)) return p;
+  const q = clone(p);
+  const s = q.workouts.find((x) => x.id === from.workout)!;
+  const t = q.workouts.find((x) => x.id === to.workout)!;
+  const it = s.items[at.item]!;
+  const slot = it.slots[at.slot]!;
+  if (from.workout === to.workout && at.item === to.item) {
+    // Reordering inside its own group
+    if (it.slots.length === 1) return p;
+    const dest = to.slot > at.slot ? to.slot - 1 : to.slot;
+    if (dest === at.slot) return p;
+    const slots = it.slots.filter((_, j) => j !== at.slot);
+    slots.splice(Math.max(0, Math.min(slots.length, dest)), 0, slot);
+    s.items[at.item] = reshape(it, slots)!;
+    return q;
+  }
+  const goal = t.items[to.item]!;
+  const left = reshape(it, it.slots.filter((_, j) => j !== at.slot));
+  if (left) s.items[at.item] = left; else s.items.splice(at.item, 1);
+  const slots = [...goal.slots];
+  slots.splice(Math.max(0, Math.min(slots.length, to.slot)), 0, slot);
+  t.items[t.items.indexOf(goal)] = reshape(goal, slots)!;
+  return q;
+}
+
+/** Adds a library exercise straight into a group, or pairs it with one standing alone (see moveIntoGroup). */
+export function insertIntoGroup(
+  p: Programme, workoutId: string, exerciseId: string, to: { item: number; slot: number }, library: JFDIExerciseLibrary, equipment: JFDIHouseholdEquipment,
+): Programme {
+  const w = p.workouts.find((x) => x.id === workoutId);
+  if (!w || !w.items[to.item] || hasExercise(p, workoutId, exerciseId)) return p;
+  const q = addExercises(p, workoutId, [exerciseId], library, equipment);
+  return moveIntoGroup(q, { workout: workoutId, exercise: exerciseId }, { workout: workoutId, ...to });
+}
+
 /** Adds a library exercise to a workout at a place, standing alone. Already there: left as it is. */
 export function insertExercise(
   p: Programme, workoutId: string, exerciseId: string, index: number, library: JFDIExerciseLibrary, equipment: JFDIHouseholdEquipment,
